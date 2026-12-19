@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HETMAN Terminal — Open-Source Analityka GPW</title>
+  <meta
+    name="description"
+    content="Darmowy terminal open-source do analizy akcji, obligacji, ETF-ów i backtestingu na Giełdzie Papierów Wartościowych w Warszawie. Bez paywalla."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <!-- Animacja otwierająca (kliknięcie lub Esc natychmiast pomija) -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <svg class="splash-logo" viewBox="0 0 686 84" fill="none" role="img" aria-label="HETMAN">
+        <g class="letter l-1" fill="#F4F4F5"><path d="M0 0H18V33H70V0H88V84H70V51H18V84H0V0Z"/></g>
+        <g class="letter l-2" fill="#F4F4F5"><path d="M108 0H202L192 17H126V33H186L178 50H126V67H192L182 84H108V0Z"/></g>
+        <g class="letter l-3" fill="#F4F4F5"><path d="M216 0H320L311 17H277V84H259V17H225L216 0Z"/></g>
+        <g class="letter l-4" fill="#F4F4F5"><path d="M338 0H358L395 44L432 0H452V84H434V28L395 72L356 28V84H338V0Z"/></g>
+        <g class="letter l-5" fill="#F4F4F5"><path d="M511 0H531L572 84H551L521 22L491 84H470L511 0Z"/></g>
+        <g class="letter l-6" fill="#F4F4F5"><path d="M590 0H610L668 58V0H686V84H666L608 26V84H590V0Z"/></g>
+      </svg>
+      <div class="splash-line"></div>
+      <div class="splash-meta">TERMINAL ANALITYCZNY // GPW WARSZAWA</div>
+    </div>
+  </div>
+
+  <!-- Subtelne tło architektoniczne -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-spotlight" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
+
+  <!-- Nawigacja -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand" aria-label="HETMAN Terminal — Strona główna">
+        <img src="assets/hetman-logo.svg" alt="HETMAN" class="brand-logo" />
+        <span class="brand-tag">TERMINAL</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Nawigacja główna">
+        <a href="#moduly">Moduły GPW</a>
+        <a href="#dlaczego">Dlaczego</a>
+        <a href="#autor">Autor</a>
+        <a
+          href="https://github.com/tomaszwozniak23/hetman"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-github"
+        >
+          GitHub <span>↗</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <!-- HERO -->
+    <section class="hero container">
+      <div class="eyebrow">
+        <span class="status-dot"></span>
+        OPEN-SOURCE • GIEŁDA PAPIERÓW WARTOŚCIOWYCH W WARSZAWIE
+      </div>
+
+      <div class="hero-wordmark-wrap">
+        <img src="assets/hetman-logo.svg" alt="HETMAN" class="hero-wordmark" />
+      </div>
+
+      <h1 class="hero-title">
+        Darmowy, otwarty terminal do analizy akcji, obligacji, ETF-ów oraz backtestingu.
+      </h1>
+
+      <p class="hero-subtitle">
+        Zbudowany od podstaw z myślą o polskim inwestorze i realiach GPW w Warszawie.
+        Otwarty kod, przejrzysta metodologia, zero paywalli i ukrytych progów dostępu.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#moduly" class="btn btn-primary">Zobacz architekturę modułów</a>
+        <a
+          href="https://github.com/tomaszwozniak23/hetman"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-secondary"
+        >
+          Kod źródłowy na GitHubie ↗
+        </a>
+      </div>
+
+      <div class="spec-bar">
+        <div class="spec-item">
+          <span class="spec-label">RYNEK DOCELOWY</span>
+          <span class="spec-value">GPW Warszawa / PL</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">MODEL DOSTĘPU</span>
+          <span class="spec-value">100% Open-Source (MIT)</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">OPŁATY I PAYWALLE</span>
+          <span class="spec-value">0,00 PLN</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-label">STATUS PROJEKTU</span>
+          <span class="spec-value">v0.1 — Faza budowy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUŁY GPW -->
+    <section id="moduly" class="section container">
+      <div class="section-head">
+        <span class="section-index">01 // ARCHITEKTURA MODUŁOWA</span>
+        <h2>Cztery filary analizy polskiego rynku</h2>
+        <p>
+          Cały ekosystem powstaje etapami — każdy moduł jest dopasowany wyłącznie do polskich
+          instrumentów, danych z GPW i lokalnych realiów inwestycyjnych.
+        </p>
+      </div>
+
+      <div class="modules-grid">
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-num">MODUŁ 01</span>
+            <span class="badge badge-active">NA WARSZTACIE</span>
+          </div>
+          <h3>Skaner Akcji GPW</h3>
+          <p>
+            Filtrowanie spółek notowanych na warszawskim parkiecie, kluczowe wskaźniki fundamentalne,
+            dynamika wyników oraz szybki wgląd w sprawozdania bez abonamentu.
+          </p>
+          <div class="module-foot">
+            <span>WIG20 • mWIG40 • sWIG80 • Główny Rynek</span>
+          </div>
+        </article>
+
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-num">MODUŁ 02</span>
+            <span class="badge badge-next">KOLEJNY ETAP</span>
+          </div>
+          <h3>Skaner Obligacji PL</h3>
+          <p>
+            Porównanie polskich obligacji skarbowych (krzywa dochodowości) oraz rynku Catalyst.
+            Spokojny, zrozumiały opis parametrów, marż i ryzyka stóp procentowych.
+          </p>
+          <div class="module-foot">
+            <span>Skarb Państwa • Catalyst • Krzywa PL</span>
+          </div>
+        </article>
+
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-num">MODUŁ 03</span>
+            <span class="badge">PLANOWANY</span>
+          </div>
+          <h3>Analiza ETF-ów na GPW</h3>
+          <p>
+            Zestawienie funduszy ETF dostępnych bezpośrednio na Giełdzie Papierów Wartościowych
+            w Warszawie — koszty zarządzania (TER), płynność i struktura portfela.
+          </p>
+          <div class="module-foot">
+            <span>GPW ETF • Koszty • Ekspozycja</span>
+          </div>
+        </article>
+
+        <article class="module-card">
+          <div class="module-top">
+            <span class="module-num">MODUŁ 04</span>
+            <span class="badge">PLANOWANY</span>
+          </div>
+          <h3>Backtesting w warunkach polskich</h3>
+          <p>
+            Symulacja strategii portfelowych na danych historycznych GPW z uwzględnieniem polskich
+            realiów: podatku od zysków kapitałowych, rachunków IKE/IKZE i prowizji.
+          </p>
+          <div class="module-foot">
+            <span>GPW History • IKE/IKZE • Podatek Belki</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- DLACZEGO TO ROBIĘ -->
+    <section id="dlaczego" class="section container">
+      <div class="editorial-grid">
+        <div class="editorial-left">
+          <span class="section-index">02 // MANIFEST</span>
+          <h2>Dlaczego powstaje Hetman?</h2>
+        </div>
+
+        <div class="editorial-right">
+          <p class="lead-paragraph">
+            Jako analityk na co dzień widzę, jak wygląda dziś otoczenie wokół polskiego rynku
+            kapitałowego: proste skanery akcji i uporządkowane sprawozdania finansowe są zamykane
+            za wysokimi paywallami, a za podgląd pojedynczego wskaźnika każe się płacić.
+          </p>
+          <p>
+            Żyjemy w czasach, w których otwarte narzędzia, języki programowania i dostęp do danych
+            pozwalają zbudować takie zaplecze analityczne całkowicie za darmo. Patrząc na swoje
+            środowisko, widzę jednak, że wielu inwestorów po prostu nie ma świadomości, że profesjonalny
+            warsztat nie musi wiązać się z comiesięczną opłatą.
+          </p>
+          <p>
+            Hetman Terminal jest odpowiedzią na tę lukę i asymetrię informacji. Bez ukrytej sprzedaży,
+            bez płatnych progów i z kodem w pełni otwartym dla każdego, kto chce z niego korzystać
+            albo go współtworzyć.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTOR -->
+    <section id="autor" class="section container">
+      <div class="author-panel">
+        <div class="author-header">
+          <div>
+            <span class="section-index">03 // AUTOR PROJEKTU</span>
+            <h2>Tomasz Woźniak</h2>
+          </div>
+          <a
+            href="https://github.com/tomaszwozniak23"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary btn-sm"
+          >
+            @tomaszwozniak23 ↗
+          </a>
+        </div>
+
+        <div class="author-grid">
+          <div class="author-bio">
+            <p>
+              Student trzeciego roku ekonomii na Uniwersytecie Warmińsko-Mazurskim w Olsztynie,
+              analityk w Citibank oraz globalny inżynier sztucznej inteligencji w procesach globalnych.
+            </p>
+            <p>
+              Na rynku kapitałowym obecny aktywnie od 2021 roku. Od trzech lat systematycznie
+              rozwija własny warsztat, wdrażając coraz nowsze i bardziej zaawansowane techniki
+              analityczne oraz ilościowe — obecnie udostępniane publicznie w ramach projektu Hetman.
+            </p>
+          </div>
+
+          <dl class="author-meta">
+            <div class="meta-row">
+              <dt>Edukacja</dt>
+              <dd>Ekonomia (III rok), UWM w Olsztynie</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Rola zawodowa</dt>
+              <dd>Analityk w Citibank • Globalny Inżynier AI w procesach globalnych</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Doświadczenie rynkowe</dt>
+              <dd>Aktywne inwestowanie od 2021 r.</dd>
+            </div>
+            <div class="meta-row">
+              <dt>Rozwój warsztatu</dt>
+              <dd>3+ lata wdrażania metod analitycznych i ilościowych</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STOPKA -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <span class="footer-mono">HETMAN TERMINAL // OPEN-SOURCE • LICENCJA MIT</span>
+        <button id="replay-intro" class="replay-btn" type="button">Odtwórz intro</button>
+      </div>
+      <p class="disclaimer">
+        Projekt prywatny, całkowicie darmowy i tworzony w celach edukacyjnych oraz analitycznych.
+        Nie stanowi rekomendacji inwestycyjnej w rozumieniu przepisów prawa ani nie wyraża
+        oficjalnego stanowiska żadnej instytucji finansowej czy pracodawcy autora.
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

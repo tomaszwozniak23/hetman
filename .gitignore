@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Sekrety i zmienne środowiskowe - NIGDY nie trafiają na GitHuba
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+
+# Środowisko i cache
+.venv/
+__pycache__/
+*.pyc
+.vscode/
+.DS_Store
+node_modules/
