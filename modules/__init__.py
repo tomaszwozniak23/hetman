@@ -1,0 +1,1 @@
+"""Glowny pakiet modulow analitycznych HETMAN Terminal."""

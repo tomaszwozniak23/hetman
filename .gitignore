@@ -237,3 +237,7 @@ __pycache__/
 .vscode/
 .DS_Store
 node_modules/
+# Lokalne skrypty budujace (nie trafiaja na GitHuba)
+setup_*.ps1
+exports/
+
