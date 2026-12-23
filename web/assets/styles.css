@@ -4279,3 +4279,507 @@ body.chart-terminal-body { height: 100vh; height: 100dvh; min-height: 0; overflo
   box-shadow: 0 0 8px rgba(248, 250, 252, 0.55);
   z-index: 2;
 }
+
+/* === HETMAN ACADEMY COURSERA-DARK & QUANT COURSE === */
+.academy-workspace {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 22px 64px;
+  display: grid;
+  gap: 28px;
+}
+
+.academy-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.academy-hero h1 { margin: 6px 0 8px; font-size: 2rem; letter-spacing: -0.02em; }
+.academy-hero-copy { max-width: 680px; }
+
+.academy-hero-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.academy-stat {
+  min-width: 132px;
+  padding: 12px 16px;
+  background: #0a0d13;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  display: grid;
+  gap: 4px;
+}
+.academy-stat span { font-size: 11px; color: #7c8594; text-transform: uppercase; letter-spacing: 0.05em; }
+.academy-stat strong { font-family: "JetBrains Mono", monospace; font-size: 1.2rem; color: #f8fafc; font-weight: 600; }
+
+.academy-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.academy-section-head h2 { margin: 0 0 4px; font-size: 1.35rem; }
+
+.academy-filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.academy-filter-bar input {
+  width: 280px;
+  padding: 8px 12px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #090c12;
+  color: #f1f5f9;
+  font-size: 12.5px;
+}
+.academy-pills {
+  display: inline-flex;
+  background: #090c12;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  padding: 2px;
+}
+.academy-pills button {
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #8b949e;
+  font-size: 12px;
+  cursor: pointer;
+}
+.academy-pills button.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+/* 3-kolumnowy uklad Coursery w ciemnej estetyce Hetmana */
+.coursera-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.coursera-col {
+  background: #0a0d13;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.coursera-col-head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.coursera-col-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.coursera-col-head small { display: block; margin-top: 3px; font-size: 11.5px; color: #7c8594; }
+.coursera-col-list { display: grid; gap: 10px; }
+
+.coursera-card {
+  background: #0f131b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 13px;
+  display: grid;
+  gap: 10px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.coursera-card.is-active-course:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  transform: translateY(-1px);
+}
+.coursera-card.accent-emerald { border-left: 2px solid #00c087; }
+.coursera-card.accent-blue { border-left: 2px solid #38bdf8; }
+.coursera-card.is-planned { opacity: 0.72; background: #0c0f16; }
+
+.coursera-card-top {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.coursera-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.coursera-card.accent-emerald .coursera-icon { color: #00c087; border-color: rgba(0, 192, 135, 0.35); background: rgba(0, 192, 135, 0.08); }
+.coursera-card.accent-blue .coursera-icon { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); }
+
+.coursera-card-copy { min-width: 0; display: grid; gap: 3px; }
+.coursera-provider { font-size: 10.5px; color: #7c8594; text-transform: uppercase; letter-spacing: 0.04em; }
+.coursera-card-copy h3 { margin: 0; font-size: 13.5px; line-height: 1.35; font-weight: 600; color: #f8fafc; }
+.coursera-card-copy h3 a { color: inherit; text-decoration: none; }
+.coursera-card-copy h3 a:hover { text-decoration: underline; }
+.coursera-meta { margin: 0; font-size: 11.5px; color: #94a3b8; }
+
+.coursera-progress-wrap { display: grid; gap: 4px; }
+.coursera-progress-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.coursera-progress-bar span { display: block; height: 100%; background: #00c087; transition: width 0.25s ease; }
+.coursera-card.accent-blue .coursera-progress-bar span { background: #38bdf8; }
+.coursera-progress-wrap small { font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: #8b949e; }
+
+.coursera-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.coursera-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #cbd5e1;
+}
+.coursera-badge.tone-emerald { color: #34d399; border-color: rgba(0, 192, 135, 0.35); background: rgba(0, 192, 135, 0.08); }
+.coursera-badge.tone-ok { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); background: rgba(56, 189, 248, 0.08); }
+.coursera-badge.tone-muted { color: #7c8594; border-color: rgba(255, 255, 255, 0.08); }
+
+.coursera-actions { display: flex; gap: 6px; align-items: center; }
+.coursera-link-btn {
+  padding: 5px 9px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.coursera-link-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.coursera-go-btn {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 0;
+  background: #f8fafc;
+  color: #090b0f;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.coursera-go-btn:hover { background: #e2e8f0; }
+.coursera-soon { font-size: 11px; color: #64748b; }
+.coursera-empty { padding: 14px; text-align: center; font-size: 12px; color: #64748b; }
+
+/* Podglad sylabusa pod katalogiem */
+.academy-syllabus-section {
+  background: #0a0d13;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+}
+.academy-syllabus-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.academy-syllabus-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.academy-syllabus-tabs button {
+  padding: 7px 12px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #94a3b8;
+  font-size: 12px;
+  cursor: pointer;
+}
+.academy-syllabus-tabs button.is-active {
+  background: #f8fafc;
+  color: #090b0f;
+  border-color: #f8fafc;
+  font-weight: 600;
+}
+.academy-syllabus-cta { margin-top: 6px; }
+
+/* === QUANT COURSE PLAYER === */
+.quant-side-util { width: 100%; margin-bottom: 10px; text-align: left; }
+.quant-exam-btn { width: 100%; margin-top: 12px; }
+.quant-side-util.is-active, .quant-exam-btn.is-active {
+  border-color: #38bdf8;
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.course-module-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  margin-bottom: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #cbd5e1;
+  text-align: left;
+  cursor: pointer;
+}
+.course-module-item:hover { background: rgba(255, 255, 255, 0.04); }
+.course-module-item.is-active { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.35); color: #fff; }
+.course-mod-num { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #38bdf8; font-weight: 600; }
+.course-mod-copy { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.course-mod-copy strong { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.course-mod-copy small { font-size: 10.5px; color: #7c8594; }
+.course-mod-mark { color: #00c087; font-weight: 700; font-size: 12px; }
+
+.course-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.course-step-btn {
+  padding: 7px 13px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0b0e14;
+  color: #94a3b8;
+  font-size: 12px;
+  cursor: pointer;
+}
+.course-step-btn.is-active {
+  background: #f8fafc;
+  color: #090b0f;
+  border-color: #f8fafc;
+  font-weight: 600;
+}
+
+.quant-card, .quant-lesson-card {
+  background: #0a0d13;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 18px 20px;
+}
+.quant-lessons-stack, .quant-ex-list { display: grid; gap: 16px; }
+.quant-warmup-grid, .quant-split-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.quant-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.quant-warmup ul { margin: 8px 0 0; padding-left: 18px; color: #cbd5e1; font-size: 13px; line-height: 1.55; display: grid; gap: 6px; }
+
+.quant-lesson-card { display: grid; gap: 14px; }
+.quant-lesson-head { display: flex; align-items: center; gap: 10px; }
+.quant-lesson-id {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+.quant-lesson-head h3 { margin: 0; font-size: 1.12rem; color: #f8fafc; }
+
+.quant-plain-callout {
+  padding: 10px 14px;
+  border-left: 2px solid #00c087;
+  background: rgba(0, 192, 135, 0.06);
+  display: grid;
+  gap: 3px;
+}
+.quant-plain-callout span, .quant-box-lbl {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #7c8594;
+  text-transform: uppercase;
+}
+.quant-plain-callout span { color: #34d399; }
+.quant-plain-callout strong { font-size: 14px; color: #f1f5f9; font-weight: 500; }
+
+.quant-lesson-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.quant-lesson-two h4 { margin: 0 0 6px; font-size: 12px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+.quant-lesson-two p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #d8dee9; }
+.quant-finance-tag { margin-top: 8px !important; font-size: 12.5px !important; color: #94a3b8 !important; }
+.quant-steps-ol { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 13px; color: #d8dee9; line-height: 1.5; }
+
+.quant-formula-box {
+  padding: 12px 16px;
+  background: #07090e;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 5px;
+  display: grid;
+  gap: 6px;
+}
+.quant-formula-list { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; overflow-x: auto; }
+.quant-tex-line .katex-display { margin: 4px 0; }
+.quant-inline-code { margin: 4px 0; font-family: "JetBrains Mono", monospace; font-size: 13px; color: #38bdf8; }
+.quant-legend { font-size: 11.5px; color: #7c8594; }
+
+.quant-trap-box {
+  padding: 10px 14px;
+  border-left: 2px solid #f23645;
+  background: rgba(242, 54, 69, 0.06);
+  display: grid;
+  gap: 3px;
+}
+.quant-trap-box span { font-family: "JetBrains Mono", monospace; font-size: 10px; color: #f87171; letter-spacing: 0.06em; }
+.quant-trap-box p { margin: 0; font-size: 13px; color: #e2e8f0; }
+
+.quant-code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.quant-code-pre {
+  margin: 0;
+  padding: 16px;
+  background: #06080c;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #e2e8f0;
+  overflow-x: auto;
+}
+
+/* Laboratoria */
+.quant-lab-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.quant-lab-controls label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  color: #94a3b8;
+  padding: 10px 12px;
+  background: #07090e;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 5px;
+}
+.quant-lab-controls b { font-family: "JetBrains Mono", monospace; color: #f8fafc; font-size: 12.5px; }
+.quant-lab-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.quant-lab-kpis > div {
+  padding: 10px 12px;
+  background: #07090e;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 5px;
+  display: grid;
+  gap: 3px;
+}
+.quant-lab-kpis span { font-size: 10.5px; color: #7c8594; text-transform: uppercase; }
+.quant-lab-kpis strong { font-family: "JetBrains Mono", monospace; font-size: 15px; color: #f8fafc; }
+.quant-lab-chart { width: 100%; height: 310px; }
+
+/* Zadania, quiz i egzamin */
+.quant-ex-prompt { margin: 6px 0 12px; font-size: 14px; color: #f1f5f9; line-height: 1.5; }
+.quant-ex-input-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.quant-ex-input {
+  width: 220px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #07090e;
+  color: #f8fafc;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+}
+.quant-ex-unit { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #94a3b8; }
+.quant-ex-feedback, .quant-q-explain, .quant-quiz-result {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.is-ok { background: rgba(0, 192, 135, 0.1); border: 1px solid rgba(0, 192, 135, 0.35); color: #a7f3d0; }
+.is-err { background: rgba(242, 54, 69, 0.1); border: 1px solid rgba(242, 54, 69, 0.35); color: #fecaca; }
+.is-info { background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3); color: #bae6fd; }
+
+.quant-quiz-form { display: grid; gap: 14px; }
+.quant-quiz-q legend { font-family: "JetBrains Mono", monospace; font-size: 11px; color: #38bdf8; padding: 0 6px; }
+.quant-radio-list { display: grid; gap: 7px; }
+.quant-radio-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #07090e;
+  font-size: 13px;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+.quant-radio-opt:hover { border-color: rgba(255, 255, 255, 0.2); }
+.quant-exam-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.quant-exam-sec { margin: 4px 0 8px; font-size: 1.05rem; color: #f8fafc; }
+
+.quant-sym-list, .quant-gloss-list { display: grid; gap: 6px; margin-top: 10px; }
+.quant-sym-row, .quant-gloss-row {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12.5px;
+  color: #cbd5e1;
+  align-items: center;
+}
+.quant-sym-box { font-family: "JetBrains Mono", monospace; color: #38bdf8; }
+.quant-gloss-row strong { color: #f8fafc; font-weight: 600; }
+
+.quant-nav-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+@media (max-width: 1024px) {
+  .coursera-grid, .quant-grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .quant-lesson-two, .quant-warmup-grid, .quant-split-2, .quant-exam-grid { grid-template-columns: minmax(0, 1fr); }
+  .quant-lab-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUANT — Od zera do strategii | Akademia HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="assets/styles.css?v=45" />
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <a class="cmd-module training-back-link" href="training.html">Szkolenia</a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">QUANT — Od zera do strategii</span>
+    </div>
+    <div class="cmd-right"></div>
+  </header>
+
+  <main class="term-workspace course-player quant-course-player">
+    <section class="course-player-hero">
+      <div>
+        <p class="eyebrow">KURS 02 · 9 ROZDZIAŁÓW · 49 TEMATÓW · 9 LABORATORIÓW · TEST 43 PKT</p>
+        <h1 id="quant-title">QUANT — Od zera do strategii</h1>
+        <p id="quant-disclaimer" class="training-disclaimer"></p>
+      </div>
+      <div class="training-progress-card">
+        <span>Postęp kursu</span>
+        <strong id="quant-progress-value">0%</strong>
+        <div class="training-progress-track"><span id="quant-progress-bar"></span></div>
+        <small id="quant-progress-count">0 z 9 rozdziałów ukończonych</small>
+      </div>
+    </section>
+
+    <div class="course-origin-note" id="quant-origin"></div>
+
+    <div class="course-player-layout">
+      <aside class="course-sidebar">
+        <p class="course-sidebar-title">Spis rozdziałów</p>
+        <button id="quant-glossary-btn" class="training-secondary-button quant-side-util" type="button">Start · Symbole i słowniczek</button>
+        <nav id="quant-module-list" aria-label="Rozdziały kursu Quant"></nav>
+        <button id="quant-exam-btn" class="training-secondary-button quant-exam-btn" type="button">Test końcowy · 43 pkt (60 min)</button>
+      </aside>
+
+      <section class="course-main" id="quant-main-panel">
+        <div class="course-module-heading" id="quant-module-header">
+          <div>
+            <p class="eyebrow" id="quant-module-number"></p>
+            <h2 id="quant-module-title">Ładowanie kursu…</h2>
+            <p id="quant-module-tagline"></p>
+          </div>
+          <span id="quant-module-badge" class="course-module-progress-badge"></span>
+        </div>
+
+        <nav id="quant-steps" class="course-steps" aria-label="Etapy rozdziału"></nav>
+        <div id="quant-stage" class="quant-stage"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script type="module" src="js/site_nav.js?v=15"></script>
+  <script type="module" src="js/quant_course.js?v=1"></script>
+</body>
+</html>

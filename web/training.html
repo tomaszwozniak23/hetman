@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kurs maklerski — HETMAN</title>
+  <title>Akademia HETMAN — Szkolenia</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=43" />
+  <link rel="stylesheet" href="assets/styles.css?v=45" />
 </head>
 <body class="app-revealed terminal-body">
   <header class="cmd-bar">
@@ -17,43 +17,64 @@
       <span class="cmd-sep">/</span>
       <span class="cmd-module">Szkolenia</span>
     </div>
+    <div class="cmd-right"></div>
   </header>
 
-  <main class="term-workspace training-workspace">
-    <section class="training-hero">
-      <div>
-        <p class="eyebrow">Akademia HETMAN</p>
-        <h1>Szkolenia</h1>
-        <p class="training-disclaimer">Autorskie kursy i praktyczne laboratoria rynków finansowych.</p>
+  <main class="term-workspace academy-workspace">
+    <section class="academy-hero">
+      <div class="academy-hero-copy">
+        <p class="eyebrow">AKADEMIA HETMAN · OTWARTA EDUKACJA ILOŚCIOWA</p>
+        <h1>Ścieżki szkoleniowe i laboratoria</h1>
+        <p class="training-disclaimer">
+          Autorskie kursy rynków finansowych, analizy ilościowej i wyceny — z interaktywnymi laboratoriami, zadaniami obliczeniowymi i egzaminami próbnymi. Bez paywalla, postęp zapisywany lokalnie.
+        </p>
+      </div>
+      <div class="academy-hero-stats" id="academy-stats">
+        <div class="academy-stat"><span>Aktywne kursy</span><strong id="stat-active-courses">2</strong></div>
+        <div class="academy-stat"><span>Ukończone moduły</span><strong id="stat-done-modules">0 / 19</strong></div>
+        <div class="academy-stat"><span>Łączny postęp</span><strong id="stat-total-pct">0%</strong></div>
       </div>
     </section>
-    <section class="training-course-card">
-      <div class="training-course-icon" aria-hidden="true">01</div>
-      <div class="training-course-copy">
-        <span class="training-course-label">Kurs maklerski · 10 modułów</span>
-        <h2>Kurs Maklerski — Kompletna ścieżka od podstaw do egzaminu</h2>
-        <p>Autorski program obejmujący instrumenty, matematykę finansową, wycenę, ryzyko portfela, obrót giełdowy i etykę. Lekcje, laboratoria, zadania, decyzje i próbny egzamin.</p>
-        <div class="training-course-progress"><span id="catalog-progress-bar"></span></div>
-        <small id="catalog-progress-text">Twój postęp jest zapisywany lokalnie w tej przeglądarce.</small>
+
+    <section class="academy-catalog-section" aria-label="Katalog kursów według kategorii">
+      <div class="academy-section-head">
+        <div>
+          <h2>Najważniejsze według kategorii</h2>
+          <p class="text-muted">Wybierz ścieżkę i przejdź od razu do nauki albo podejrzyj pełny sylabus poniżej.</p>
+        </div>
+        <div class="academy-filter-bar">
+          <input id="academy-search" type="search" placeholder="Filtruj kursy lub tematy (np. GARCH, opcje, KNF)..." autocomplete="off" />
+          <div class="academy-pills" role="group" aria-label="Filtr statusu">
+            <button type="button" class="is-active" data-status-filter="all">Wszystkie</button>
+            <button type="button" data-status-filter="active">Dostępne teraz</button>
+            <button type="button" data-status-filter="planned">Planowane</button>
+          </div>
+        </div>
       </div>
-      <a class="training-primary-button" href="#program-kursu">Zobacz program <span aria-hidden="true">→</span></a>
+
+      <div class="coursera-grid" id="academy-columns"></div>
     </section>
-    <section class="training-syllabus" id="program-kursu">
-      <p class="eyebrow">Ścieżka nauki · teoria i praktyka</p>
-      <h2>Program kursu</h2>
-      <p>Każdy poziom łączy teorię i wzory z laboratorium, dwoma zadaniami, dwoma decyzjami i testem zaliczeniowym. Fiszki i egzamin próbny pomagają w powtórce.</p>
+
+    <section class="academy-syllabus-section" id="program-kursu">
+      <div class="academy-syllabus-head">
+        <div>
+          <p class="eyebrow">PODGLĄD SYLABUSA</p>
+          <h2 id="syllabus-title">Program kursu</h2>
+        </div>
+        <div class="academy-syllabus-tabs" role="tablist" aria-label="Wybierz kurs do podglądu sylabusa">
+          <button type="button" role="tab" class="is-active" data-syllabus-course="quant">02 · QUANT — Od zera do strategii</button>
+          <button type="button" role="tab" data-syllabus-course="broker">01 · Kurs Maklerski (MPW)</button>
+        </div>
+      </div>
+      <p id="syllabus-desc" class="text-muted"></p>
       <div id="catalog-syllabus"></div>
-      <a class="training-primary-button" href="broker_course.html">Rozpocznij / Kontynuuj kurs →</a>
-    </section>
-    <section class="training-upcoming" aria-label="Planowane kursy">
-      <span>Następne kursy</span>
-      <span aria-disabled="true">Obligacje · Planowane</span>
-      <span aria-disabled="true">Analiza fundamentalna · Planowane</span>
-      <span aria-disabled="true">Zarządzanie portfelem · Planowane</span>
+      <div class="academy-syllabus-cta">
+        <a id="syllabus-launch-btn" class="training-primary-button" href="quant_course.html">Rozpocznij / Kontynuuj kurs →</a>
+      </div>
     </section>
   </main>
 
   <script type="module" src="js/site_nav.js?v=15"></script>
-  <script type="module" src="js/training.js?v=4"></script>
+  <script type="module" src="js/training.js?v=5"></script>
 </body>
 </html>
