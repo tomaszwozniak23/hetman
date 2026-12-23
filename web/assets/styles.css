@@ -3911,98 +3911,120 @@ body.chart-terminal-body { height: 100vh; height: 100dvh; min-height: 0; overflo
 }
 
 /* === HETMAN STOCKS & ETF EXTENDED SUITE === */
-.stocks-badge-cell { font-weight: 600; white-space: nowrap; }
+.stocks-badge-cell { font-weight: 500; white-space: nowrap; }
 
 .company-duel-section,
 .company-dossier-section {
-  margin-top: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.085);
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgba(20, 24, 33, 0.92) 0%, rgba(13, 16, 22, 0.96) 100%);
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  background: #090b0f;
   overflow: hidden;
 }
 
 .duel-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  padding: 14px;
+  gap: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .duel-col {
-  padding: 14px 16px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 18px;
+  background: transparent;
+  border: 0;
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
-
-.duel-col.is-bm { border-top: 2px solid #38bdf8; }
-.duel-col.is-hetman { border-top: 2px solid #2962ff; }
+.duel-col + .duel-col {
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
 
 .duel-col-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
-  color: #9aa4b5;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #7c8594;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
 }
-.duel-col-head strong { font-size: 12px; text-transform: none; letter-spacing: 0; }
-.duel-big { font-family: "JetBrains Mono", monospace; font-size: 1.55rem; font-weight: 600; color: #f8fafc; }
-.duel-sub { font-size: 12px; color: #aeb7c4; }
+.duel-col-head strong {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.duel-big {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #f3f5f8;
+}
+.duel-sub { font-size: 12px; color: #96a0b0; }
 
 .duel-meta-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 .duel-meta-grid > div { display: grid; gap: 3px; }
-.duel-meta-grid small { font-size: 10px; color: #858f9f; }
-.duel-meta-grid b { font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #e2e8f0; }
+.duel-meta-grid small { font-size: 10px; color: #6e7786; text-transform: uppercase; letter-spacing: 0.04em; }
+.duel-meta-grid b { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500; color: #dce1ea; }
 
-.duel-disclaimer { font-size: 10.5px; color: #7e8899; line-height: 1.4; }
+.duel-disclaimer { font-size: 10.5px; color: #667080; line-height: 1.45; }
 
-.duel-votes { display: grid; gap: 5px; margin-top: 4px; }
-.duel-votes-head { display: flex; justify-content: space-between; font-size: 10.5px; color: #8c96a8; }
-.duel-votes-bar { display: flex; height: 18px; border-radius: 5px; overflow: hidden; background: #0d1016; }
-.duel-vseg { display: inline-flex; align-items: center; justify-content: center; font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 600; color: #090b0f; }
-.duel-vseg.is-buy { background: #00c087; }
-.duel-vseg.is-hold { background: #f59e0b; }
-.duel-vseg.is-sell { background: #f23645; color: #fff; }
+.duel-votes { display: grid; gap: 6px; margin-top: 2px; }
+.duel-votes-head { display: flex; justify-content: space-between; font-size: 10.5px; color: #7c8594; font-family: "JetBrains Mono", monospace; }
+.duel-votes-bar {
+  display: flex;
+  height: 6px;
+  gap: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+}
+.duel-vseg { display: block; height: 100%; font-size: 0; color: transparent; }
+.duel-vseg.is-buy { background: #10b981; }
+.duel-vseg.is-hold { background: #64748b; }
+.duel-vseg.is-sell { background: #ef4444; }
 
-.duel-axis-wrap { padding: 8px 20px 26px; }
+.duel-axis-wrap {
+  padding: 10px 22px 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.01);
+}
 .duel-axis-track {
   position: relative;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.09);
-  margin-top: 26px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  margin-top: 24px;
 }
 .duel-band {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.32);
+  top: -1px;
+  bottom: -1px;
+  background: rgba(255, 255, 255, 0.28);
 }
 .duel-pin {
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: 11px;
-  height: 11px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  border: 2px solid #0d1016;
+  border: 1.5px solid #090b0f;
 }
 .duel-pin.is-price { background: #f8fafc; z-index: 3; }
-.duel-pin.is-bm { background: #38bdf8; z-index: 2; }
-.duel-pin.is-fv { background: #2962ff; z-index: 4; }
+.duel-pin.is-bm { background: #94a3b8; z-index: 2; }
+.duel-pin.is-fv { background: #10b981; z-index: 4; }
 .duel-pin i, .duel-pin b {
   position: absolute;
   left: 50%;
@@ -4012,49 +4034,116 @@ body.chart-terminal-body { height: 100vh; height: 100dvh; min-height: 0; overflo
   font-family: "JetBrains Mono", monospace;
   font-size: 10px;
 }
-.duel-pin i { top: -20px; color: #9aa4b5; }
-.duel-pin b { top: 14px; color: #f1f5f9; }
+.duel-pin i { top: -18px; color: #7c8594; text-transform: uppercase; letter-spacing: 0.04em; }
+.duel-pin b { top: 12px; color: #e2e8f0; font-weight: 500; }
 
 .duel-recs-wrap { border-top: 1px solid rgba(255, 255, 255, 0.07); }
 
-/* Pelna 8-zakladkowa karta wskaznikow spolki */
+/* Karta 8 zakladek w estetyce company-subtabs */
 .dossier-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 2px;
 }
 .dossier-tabs button {
-  padding: 4px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.03);
-  color: #aeb7c4;
-  font-size: 11px;
+  padding: 5px 10px;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #848e9c;
+  font-size: 11.5px;
+  font-weight: 500;
   cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
-.dossier-tabs button:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-.dossier-tabs button.is-active { background: #2962ff; border-color: #3b82f6; color: #fff; font-weight: 500; }
+.dossier-tabs button:hover { color: #e5e7eb; }
+.dossier-tabs button.is-active {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
 
 .dossier-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 8px;
-  padding: 12px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 .dossier-kv {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 10px;
+  padding: 9px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(255, 255, 255, 0.04);
+  background: transparent;
 }
-.dossier-kv span { font-size: 11px; color: #8c96a8; }
-.dossier-kv strong { font-family: "JetBrains Mono", monospace; font-size: 12px; color: #f1f5f9; text-align: right; }
-.dossier-note { padding: 0 14px 12px; margin: 0; font-size: 11px; color: #7e8899; }
+.dossier-kv span { font-size: 11px; color: #7c8594; }
+.dossier-kv strong { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 500; color: #edf1f7; text-align: right; }
+.dossier-note { padding: 10px 14px; margin: 0; font-size: 11px; color: #6e7786; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+
+/* Wstazka rozwijania rejestru krotkiej sprzedazy KNF */
+.shorts-ribbon-btn {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #9aa4b5;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.shorts-ribbon-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+/* Naprawa paska Zakres silnika obliczeniowego na index.html */
+.hero-metrics-marquee-wrap {
+  position: relative !important;
+  z-index: 6 !important;
+  background: rgba(6, 8, 12, 0.94) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.hero-metrics-viewport {
+  position: relative;
+  width: 100%;
+  overflow: hidden !important;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+.hero-metrics-track {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;
+  will-change: transform;
+  animation: hetmanHeroMetricsScroll 34s linear infinite !important;
+}
+.hero-metrics-marquee-wrap:hover .hero-metrics-track {
+  animation-play-state: paused !important;
+}
+.hero-metrics-group {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 24px;
+  padding-right: 24px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+@keyframes hetmanHeroMetricsScroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
 
 @media (max-width: 900px) {
   .duel-grid { grid-template-columns: minmax(0, 1fr); }
+  .duel-col + .duel-col { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
 }

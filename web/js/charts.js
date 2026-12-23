@@ -899,7 +899,7 @@ function setDrawMode(mode) {
     showStatus(state.drawMode === "horizontal" ? "Kliknij na wykresie, aby postawic poziom S/R." : "Kliknij dwa punkty lub przeciagnij na wykresie (Esc anuluje).", false, true);
   }
 }));
-$("#clear-drawings").addEventListener("click", () => {
+$("#clear-drawings")?.addEventListener("click", () => {
   if (!state.selected) return;
   try {
     const manualCount = state.drawings.length;
@@ -919,13 +919,13 @@ $("#clear-drawings").addEventListener("click", () => {
     showStatus(`Nie mo?na usun?? rysunk?w: ${errorText(error)}`, true);
   }
 });
-$("#toggle-chart-events").addEventListener("click", () => {
+$("#toggle-chart-events")?.addEventListener("click", () => {
   state.showEvents = !state.showEvents;
   $("#toggle-chart-events").setAttribute("aria-pressed", String(state.showEvents));
   $("#chart-events").hidden = !state.showEvents;
   if (state.selected) refreshMainChart();
 });
-$("#chart-fullscreen").addEventListener("click", async () => {
+$("#chart-fullscreen")?.addEventListener("click", async () => {
   const open = !document.body.classList.contains("chart-is-fullscreen");
   document.body.classList.toggle("chart-is-fullscreen", open);
   $("#chart-fullscreen").setAttribute("aria-pressed", String(open));
@@ -943,7 +943,7 @@ document.addEventListener("fullscreenchange", () => {
     $("#chart-fullscreen").setAttribute("aria-pressed", "false");
   }
 });
-$("#close-analytics").addEventListener("click", () => setAnalysisView("main"));
+$("#close-analytics")?.addEventListener("click", () => setAnalysisView("main"));
 ["churn-skip-gaps", "churn-skip-expiry"].forEach((id) => $(`#${id}`).addEventListener("change", () => {
   if (state.indicators.overlays.quantChurn) renderEngine();
   else renderQuantEvents();
@@ -952,7 +952,7 @@ $("#close-analytics").addEventListener("click", () => setAnalysisView("main"));
 document.querySelectorAll("[data-quant-question]").forEach((button) => button.addEventListener("click", () => {
   $("#quant-answer").textContent = quantResponse(button.dataset.quantQuestion);
 }));
-$("#quant-question-form").addEventListener("submit", async (event) => {
+$("#quant-question-form")?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const rawQuery = $("#quant-question").value.trim();
   const query = rawQuery.toLocaleLowerCase("pl-PL");
@@ -1002,20 +1002,20 @@ $("#quant-question-form").addEventListener("submit", async (event) => {
 ["sensitivity-mode", "sensitivity-window"].forEach((id) => $(`#${id}`).addEventListener("change", () => {
   renderSensitivity().catch((error) => showStatus(`Nie można obliczyć siatki: ${errorText(error)}`, true));
 }));
-$("#sensitivity-surface-button").addEventListener("click", () => {
+$("#sensitivity-surface-button")?.addEventListener("click", () => {
   state.sensitivityTable = false;
   renderSensitivity().catch((error) => showStatus(`Nie można narysować siatki: ${errorText(error)}`, true));
 });
-$("#sensitivity-table-button").addEventListener("click", () => {
+$("#sensitivity-table-button")?.addEventListener("click", () => {
   state.sensitivityTable = true;
   renderSensitivity().catch((error) => showStatus(`Nie można narysować siatki: ${errorText(error)}`, true));
 });
-$("#open-indicators").addEventListener("click", () => toggleIndicatorModal(true));
-$("#close-indicators").addEventListener("click", () => toggleIndicatorModal(false));
-$("#indicator-backdrop").addEventListener("click", (event) => {
+$("#open-indicators")?.addEventListener("click", () => toggleIndicatorModal(true));
+$("#close-indicators")?.addEventListener("click", () => toggleIndicatorModal(false));
+$("#indicator-backdrop")?.addEventListener("click", (event) => {
   if (event.target === event.currentTarget) toggleIndicatorModal(false);
 });
-$("#active-indicators").addEventListener("click", (event) => {
+$("#active-indicators")?.addEventListener("click", (event) => {
   const toggle = event.target.closest("[data-indicator-toggle]");
   const settings = event.target.closest("[data-indicator-settings]");
   const remove = event.target.closest("[data-indicator-remove]");
@@ -1039,7 +1039,7 @@ $("#active-indicators").addEventListener("click", (event) => {
   renderActiveIndicators();
   if (state.selected) refreshMainChart();
 });
-$("#apply-indicators").addEventListener("click", () => {
+$("#apply-indicators")?.addEventListener("click", () => {
   state.indicators = readIndicatorControls();
   updateIndicatorControls();
   toggleIndicatorModal(false);
@@ -1066,7 +1066,7 @@ $("#custom-formula")?.addEventListener("input", () => {
     msg.className = "formula-msg is-err";
   }
 });
-$("#save-formula").addEventListener("click", () => {
+$("#save-formula")?.addEventListener("click", () => {
   const name = $("#custom-formula-name").value.trim() || "W?asny oscylator";
   const formula = $("#custom-formula").value.trim();
   try {
@@ -1090,7 +1090,7 @@ $("#save-formula").addEventListener("click", () => {
     if (msg) { msg.textContent = `Nie mo?na zapisa? wzoru: ${errorText(error)}`; msg.className = "formula-msg is-err"; }
   }
 });
-$("#delete-formula").addEventListener("click", () => {
+$("#delete-formula")?.addEventListener("click", () => {
   const selected = chartLibrary.getSelected();
   if (!selected?.isSavedFormula) return;
   try {
@@ -1117,7 +1117,7 @@ function toggleCatalogGroup(ids) {
   return !enabled;
 }
 
-$("#toggle-structure").addEventListener("click", () => {
+$("#toggle-structure")?.addEventListener("click", () => {
   const enabled = toggleCatalogGroup(["swings", "bos-choch", "strong-high-low", "fvg"]);
   $("#toggle-structure").setAttribute("aria-pressed", String(enabled));
 });
@@ -1129,19 +1129,19 @@ function zoomChart(factor) {
   const half = (range.to - range.from) * factor / 2;
   scale.setVisibleLogicalRange({ from: center - half, to: center + half });
 }
-$("#chart-zoom-in").addEventListener("click", () => zoomChart(0.8));
-$("#chart-zoom-out").addEventListener("click", () => zoomChart(1.25));
-$("#chart-fit").addEventListener("click", () => state.mainChart?.timeScale().fitContent());
-$("#refresh-patterns").addEventListener("click", () => {
+$("#chart-zoom-in")?.addEventListener("click", () => zoomChart(0.8));
+$("#chart-zoom-out")?.addEventListener("click", () => zoomChart(1.25));
+$("#chart-fit")?.addEventListener("click", () => state.mainChart?.timeScale().fitContent());
+$("#refresh-patterns")?.addEventListener("click", () => {
   const enabled = toggleCatalogGroup(["candles-reversal", "candles-continuation", "triangles-channels"]);
   $("#refresh-patterns").setAttribute("aria-pressed", String(enabled));
   $("#pattern-summary").hidden = !enabled;
 });
-$("#chart-preset").addEventListener("change", (event) => selectPreset(event.target.value));
-$("#save-chart-preset").addEventListener("click", saveCustomPreset);
-$("#delete-chart-preset").addEventListener("click", deleteCustomPreset);
+$("#chart-preset")?.addEventListener("change", (event) => selectPreset(event.target.value));
+$("#save-chart-preset")?.addEventListener("click", saveCustomPreset);
+$("#delete-chart-preset")?.addEventListener("click", deleteCustomPreset);
 window.addEventListener("resize", () => { drawVolumeProfile(); drawChartAnnotations(); });
-["wheel", "dblclick", "pointermove"].forEach((type) => $("#price-chart").addEventListener(type, (event) => {
+["wheel", "dblclick", "pointermove"].forEach((type) => $("#price-chart")?.addEventListener(type, (event) => {
   if (type !== "pointermove" || event.buttons) requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
 }));
 

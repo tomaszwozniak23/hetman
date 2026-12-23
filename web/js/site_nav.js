@@ -4,6 +4,7 @@ const analysisRoutes = [
   { href: "stocks.html", title: "Akcje", description: "Skaner GPW, karty spółek, DCF" },
   { href: "etf.html", title: "ETF", description: "Skaner GPW, Beta ETF, USA & Global" },
   { href: "portfolio.html", title: "Backtesting", description: "Portfel, Max Sharpe, WIG20/mWIG40/sWIG80" },
+  { href: "options.html", title: "Opcje", description: "Wycena Black-Scholes, Greki, profile wypłat i strategie" },
   { href: "macro_lab.html", title: "Makro & Statystyka", description: "Korelacje, regresja OLS, Event Study, stress testy, 3D" },
 ];
 const primaryRoutes = [

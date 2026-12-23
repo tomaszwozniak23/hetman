@@ -1831,7 +1831,7 @@ function renderExtendedDossier(company) {
     const grp = groups.find((g) => g.id === activeDossierTab) || groups[0];
     const itemsHtml = grp.keys.map((k) => {
       const lbl = COLUMN_META[k]?.[0] || k;
-      const val = formatCell(company, k);
+      const val = columnClass(k, company);
       const cls = columnClass(k, company);
       return `<div class="dossier-kv"><span>${esc(lbl)}</span><strong class="${cls}">${val}</strong></div>`;
     }).join("");
@@ -2512,7 +2512,7 @@ function renderCycle() {
     <div class="res-row"><span>Faza cyklu</span><strong>${valueOrDash(cycle.phase_description || cycle.phase_label || cycle.phase)}</strong></div>
     <div class="res-row"><span>Sektory preferowane</span><strong>${esc(list(cycle.favorable_sectors))}</strong></div>
     <div class="res-row"><span>Sektory niepreferowane</span><strong>${esc(list(cycle.unfavorable_sectors))}</strong></div>
-    <div class="res-row"><span>Zgodność sektorowa</span><strong>${valueOrDash(cycle.sector_alignment)}</strong></div>`;
+    <div class="res-row"><span>Nastawienie alokacyjne</span><strong>${valueOrDash(cycle.sector_alignment)}</strong></div>`;
   const indicators = cycle.current_indicators || {};
   const indicatorHistory = cycle.indicator_history || [];
   const indicatorLabels = [
@@ -2553,13 +2553,28 @@ function renderCycle() {
   renderBacktest();
 }
 
+let shortsExpanded = false;
 function renderShorts() {
-  const rows = bundle.knf_shorts || [];
+  const rows = [...(bundle.knf_shorts || [])].sort((a, b) => (Number(b.position_pct) || 0) - (Number(a.position_pct) || 0));
+  const limit = 5;
+  const visible = shortsExpanded ? rows : rows.slice(0, limit);
+  const hiddenCount = Math.max(0, rows.length - limit);
   document.getElementById("shorts-count").textContent = `${rows.length} pozycji`;
-  document.getElementById("shorts-table").innerHTML = rows.length ? `
+  const host = document.getElementById("shorts-table");
+  if (!rows.length) {
+    host.innerHTML = '<div class="stocks-empty">Brak pliku lub aktywnych wpisów rejestru KNF.</div>';
+    return;
+  }
+  const ribbon = hiddenCount > 0
+    ? `<button type="button" class="shorts-ribbon-btn" id="shorts-toggle-btn">${shortsExpanded ? "Zwiń rejestr do TOP 5 ↑" : `Pokaż pozostałe ${hiddenCount} pozycji rejestru KNF ↓`}</button>`
+    : "";
+  host.innerHTML = `
     <table class="term-table"><thead><tr><th>Posiadacz</th><th>Emitent</th><th>ISIN</th><th class="num">Pozycja %</th><th>Data obliczenia</th><th>Aktualizacja</th><th>Kraj</th></tr></thead>
-    <tbody>${rows.map((row) => `<tr><td>${valueOrDash(row.holder)}</td><td>${valueOrDash(row.issuer)}</td><td class="mono">${valueOrDash(row.isin)}</td><td class="num">${PCT(row.position_pct)}</td><td>${valueOrDash(row.calculation_date)}</td><td>${valueOrDash(row.updated_date)}</td><td>${valueOrDash(row.holder_country)}</td></tr>`).join("")}</tbody></table>`
-    : '<div class="stocks-empty">Brak pliku lub aktywnych wpisów rejestru KNF.</div>';
+    <tbody>${visible.map((row) => `<tr><td>${valueOrDash(row.holder)}</td><td>${valueOrDash(row.issuer)}</td><td class="mono">${valueOrDash(row.isin)}</td><td class="num">${PCT(row.position_pct)}</td><td>${valueOrDash(row.calculation_date)}</td><td>${valueOrDash(row.updated_date)}</td><td>${valueOrDash(row.holder_country)}</td></tr>`).join("")}</tbody></table>${ribbon}`;
+  document.getElementById("shorts-toggle-btn")?.addEventListener("click", () => {
+    shortsExpanded = !shortsExpanded;
+    renderShorts();
+  });
 }
 
 function renderBacktest() {
