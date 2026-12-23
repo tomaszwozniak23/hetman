@@ -3,31 +3,283 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Opcje — HETMAN</title>
+  <title>Opcje & Pochodne — HETMAN</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=43" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=47" />
 </head>
 <body class="app-revealed terminal-body">
   <header class="cmd-bar">
     <div class="cmd-left">
       <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
       <span class="cmd-sep">/</span>
-      <span class="cmd-module">Opcje</span>
+      <span class="cmd-module">Opcje & Pochodne</span>
     </div>
     <div class="cmd-right"></div>
   </header>
-  <main class="term-workspace" style="max-width: 1120px; margin: 28px auto; padding: 0 20px;">
-    <section class="term-pane" style="padding: 28px;">
-      <p class="pf-eyebrow" style="margin: 0 0 6px;">DERIVATIVES LAB · W PRZYGOTOWANIU</p>
-      <h1 style="margin: 0 0 10px; font-size: 1.75rem;">Moduł Opcji i Instrumentów Pochodnych</h1>
-      <p class="text-muted" style="max-width: 70ch; line-height: 1.6;">
-        Miejsce przygotowane pod wycenę Black-Scholes-Merton, powierzchnię zmienności implikowanej (IV 3D), kalkulator Greków (Delta, Gamma, Vega, Theta, Rho) oraz profile wypłat strategii wielonogowych (Spread, Straddle, Strangle, Iron Condor, Covered Call).
-      </p>
+
+  <main class="term-workspace opt-workspace">
+    <!-- Gorna belka instrumentu bazowego i parametrow rynkowych -->
+    <section class="opt-hero">
+      <div class="opt-hero-head">
+        <div>
+          <p class="eyebrow">HETMAN / DERIVATIVES LAB · BLACK-SCHOLES-MERTON · GPW OW20 &amp; AKCJE</p>
+          <h1>Laboratorium Opcji i Strategii Pochodnych</h1>
+        </div>
+        <div class="opt-expiry-chips" id="opt-expiry-chips" aria-label="Szybkie terminy wygaśnięcia GPW"></div>
+      </div>
+
+      <div class="opt-market-bar">
+        <label class="opt-field opt-field-wide">
+          <span>Instrument bazowy</span>
+          <select id="opt-underlying"></select>
+        </label>
+        <label class="opt-field">
+          <span>Kurs Spot (S)</span>
+          <input id="opt-spot" type="number" step="0.5" min="0.1" value="2400" />
+        </label>
+        <label class="opt-field">
+          <span>Strike (K)</span>
+          <input id="opt-strike" type="number" step="5" min="0.1" value="2400" />
+        </label>
+        <label class="opt-field">
+          <span>Dni do wygas. (DTE)</span>
+          <input id="opt-dte" type="number" step="1" min="1" max="1095" value="45" />
+        </label>
+        <label class="opt-field">
+          <span>Zmienność IV (%)</span>
+          <input id="opt-iv" type="number" step="0.5" min="1" max="200" value="22" />
+        </label>
+        <label class="opt-field">
+          <span>Stopa r (% NBP)</span>
+          <input id="opt-rate" type="number" step="0.05" min="-2" max="25" value="3.75" />
+        </label>
+        <label class="opt-field">
+          <span>Dywidenda q (%)</span>
+          <input id="opt-div" type="number" step="0.1" min="0" max="25" value="2.5" />
+        </label>
+        <label class="opt-field">
+          <span>Mnożnik (zł)</span>
+          <input id="opt-mult" type="number" step="1" min="1" max="1000" value="10" />
+        </label>
+      </div>
+      <div class="opt-hv-strip" id="opt-hv-strip">Ładowanie danych rynkowych GPW i stopy NBP…</div>
+    </section>
+
+    <!-- Zakladki modulu -->
+    <nav class="opt-tabs" role="tablist" aria-label="Sekcje laboratorium opcji">
+      <button type="button" role="tab" class="is-active" data-opt-tab="pricer">01 Wycena BSM &amp; Greki</button>
+      <button type="button" role="tab" data-opt-tab="strategy">02 Konstruktor Strategii</button>
+      <button type="button" role="tab" data-opt-tab="heatmap">03 Mapa P&amp;L (Spot × Czas)</button>
+      <button type="button" role="tab" data-opt-tab="chain">04 Łańcuch OW20 &amp; Uśmiech IV</button>
+    </nav>
+
+    <!-- TAB 1: WYCENA BSM, GREKI I SOLVER IV -->
+    <section id="opt-tab-pricer" class="opt-tab-panel">
+      <div class="opt-split-2">
+        <article class="opt-card opt-price-card is-call">
+          <div class="opt-card-top">
+            <span class="opt-tag tag-call">CALL · PRAWO KUPNA</span>
+            <span class="opt-mono-muted" id="call-symbol">OW20C</span>
+          </div>
+          <div class="opt-big-price">
+            <strong id="call-price">—</strong>
+            <small id="call-contract-val">Kontrakt: —</small>
+          </div>
+          <div class="opt-mini-grid" id="call-breakdown"></div>
+          <div class="opt-greeks-grid" id="call-greeks"></div>
+        </article>
+
+        <article class="opt-card opt-price-card is-put">
+          <div class="opt-card-top">
+            <span class="opt-tag tag-put">PUT · PRAWO SPRZEDAŻY</span>
+            <span class="opt-mono-muted" id="put-symbol">OW20O</span>
+          </div>
+          <div class="opt-big-price">
+            <strong id="put-price">—</strong>
+            <small id="put-contract-val">Kontrakt: —</small>
+          </div>
+          <div class="opt-mini-grid" id="put-breakdown"></div>
+          <div class="opt-greeks-grid" id="put-greeks"></div>
+        </article>
+      </div>
+
+      <!-- Put-Call Parity + Reverse IV Solver -->
+      <div class="opt-split-2" style="margin-top:14px;">
+        <article class="opt-card">
+          <div class="opt-card-top">
+            <h3>Odwrócony Solver Implied Volatility (IV)</h3>
+            <span class="opt-mono-muted">Newton-Raphson + Bisekcja</span>
+          </div>
+          <p class="text-muted" style="font-size:12px;margin:4px 0 12px;">
+            Wpisz cenę rynkową opcji z arkusza GPW (w pkt / zł za 1 jednostkę), aby odczytać zmienność implikowaną wycenianą przez rynek.
+          </p>
+          <div class="opt-iv-solver-row">
+            <select id="iv-solve-type">
+              <option value="call">Opcja Call</option>
+              <option value="put">Opcja Put</option>
+            </select>
+            <input id="iv-market-price" type="number" step="0.5" min="0.01" placeholder="Cena rynkowa opcji..." />
+            <button type="button" class="opt-btn-primary" id="iv-solve-btn">Oblicz IV</button>
+            <button type="button" class="opt-btn-ghost" id="iv-apply-btn" disabled>Użyj tej IV</button>
+          </div>
+          <div id="iv-solve-output" class="opt-iv-result"></div>
+        </article>
+
+        <article class="opt-card">
+          <div class="opt-card-top">
+            <h3>Audyt Parytetu Put–Call &amp; Greki 2. rzędu</h3>
+            <span class="opt-mono-muted">C − P = S·e⁻qᵀ − K·e⁻rᵀ</span>
+          </div>
+          <div id="opt-parity-box" class="opt-parity-list"></div>
+        </article>
+      </div>
+
+      <!-- Wykresy wrażliwości i zaniku czasu -->
+      <div class="opt-split-2" style="margin-top:14px;">
+        <article class="opt-card">
+          <div class="opt-card-top">
+            <h3>Profil wrażliwości względem kursu Spot</h3>
+            <div class="opt-pill-group" id="opt-greek-metric-tabs">
+              <button type="button" class="is-active" data-metric="price">Cena</button>
+              <button type="button" data-metric="delta">Delta</button>
+              <button type="button" data-metric="gamma">Gamma</button>
+              <button type="button" data-metric="vega">Vega</button>
+              <button type="button" data-metric="theta">Theta</button>
+            </div>
+          </div>
+          <div id="opt-sensitivity-chart" class="opt-chart"></div>
+        </article>
+
+        <article class="opt-card">
+          <div class="opt-card-top">
+            <h3>Zanik wartości czasowej (Theta Burn · DTE → 0)</h3>
+            <span class="opt-mono-muted">Call vs Put ATM/OTM</span>
+          </div>
+          <div id="opt-decay-chart" class="opt-chart"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: KONSTRUKTOR STRATEGII WIELONOGOWYCH -->
+    <section id="opt-tab-strategy" class="opt-tab-panel" hidden>
+      <article class="opt-card">
+        <div class="opt-card-top">
+          <div>
+            <h3>Gotowe strategie opcyjne (1-klik)</h3>
+            <small class="text-muted">Wszystkie nogi automatycznie skalują się pod bieżący Spot, DTE i mnożnik instrumentu.</small>
+          </div>
+          <button type="button" class="opt-btn-primary" id="opt-add-leg">+ Dodaj nogę</button>
+        </div>
+        <div class="opt-presets-bar" id="opt-presets-bar">
+          <button type="button" data-preset="long_call">Long Call</button>
+          <button type="button" data-preset="long_put">Long Put</button>
+          <button type="button" data-preset="covered_call">Covered Call</button>
+          <button type="button" data-preset="bull_call" class="is-active">Bull Call Spread</button>
+          <button type="button" data-preset="bear_put">Bear Put Spread</button>
+          <button type="button" data-preset="straddle">Long Straddle</button>
+          <button type="button" data-preset="strangle">Long Strangle</button>
+          <button type="button" data-preset="iron_condor">Iron Condor</button>
+          <button type="button" data-preset="butterfly">Long Butterfly</button>
+        </div>
+
+        <div class="opt-legs-wrap">
+          <table class="term-table opt-legs-table">
+            <thead>
+              <tr>
+                <th>Strona</th>
+                <th>Instrument</th>
+                <th>Ilość</th>
+                <th>Strike (K)</th>
+                <th>DTE</th>
+                <th>IV (%)</th>
+                <th>Premia / Cena wejścia</th>
+                <th>Auto BSM</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="opt-legs-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <div class="opt-kpi-strip" id="opt-strategy-kpis" style="margin-top:14px;"></div>
+
+      <article class="opt-card" style="margin-top:14px;">
+        <div class="opt-card-top">
+          <div>
+            <h3>Profil wypłaty (P&amp;L w zł) · Dziś vs Połowa czasu vs Wygaśnięcie</h3>
+            <small class="text-muted">Krzywa T+0 uwzględnia wartość czasową i Greki; linia przerywana to stan w połowie drogi do wygaśnięcia.</small>
+          </div>
+          <div class="opt-net-greeks" id="opt-net-greeks"></div>
+        </div>
+        <div id="opt-payoff-chart" class="opt-chart opt-chart-tall"></div>
+      </article>
+    </section>
+
+    <!-- TAB 3: MAPA P&L (SPOT x CZAS) + SZOK IV -->
+    <section id="opt-tab-heatmap" class="opt-tab-panel" hidden>
+      <article class="opt-card">
+        <div class="opt-card-top">
+          <div>
+            <h3>Macierz P&amp;L strategii · Kurs Spot × Pozostałe dni (DTE)</h3>
+            <small class="text-muted">Symulacja OptionsStrat dla aktualnie zbudowanej strategii z zakładki 02. Przesuń suwak IV, aby przetestować Volatility Crush.</small>
+          </div>
+          <label class="opt-shock-slider">
+            <span>Szok IV (ΔIV): <strong id="opt-iv-shock-val">0.0 p.p.</strong></span>
+            <input id="opt-iv-shock" type="range" min="-15" max="15" step="0.5" value="0" />
+          </label>
+        </div>
+        <div id="opt-heatmap-chart" class="opt-chart opt-chart-heat"></div>
+      </article>
+    </section>
+
+    <!-- TAB 4: ŁAŃCUCH OPCJI OW20 & UŚMIECH IV -->
+    <section id="opt-tab-chain" class="opt-tab-panel" hidden>
+      <article class="opt-card">
+        <div class="opt-card-top">
+          <div>
+            <h3>Teoretyczny łańcuch opcji (T-Chain · BSM ze skośnością IV)</h3>
+            <small class="text-muted">Kliknij <b>+L</b> (Long) lub <b>+S</b> (Short), aby natychmiast dodać wybraną serię do Konstruktora Strategii.</small>
+          </div>
+          <div class="opt-skew-controls">
+            <label>Skośność (Skew) <input id="opt-skew" type="range" min="-0.45" max="0.15" step="0.02" value="-0.18" /><b id="opt-skew-val">-0.18</b></label>
+            <label>Wypukłość (Smile) <input id="opt-curv" type="range" min="0" max="0.60" step="0.02" value="0.24" /><b id="opt-curv-val">0.24</b></label>
+          </div>
+        </div>
+        <div class="opt-chain-wrap">
+          <table class="term-table opt-chain-table">
+            <thead>
+              <tr>
+                <th colspan="6" class="th-call">CALLS (OPCJĘ KUPNA)</th>
+                <th class="th-strike">STRIKE</th>
+                <th colspan="6" class="th-put">PUTS (OPCJE SPRZEDAŻY)</th>
+              </tr>
+              <tr>
+                <th>Dodaj</th><th>Delta</th><th>Theta</th><th>IV%</th><th>Bid / Ask</th><th>BSM</th>
+                <th class="th-strike">K</th>
+                <th>BSM</th><th>Bid / Ask</th><th>IV%</th><th>Theta</th><th>Delta</th><th>Dodaj</th>
+              </tr>
+            </thead>
+            <tbody id="opt-chain-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="opt-card" style="margin-top:14px;">
+        <div class="opt-card-top">
+          <h3>Uśmiech zmienności i struktura terminowa (IV Smile · 30D / 90D / 180D)</h3>
+          <span class="opt-mono-muted">Efekt skew dla opcji OTM Put vs Call</span>
+        </div>
+        <div id="opt-smile-chart" class="opt-chart"></div>
+      </article>
     </section>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script type="module" src="js/site_nav.js?v=15"></script>
+  <script type="module" src="js/options.js?v=1"></script>
 </body>
 </html>

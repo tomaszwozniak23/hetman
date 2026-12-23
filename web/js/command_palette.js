@@ -2,7 +2,7 @@ const ROUTES = [
   ["Akcje", "stocks.html"], ["ETF", "etf.html"],
   ["Portfel / Backtesting", "portfolio.html"], ["Wykresy", "charts.html"],
   ["Makro & Statystyka", "macro_lab.html"], ["Harmonogram", "calendar.html"],
-  ["Forum", "forum.html"], ["Szkolenia", "training.html"], ["Kurs Maklerski", "broker_course.html"],
+  ["Opcje & Pochodne", "options.html"], ["Forum", "forum.html"], ["Szkolenia", "training.html"], ["Kurs Maklerski", "broker_course.html"], ["Kurs QUANT", "quant_course.html"],
 ];
 const normalize = (text) => String(text || "").toLocaleLowerCase("pl-PL")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").trim();
@@ -14,12 +14,13 @@ export function parseCommand(query, instruments = []) {
   const action = parts.length > 1 ? parts.at(-1) : "";
   const symbol = parts.slice(0, -1).join(" ");
   const instrument = instruments.find((item) => normalize(item.ticker) === symbol);
-  if (instrument && ["rsi", "wykres", "dcf", "news", "forum", "kalendarz"].includes(action)) {
+  if (instrument && ["rsi", "wykres", "dcf", "news", "forum", "kalendarz", "opcje"].includes(action)) {
     const ticker = encodeURIComponent(instrument.ticker);
     let href;
     if (action === "rsi" || action === "wykres") href = `charts.html?symbol=${ticker}${action === "rsi" ? "&indicator=RSI" : ""}`;
     else if (action === "dcf") href = instrument.kind === "etf" ? `etf.html?symbol=${ticker}` : `stocks.html?symbol=${ticker}`;
     else if (action === "news" || action === "forum") href = `forum.html?ticker=${ticker}`;
+    else if (action === "opcje") href = `options.html?symbol=${ticker}`;
     else href = `calendar.html?symbol=${ticker}`;
     return [{ label: `${instrument.ticker} · ${action.toUpperCase()}`, href, kind: "Komenda" }];
   }
