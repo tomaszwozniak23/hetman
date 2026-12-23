@@ -4147,3 +4147,135 @@ body.chart-terminal-body { height: 100vh; height: 100dvh; min-height: 0; overflo
   .duel-grid { grid-template-columns: minmax(0, 1fr); }
   .duel-col + .duel-col { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.07); }
 }
+
+/* === HETMAN CHARTS UI POLISH (WATCHLIST, SUBPANELS, 52W GAUGE) === */
+#watchlist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+.chart-watch-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  color: #e2e8f0;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.chart-watch-item:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+.chart-watch-item.is-active {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.28);
+  border-left: 2px solid #38bdf8;
+}
+
+.chart-watch-item .watch-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.chart-watch-item .watch-ticker {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+}
+.chart-watch-item .watch-name {
+  font-size: 10.5px;
+  color: #7c8594;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chart-watch-item .watch-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", monospace;
+}
+.chart-watch-item .watch-price {
+  font-size: 12px;
+  font-weight: 500;
+  color: #f1f5f9;
+}
+.chart-watch-item .watch-chg {
+  font-size: 10.5px;
+  color: #8b949e;
+}
+.chart-watch-item .watch-chg.is-up { color: #00c087; }
+.chart-watch-item .watch-chg.is-down { color: #f23645; }
+
+/* Panele wskaznikow pod wykresem (RSI / MACD / ATR) */
+.indicator-panel-card {
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #090b0f;
+}
+.indicator-panel-head {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  z-index: 4;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: rgba(9, 11, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.indicator-panel-head span {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+.indicator-panel-body {
+  width: 100%;
+  height: 132px;
+}
+
+/* Zakres 52T: półkole czerwony (lewo) -> żółty (środek) -> zielony (prawo) */
+:has(> #watchlist-range-marker) {
+  position: relative !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+:has(> #watchlist-range-marker)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px 999px 0 0;
+  background: conic-gradient(from -90deg at 50% 100%, #f23645 0deg, #f59e0b 90deg, #00c087 180deg, transparent 180deg);
+  -webkit-mask: radial-gradient(farthest-side at 50% 100%, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side at 50% 100%, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  pointer-events: none;
+}
+#watchlist-range-marker {
+  left: 50% !important;
+  bottom: 0 !important;
+  transform-origin: 50% 100% !important;
+  background: #f8fafc !important;
+  box-shadow: 0 0 8px rgba(248, 250, 252, 0.55);
+  z-index: 2;
+}

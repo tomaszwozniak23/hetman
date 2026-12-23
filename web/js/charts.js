@@ -867,282 +867,1602 @@ function saveDrawings(drawings) {
   state.drawings = drawings;
 }
 
+// ============================================================
+// ODBUDOWANA WARSTWA SILNIKA WYKRESOW, RYSUNKOW I INICJALIZACJI
+// ============================================================
+
+const FAVORITES_KEY = "hetman.charts.favorites.v1";
+const BUILTIN_PRESETS = {
+  clean: { label: "Czysty wykres", autoFibo: null, indicators: structuredClone(DEFAULT_INDICATORS), catalog: [] },
+  trend: {
+    label: "Trend (EMA 20/50/200 + BB)",
+    autoFibo: null,
+    indicators: {
+      overlays: { ...structuredClone(DEFAULT_INDICATORS.overlays), ema: [20, 50, 200], bb: true },
+      panels: { ...structuredClone(DEFAULT_INDICATORS.panels), volume: true, rsi: true },
+    },
+    catalog: [],
+  },
+  momentum: {
+    label: "Momentum (RSI + MACD + ATR)",
+    autoFibo: null,
+    indicators: {
+      overlays: { ...structuredClone(DEFAULT_INDICATORS.overlays), ema: [20, 50] },
+      panels: { ...structuredClone(DEFAULT_INDICATORS.panels), volume: true, rsi: true, macd: true, atr: true },
+    },
+    catalog: [],
+  },
+  smc: {
+    label: "Struktura & SMC + Wolumen",
+    autoFibo: "auto",
+    indicators: {
+      overlays: { ...structuredClone(DEFAULT_INDICATORS.overlays), volumeProfile: true, sr: true },
+      panels: { ...structuredClone(DEFAULT_INDICATORS.panels), volume: true, delta: true },
+    },
+    catalog: ["swings", "bos-choch", "fvg"],
+  },
+};
+
+let CHART_CATALOG_ITEMS = [];
+let chartLibrary = null;
+let drawResizeObserver = null;
+
+function setLoading(visible, message = "Wczytywanie danych…") {
+  const el = $("#chart-loading");
+  if (!el) return;
+  el.textContent = message;
+  el.hidden = !visible;
+  el.style.display = visible ? "" : "none";
+}
+
+function recordKey(record) {
+  return record ? `${record.kind}:${record.ticker}` : "";
+}
+
+function loadLocalFavorites() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    return new Set(Array.isArray(raw) ? raw.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveLocalFavorites(set) {
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify([...set]));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function isFavorite(record) {
+  if (!record) return false;
+  try {
+    if (typeof portfolioStore?.isFavorite === "function") return Boolean(portfolioStore.isFavorite(record.ticker));
+    if (typeof portfolioStore?.hasFavorite === "function") return Boolean(portfolioStore.hasFavorite(record.ticker));
+    if (Array.isArray(portfolioStore?.favorites)) return portfolioStore.favorites.includes(record.ticker);
+    if (portfolioStore?.favorites instanceof Set) return portfolioStore.favorites.has(record.ticker);
+  } catch {
+    // fallback below
+  }
+  return loadLocalFavorites().has(record.ticker);
+}
+
+function toggleFavorite(record) {
+  if (!record) return false;
+  try {
+    if (typeof portfolioStore?.toggleFavorite === "function") {
+      const res = portfolioStore.toggleFavorite(record.ticker);
+      return typeof res === "boolean" ? res : isFavorite(record);
+    }
+  } catch {
+    // fallback below
+  }
+  const favs = loadLocalFavorites();
+  if (favs.has(record.ticker)) favs.delete(record.ticker);
+  else favs.add(record.ticker);
+  saveLocalFavorites(favs);
+  return favs.has(record.ticker);
+}
+
+function indicatorUid(id) {
+  return `${id}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+}
+
+function defaultParamsFromDef(def) {
+  const out = {};
+  const list = Array.isArray(def?.parameters) ? def.parameters : Array.isArray(def?.params) ? def.params : [];
+  list.forEach((p) => {
+    const key = p.key || p.id || p.name;
+    if (key) out[key] = p.default ?? p.value ?? "";
+  });
+  return out;
+}
+
+function makeCatalogIndicator(id, overrideParams = {}) {
+  const def = CHART_CATALOG_ITEMS.find((entry) => entry.id === id);
+  const parameters = { ...defaultParamsFromDef(def), ...(overrideParams || {}) };
+  return {
+    uid: indicatorUid(id),
+    id,
+    title: def?.title || def?.name || id,
+    parameters,
+    visible: true,
+    formula: def?.formula || null,
+    placement: def?.placement || null,
+  };
+}
+
+function loadCustomFormulas() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(FORMULAS_STORAGE_KEY) || "[]");
+    if (Array.isArray(raw)) return raw.filter((item) => item && item.id && item.formula);
+  } catch {
+    // ignore
+  }
+  try {
+    const legacy = localStorage.getItem(FORMULA_STORAGE_KEY);
+    if (legacy && legacy.trim()) return [{ id: "legacy-formula", name: "Własny wzór", formula: legacy.trim(), placement: "panel" }];
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+function buildBaseCatalogItems() {
+  const catItems = (Array.isArray(INDICATOR_CATALOG) ? INDICATOR_CATALOG : []).map((entry) => ({
+    ...entry,
+    id: entry.id,
+    title: entry.title || entry.name || entry.id,
+    category: entry.category || entry.family || "Wskaźniki",
+    description: entry.description || "",
+    parameters: Array.isArray(entry.parameters) ? entry.parameters : Array.isArray(entry.params) ? entry.params : [],
+    aliases: Array.isArray(entry.aliases) ? entry.aliases : [],
+    kind: entry.kind || "indicator",
+  }));
+  const formulaEditor = {
+    id: "custom-formula",
+    title: "Własny skrypt / formuła",
+    category: "Moje formuły",
+    kind: "formula",
+    description: "Wpisz prosty wzór (np. EMA(20) - EMA(50)) albo wieloliniowy skrypt JS z dostępem do Close, High, Low, Open, Volume, SMA, EMA, RSI, ATR, STDEV, HIGHEST, LOWEST.",
+    parameters: [],
+    aliases: ["skrypt", "formula", "pine", "js"],
+  };
+  return [...catItems, formulaEditor];
+}
+
+function updateFormulaCatalog() {
+  const base = buildBaseCatalogItems();
+  const savedItems = (state.customFormulas || []).map((f) => ({
+    id: f.id,
+    title: f.name || f.id,
+    category: "Moje formuły",
+    kind: "formula",
+    isSavedFormula: true,
+    formula: f.formula,
+    placement: f.placement || "panel",
+    description: f.formula.slice(0, 140),
+    parameters: [],
+    aliases: ["własny", "skrypt", f.name || ""],
+  }));
+  CHART_CATALOG_ITEMS.length = 0;
+  CHART_CATALOG_ITEMS.push(...base, ...savedItems);
+  const countEl = $("#chart-catalog-count");
+  if (countEl) countEl.textContent = String(CHART_CATALOG_ITEMS.length);
+  chartLibrary?.refresh();
+}
+
+function mountChartLibrary() {
+  const root = $("#chart-analysis-library");
+  if (!root || typeof mountAnalysisLibrary !== "function") return;
+  updateFormulaCatalog();
+  chartLibrary = mountAnalysisLibrary(root, {
+    items: CHART_CATALOG_ITEMS,
+    favoriteStorageKey: "hetman.charts.library.favorites.v1",
+    defaultCategory: INDICATOR_FAMILIES?.[0]?.label || CHART_CATALOG_ITEMS[0]?.category || "",
+    formulaLabel: "Moje formuły",
+    onSelect: (item) => {
+      if (!item) return;
+      if (item.formula) {
+        const fEl = $("#custom-formula");
+        const nEl = $("#custom-formula-name");
+        const pEl = $("#custom-formula-placement");
+        if (fEl) fEl.value = item.formula;
+        if (nEl) nEl.value = item.isSavedFormula ? item.title : "";
+        if (pEl && item.placement) pEl.value = item.placement;
+      }
+    },
+    onAdd: (item, values) => {
+      if (!item) return;
+      if (item.id === "custom-formula") {
+        const formula = $("#custom-formula")?.value?.trim();
+        const name = $("#custom-formula-name")?.value?.trim() || "Własny skrypt";
+        const placement = $("#custom-formula-placement")?.value || "panel";
+        if (!formula) {
+          showStatus("Wpisz wzór lub skrypt przed dodaniem.", true);
+          return;
+        }
+        state.catalogIndicators.push({
+          uid: indicatorUid("custom-formula"),
+          id: "custom-formula",
+          title: name,
+          parameters: {},
+          visible: true,
+          formula,
+          placement,
+        });
+      } else if (state.editingIndicator) {
+        const target = state.catalogIndicators.find((entry) => entry.uid === state.editingIndicator);
+        if (target) {
+          target.parameters = { ...target.parameters, ...(values || {}) };
+          if (item.formula) target.formula = $("#custom-formula")?.value?.trim() || item.formula;
+          target.visible = true;
+        }
+        state.editingIndicator = null;
+      } else {
+        const entry = makeCatalogIndicator(item.id, values);
+        if (item.formula) {
+          entry.formula = item.formula;
+          entry.placement = item.placement || "panel";
+        }
+        state.catalogIndicators.push(entry);
+      }
+      renderActiveIndicators();
+      toggleIndicatorModal(false);
+      if (state.selected) refreshMainChart();
+    },
+    onAsk: (item) => {
+      if (!item) return;
+      const input = $("#quant-question");
+      const panel = $("#quant-assistant");
+      if (panel) panel.hidden = false;
+      if (input) input.value = `Wyjaśnij jak interpretować ${item.title} na wykresie ${state.selected?.ticker || ""}`;
+      $("#quant-question-form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+    },
+  });
+}
+
+function toggleIndicatorModal(open) {
+  const backdrop = $("#indicator-backdrop");
+  if (!backdrop) return;
+  const shouldOpen = Boolean(open);
+  backdrop.hidden = !shouldOpen;
+  backdrop.classList.toggle("is-open", shouldOpen);
+  if (!shouldOpen) state.editingIndicator = null;
+  else updateIndicatorControls();
+}
+
+function setAnalysisView(view) {
+  state.analysisView = view || "main";
+  const analytics = $("#chart-analytics");
+  const isAnalytics = state.analysisView !== "main";
+  if (analytics) analytics.hidden = !isAnalytics;
+  const map = {
+    sensitivity: $("#sensitivity-view"),
+    heatmap: $("#heatmap-view"),
+    forecast: $("#heatmap-view"),
+    "profile-3d": $("#profile-3d-view"),
+  };
+  ["#sensitivity-view", "#heatmap-view", "#profile-3d-view"].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.hidden = true;
+  });
+  if (isAnalytics) {
+    const target = map[state.analysisView] || $("#sensitivity-view");
+    if (target) target.hidden = false;
+    if (state.analysisView === "sensitivity") renderSensitivity();
+    else if (state.analysisView === "profile-3d") render3DProfiles();
+    else renderHeatmapsAndForecast();
+  }
+}
+
+function updateIntervalAndRange() {
+  state.displayBars = aggregateBars(state.rawBars || [], state.interval || "1D");
+  setActiveButtons("[data-interval]", "interval", state.interval);
+  setActiveButtons("[data-range]", "range", state.range);
+  setActiveButtons("[data-chart-type]", "chartType", state.chartType);
+  setActiveButtons("[data-chart-mode]", "chartMode", state.chartType);
+  return state.displayBars;
+}
+
+function updateWatchlistQuickView() {
+  const bars = state.displayBars?.length ? state.displayBars : state.rawBars;
+  const last = bars?.[bars.length - 1];
+  const openEl = $("#watchlist-open");
+  const highEl = $("#watchlist-high");
+  const lowEl = $("#watchlist-low");
+  const volEl = $("#watchlist-volume");
+  const rangeLbl = $("#watchlist-range-label");
+  const marker = $("#watchlist-range-marker");
+  if (openEl) openEl.textContent = last ? formatPrice(last.open) : "—";
+  if (highEl) highEl.textContent = last ? formatPrice(last.high) : "—";
+  if (lowEl) lowEl.textContent = last ? formatPrice(last.low) : "—";
+  if (volEl) volEl.textContent = last && isFiniteNumber(last.volume) ? formatNumber(last.volume, 0) : "—";
+
+  const wBars = (state.rawBars || []).slice(-252);
+  if (wBars.length >= 2 && last) {
+    const lo = Math.min(...wBars.map((b) => b.low));
+    const hi = Math.max(...wBars.map((b) => b.high));
+    const pctPos = hi > lo ? Math.max(0, Math.min(100, ((last.close - lo) / (hi - lo)) * 100)) : 50;
+    if (rangeLbl) rangeLbl.textContent = `Zakres 52T · ${formatNumber(pctPos, 1)}% (${formatPrice(lo)} – ${formatPrice(hi)})`;
+    if (marker) {
+      marker.style.left = "50%";
+      marker.style.transform = `translateX(-50%) rotate(${-90 + (pctPos * 1.8)}deg)`;
+    }
+  } else {
+    if (rangeLbl) rangeLbl.textContent = "Zakres 52T · —";
+  }
+}
+
+function renderWatchlist() {
+  const host = $("#watchlist-items");
+  if (!host) return;
+  const pool = [...state.stocks, ...state.etfs];
+  const filter = state.watchlistFilter || "all";
+  let items = pool.filter((item) => {
+    const chg = Number(item.perf_1d_pct ?? item.change_1d_pct ?? 0);
+    if (filter === "up" || filter === "gainers" || filter === "rising") return chg > 0;
+    if (filter === "down" || filter === "losers" || filter === "falling") return chg < 0;
+    return true;
+  });
+  // Ulubione zawsze na gorze
+  items.sort((a, b) => {
+    const fa = isFavorite(a) ? 1 : 0;
+    const fb = isFavorite(b) ? 1 : 0;
+    if (fa !== fb) return fb - fa;
+    if (filter === "up" || filter === "gainers" || filter === "rising") {
+      return (Number(b.perf_1d_pct ?? b.change_1d_pct) || -999) - (Number(a.perf_1d_pct ?? a.change_1d_pct) || -999);
+    }
+    if (filter === "down" || filter === "losers" || filter === "falling") {
+      return (Number(a.perf_1d_pct ?? a.change_1d_pct) || 999) - (Number(b.perf_1d_pct ?? b.change_1d_pct) || 999);
+    }
+    return (Number(b.avg_turnover_20d) || 0) - (Number(a.avg_turnover_20d) || 0);
+  });
+  items = items.slice(0, 60);
+
+  host.innerHTML = items.map((item) => {
+    const key = recordKey(item);
+    const active = state.selected && recordKey(state.selected) === key;
+    const chg = item.perf_1d_pct ?? item.change_1d_pct;
+    const cls = !isFiniteNumber(chg) ? "" : Number(chg) >= 0 ? "is-up" : "is-down";
+    return `<button type="button" class="chart-watch-item ${active ? "is-active" : ""}" data-watch-key="${escapeHtml(key)}">
+      <span class="watch-left">
+        <strong class="watch-ticker">${escapeHtml(item.ticker)}</strong>
+        <small class="watch-name">${escapeHtml(item.name || item.kind)}</small>
+      </span>
+      <span class="watch-right">
+        <b class="watch-price">${formatPrice(item.price, item)}</b>
+        <small class="watch-chg ${cls}">${formatSignedPct(chg)}</small>
+      </span>
+    </button>`;
+  }).join("") || '<div class="chart-watch-empty">Brak instrumentów dla wybranego filtra.</div>';
+}
+
+function calcHeikinAshi(bars) {
+  const out = [];
+  for (let i = 0; i < bars.length; i += 1) {
+    const b = bars[i];
+    const haClose = (b.open + b.high + b.low + b.close) / 4;
+    const haOpen = i === 0 ? (b.open + b.close) / 2 : (out[i - 1].open + out[i - 1].close) / 2;
+    const haHigh = Math.max(b.high, haOpen, haClose);
+    const haLow = Math.min(b.low, haOpen, haClose);
+    out.push({ ...b, open: haOpen, high: haHigh, low: haLow, close: haClose });
+  }
+  return out;
+}
+
+function drawVolumeProfile() {
+  const canvas = $("#volume-profile-overlay");
+  const wrap = $("#price-chart");
+  if (!canvas || !wrap) return;
+  const width = wrap.clientWidth || 0;
+  const height = wrap.clientHeight || 0;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.floor(width * dpr));
+  canvas.height = Math.max(1, Math.floor(height * dpr));
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const showVp = Boolean(state.indicators?.overlays?.volumeProfile)
+    || state.catalogIndicators.some((item) => item.id === "volume-profile" && item.visible);
+  if (!showVp || !state.mainChart || !state.mainSeries || !state.displayBars?.length) return;
+
+  try {
+    const range = state.mainChart.timeScale().getVisibleLogicalRange();
+    const bars = range
+      ? state.displayBars.slice(Math.max(0, Math.floor(range.from)), Math.min(state.displayBars.length, Math.ceil(range.to) + 1))
+      : state.displayBars.slice(-120);
+    if (bars.length < 5) return;
+
+    let vp = null;
+    if (typeof calculateVolumeProfile === "function") {
+      try { vp = calculateVolumeProfile(bars, 28); } catch { vp = null; }
+    }
+    const binsRaw = vp?.bins || vp?.levels || vp?.rows || (Array.isArray(vp) ? vp : null);
+    let bins = [];
+    if (Array.isArray(binsRaw) && binsRaw.length) {
+      bins = binsRaw.map((b) => ({
+        price: Number(b.price ?? b.mid ?? b.level ?? b.center),
+        volume: Number(b.volume ?? b.total ?? b.vol ?? 0),
+      })).filter((b) => Number.isFinite(b.price) && b.volume > 0);
+    } else {
+      const lo = Math.min(...bars.map((b) => b.low));
+      const hi = Math.max(...bars.map((b) => b.high));
+      const count = 24;
+      if (hi > lo) {
+        const step = (hi - lo) / count;
+        const acc = Array.from({ length: count }, (_, idx) => ({ price: lo + (idx + 0.5) * step, volume: 0 }));
+        bars.forEach((b) => {
+          const idx = Math.max(0, Math.min(count - 1, Math.floor((b.close - lo) / step)));
+          acc[idx].volume += Number(b.volume) || 0;
+        });
+        bins = acc.filter((x) => x.volume > 0);
+      }
+    }
+    if (!bins.length) return;
+    const maxVol = Math.max(...bins.map((b) => b.volume));
+    const maxBarW = Math.min(140, width * 0.2);
+    const barH = Math.max(3, Math.min(16, (height * 0.72) / bins.length));
+    bins.forEach((b) => {
+      const y = state.mainSeries.priceToCoordinate(b.price);
+      if (y == null || y < 0 || y > height) return;
+      const w = (b.volume / maxVol) * maxBarW;
+      const isPoc = b.volume === maxVol;
+      ctx.fillStyle = isPoc ? "rgba(255, 152, 0, 0.42)" : "rgba(56, 189, 248, 0.20)";
+      ctx.fillRect(0, y - barH / 2, w, barH);
+    });
+  } catch {
+    // ignore canvas drawing errors
+  }
+}
+
+function computeAutoFiboBounds() {
+  const bars = state.displayBars || [];
+  if (!state.mainChart || bars.length < 5) return null;
+  const range = state.mainChart.timeScale().getVisibleLogicalRange();
+  const s = range ? Math.max(0, Math.floor(range.from)) : Math.max(0, bars.length - 120);
+  const e = range ? Math.min(bars.length - 1, Math.ceil(range.to)) : bars.length - 1;
+  if (e - s < 2) return null;
+  let hiIdx = s;
+  let loIdx = s;
+  for (let i = s; i <= e; i += 1) {
+    if (bars[i].high > bars[hiIdx].high) hiIdx = i;
+    if (bars[i].low < bars[loIdx].low) loIdx = i;
+  }
+  const high = bars[hiIdx].high;
+  const low = bars[loIdx].low;
+  if (!(high > low)) return null;
+  const upImpulse = loIdx <= hiIdx;
+  const flipped = state.autoFibo === "flipped";
+  const anchorUp = flipped ? !upImpulse : upImpulse;
+  return { high, low, startIdx: Math.min(loIdx, hiIdx), endIdx: e, anchorUp, bars };
+}
+
+function drawChartAnnotations() {
+  const svg = $("#chart-drawings");
+  const wrap = $("#price-chart");
+  if (!svg || !wrap) return;
+  const width = wrap.clientWidth || 0;
+  const height = wrap.clientHeight || 0;
+  svg.setAttribute("viewBox", `0 0 ${Math.max(1, width)} ${Math.max(1, height)}`);
+  svg.innerHTML = "";
+  if (!state.mainChart || !state.mainSeries) return;
+
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs = {}) => {
+    const el = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+    return el;
+  };
+  const ts = state.mainChart.timeScale();
+  const plotRight = Math.max(80, width - 68);
+
+  // 1. Auto-Fibonacci
+  const showFibo = Boolean(state.autoFibo || state.indicators?.overlays?.fibonacci);
+  if (showFibo) {
+    const fib = computeAutoFiboBounds();
+    if (fib) {
+      const levels = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+      const yOf = (r) => {
+        const price = fib.anchorUp ? fib.high - (fib.high - fib.low) * r : fib.low + (fib.high - fib.low) * r;
+        return { price, y: state.mainSeries.priceToCoordinate(price) };
+      };
+      const p382 = yOf(0.382);
+      const p618 = yOf(0.618);
+      if (p382.y != null && p618.y != null) {
+        svg.appendChild(mk("rect", {
+          x: 0,
+          y: Math.min(p382.y, p618.y),
+          width: plotRight,
+          height: Math.max(1, Math.abs(p618.y - p382.y)),
+          fill: "rgba(255, 152, 0, 0.08)",
+        }));
+      }
+      levels.forEach((lvl) => {
+        const { price, y } = yOf(lvl);
+        if (y == null || y < 0 || y > height) return;
+        const golden = lvl === 0.382 || lvl === 0.5 || lvl === 0.618;
+        svg.appendChild(mk("line", {
+          x1: 0, y1: y, x2: plotRight, y2: y,
+          stroke: golden ? "rgba(255, 152, 0, 0.72)" : "rgba(148, 163, 184, 0.42)",
+          "stroke-width": golden ? 1.2 : 1,
+          "stroke-dasharray": lvl === 0 || lvl === 1 ? "" : "4 3",
+        }));
+        const lbl = mk("text", {
+          x: plotRight - 6, y: y - 4,
+          fill: golden ? "#fbbf24" : "#94a3b8",
+          "font-size": 10, "font-family": "JetBrains Mono, monospace", "text-anchor": "end",
+        });
+        lbl.textContent = `${(lvl * 100).toFixed(1)}% · ${formatPrice(price)}`;
+        svg.appendChild(lbl);
+      });
+    }
+  }
+
+  // 2. Rysunki uzytkownika
+  const list = [...(state.drawings || [])];
+  if (state.drawingStart && state.drawingHover && state.drawMode !== "horizontal") {
+    list.push({ type: state.drawMode, p1: state.drawingStart, p2: state.drawingHover, preview: true });
+  }
+  list.forEach((d) => {
+    const color = d.preview ? "#38bdf8" : (d.color || "#38bdf8");
+    const dash = d.preview ? "4 3" : "";
+    if (d.type === "horizontal" && isFiniteNumber(d.price)) {
+      const y = state.mainSeries.priceToCoordinate(Number(d.price));
+      if (y == null) return;
+      svg.appendChild(mk("line", { x1: 0, y1: y, x2: plotRight, y2: y, stroke: color, "stroke-width": 1.3, "stroke-dasharray": "5 3" }));
+      const lbl = mk("text", { x: 8, y: y - 4, fill: color, "font-size": 10, "font-family": "JetBrains Mono, monospace" });
+      lbl.textContent = formatPrice(d.price);
+      svg.appendChild(lbl);
+    } else if (d.p1 && d.p2) {
+      const x1 = ts.timeToCoordinate(d.p1.time);
+      const y1 = state.mainSeries.priceToCoordinate(Number(d.p1.price));
+      const x2 = ts.timeToCoordinate(d.p2.time);
+      const y2 = state.mainSeries.priceToCoordinate(Number(d.p2.price));
+      if (x1 == null || y1 == null || x2 == null || y2 == null) return;
+      if (d.type === "rect" || d.type === "rectangle" || d.type === "box") {
+        svg.appendChild(mk("rect", {
+          x: Math.min(x1, x2), y: Math.min(y1, y2),
+          width: Math.max(1, Math.abs(x2 - x1)), height: Math.max(1, Math.abs(y2 - y1)),
+          fill: "rgba(56, 189, 248, 0.12)", stroke: color, "stroke-width": 1.2, "stroke-dasharray": dash,
+        }));
+      } else {
+        svg.appendChild(mk("line", { x1, y1, x2, y2, stroke: color, "stroke-width": 1.5, "stroke-dasharray": dash }));
+      }
+    }
+  });
+}
+
 function setDrawMode(mode) {
   state.drawMode = mode || "cursor";
   state.drawingStart = null;
   state.drawingHover = null;
-  document.querySelectorAll("[data-draw-mode]").forEach((button) => button.addEventListener("click", () => {
-  const mode = button.dataset.drawMode;
-  if (mode === "fibonacci") {
-    state.autoFibo = !state.autoFibo ? "auto" : state.autoFibo === "auto" ? "flipped" : null;
-    setDrawMode("cursor");
-    button.classList.toggle("is-active", Boolean(state.autoFibo));
-    button.setAttribute("aria-pressed", String(Boolean(state.autoFibo)));
-    drawChartAnnotations();
-    showStatus(
-      state.autoFibo === "auto"
-        ? "Wlaczono Auto-Fibonacci dla widocznego zakresu (kliknij ponownie, aby odwrocic)."
-        : state.autoFibo === "flipped"
-          ? "Odwrocono kierunek Auto-Fibonacci (kliknij ponownie, aby wylaczyc)."
-          : "Wylaczono Auto-Fibonacci.",
-      false,
-      true
-    );
-    return;
-  }
-  setDrawMode(mode);
-  if (state.autoFibo) {
-    document.querySelector('[data-draw-mode="fibonacci"]')?.classList.add("is-active");
-    document.querySelector('[data-draw-mode="fibonacci"]')?.setAttribute("aria-pressed", "true");
-  }
-  if (state.drawMode !== "cursor") {
-    showStatus(state.drawMode === "horizontal" ? "Kliknij na wykresie, aby postawic poziom S/R." : "Kliknij dwa punkty lub przeciagnij na wykresie (Esc anuluje).", false, true);
-  }
-}));
-$("#clear-drawings")?.addEventListener("click", () => {
-  if (!state.selected) return;
-  try {
-    const manualCount = state.drawings.length;
-    const hadAutoFibo = Boolean(state.indicators?.overlays?.fibonacci || state.autoFibo);
-    state.autoFibo = null;
-    saveDrawings([]);
-    state.drawingStart = null;
-    state.drawingHover = null;
-    if (hadAutoFibo) {
-      state.indicators.overlays.fibonacci = false;
-      updateIndicatorControls();
-      refreshMainChart();
+  document.querySelectorAll("[data-draw-mode]").forEach((btn) => {
+    const isActive = btn.dataset.drawMode === "fibonacci"
+      ? Boolean(state.autoFibo)
+      : btn.dataset.drawMode === state.drawMode;
+    btn.classList.toggle("is-active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+  const wrap = $("#price-chart");
+  if (wrap) wrap.style.cursor = state.drawMode === "cursor" ? "" : "crosshair";
+  drawChartAnnotations();
+}
+
+function pointerToPoint(event) {
+  if (!state.mainChart || !state.mainSeries) return null;
+  const rect = $("#price-chart")?.getBoundingClientRect();
+  if (!rect) return null;
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+  const time = state.mainChart.timeScale().coordinateToTime(x);
+  const price = state.mainSeries.coordinateToPrice(y);
+  if (!time || !isFiniteNumber(price)) return null;
+  return { time, price: Number(price) };
+}
+
+function attachDrawingPointerHandlers() {
+  const wrap = $("#price-chart");
+  if (!wrap) return;
+  wrap.addEventListener("pointerdown", (event) => {
+    if (!state.selected || state.drawMode === "cursor" || event.button !== 0) return;
+    const pt = pointerToPoint(event);
+    if (!pt) return;
+    if (state.drawMode === "horizontal") {
+      const next = [...(state.drawings || []), { type: "horizontal", price: pt.price, color: "#38bdf8" }];
+      saveDrawings(next);
+      setDrawMode("cursor");
+      showStatus(`Postawiono poziom S/R: ${formatPrice(pt.price)}`, false, true);
+      return;
     }
-    setDrawMode("cursor");
-    showStatus(manualCount || hadAutoFibo ? "Wyczyszczono wszystkie rysunki i zniesienia Fibonacciego." : "Brak rysunk?w do usuni?cia.", false, true);
-  } catch (error) {
-    showStatus(`Nie mo?na usun?? rysunk?w: ${errorText(error)}`, true);
+    if (!state.drawingStart) {
+      state.drawingStart = pt;
+      state.drawingHover = pt;
+    } else {
+      const next = [...(state.drawings || []), { type: state.drawMode, p1: state.drawingStart, p2: pt, color: "#38bdf8" }];
+      saveDrawings(next);
+      setDrawMode("cursor");
+      showStatus("Zapisano rysunek na wykresie.", false, true);
+    }
+    drawChartAnnotations();
+  });
+  wrap.addEventListener("pointermove", (event) => {
+    if (state.drawMode === "cursor" || !state.drawingStart) return;
+    const pt = pointerToPoint(event);
+    if (!pt) return;
+    state.drawingHover = pt;
+    drawChartAnnotations();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.drawMode !== "cursor") {
+      setDrawMode("cursor");
+      showStatus("Anulowano tryb rysowania.", false, true);
+    }
+  });
+}
+
+function syncChartRanges(sourceChart, range) {
+  if (!range || state.syncingCharts) return;
+  state.syncingCharts = true;
+  const all = [state.mainChart, ...(state.panelCharts || [])].filter(Boolean);
+  all.forEach((chart) => {
+    if (chart === sourceChart) return;
+    try { chart.timeScale().setVisibleLogicalRange(range); } catch { /* ignore */ }
+  });
+  state.syncingCharts = false;
+  requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
+}
+
+const SUB_PANEL_COLORS = ["#38bdf8", "#f59e0b", "#a78bfa", "#34d399", "#f472b6", "#facc15"];
+
+function createSubPanel(host, title, bars, seriesSpecs) {
+  const { createChart, LineSeries, HistogramSeries, CrosshairMode } = window.LightweightCharts;
+  const card = document.createElement("div");
+  card.className = "indicator-panel-card";
+  card.innerHTML = `<div class="indicator-panel-head"><span>${escapeHtml(title)}</span></div><div class="indicator-panel-body"></div>`;
+  host.appendChild(card);
+  const body = card.querySelector(".indicator-panel-body");
+  const panelHeight = 132;
+  const chart = createChart(body, {
+    width: Math.max(200, host.clientWidth || 600),
+    height: panelHeight,
+    layout: { background: { color: "#090b0f" }, textColor: "#94a3b8", fontFamily: "'JetBrains Mono', monospace", fontSize: 10 },
+    grid: { vertLines: { color: "rgba(255,255,255,0.03)" }, horzLines: { color: "rgba(255,255,255,0.05)" } },
+    crosshair: { mode: CrosshairMode.Normal },
+    rightPriceScale: {
+      borderColor: "rgba(255,255,255,0.08)",
+      minimumWidth: 68,
+      scaleMargins: { top: 0.16, bottom: 0.14 },
+    },
+    timeScale: { borderColor: "rgba(255,255,255,0.08)", visible: false },
+  });
+
+  const lowerTitle = String(title || "").toLowerCase();
+  let primarySeries = null;
+
+  seriesSpecs.forEach((spec, idx) => {
+    const pickedColor = (spec.color && spec.color !== "#2962ff") ? spec.color : SUB_PANEL_COLORS[idx % SUB_PANEL_COLORS.length];
+    if (spec.type === "histogram") {
+      const s = chart.addSeries(HistogramSeries, { color: pickedColor, priceLineVisible: false, lastValueVisible: false });
+      const data = bars.map((b, i) => isFiniteNumber(spec.values[i]) ? {
+        time: b.time,
+        value: Number(spec.values[i]),
+        color: typeof spec.colorFn === "function" ? spec.colorFn(Number(spec.values[i]), bars[i]) : pickedColor,
+      } : null).filter(Boolean);
+      s.setData(data);
+      if (!primarySeries) primarySeries = s;
+    } else {
+      const s = chart.addSeries(LineSeries, {
+        color: pickedColor,
+        lineWidth: spec.lineWidth || 2,
+        title: "",
+        priceLineVisible: false,
+        lastValueVisible: true,
+      });
+      s.setData(lineData(bars, spec.values));
+      if (!primarySeries) primarySeries = s;
+    }
+  });
+
+  // Subtelne linie referencyjne (70/30 dla RSI, 80/20 dla Stoch/MFI, 0 dla MACD/CMF/Z-Score)
+  if (primarySeries && typeof primarySeries.createPriceLine === "function") {
+    const addRef = (price, color) => primarySeries.createPriceLine({
+      price,
+      color,
+      lineWidth: 1,
+      lineStyle: 2,
+      axisLabelVisible: false,
+    });
+    if (lowerTitle.includes("stoch") || lowerTitle.includes("mfi")) {
+      addRef(80, "rgba(242, 54, 69, 0.45)");
+      addRef(20, "rgba(0, 192, 135, 0.45)");
+    } else if (lowerTitle.includes("rsi")) {
+      addRef(70, "rgba(242, 54, 69, 0.45)");
+      addRef(50, "rgba(148, 163, 184, 0.22)");
+      addRef(30, "rgba(0, 192, 135, 0.45)");
+    } else if (lowerTitle.includes("macd") || lowerTitle.includes("cmf") || lowerTitle.includes("z-score") || lowerTitle.includes("momentum")) {
+      addRef(0, "rgba(148, 163, 184, 0.30)");
+    }
   }
-});
-$("#toggle-chart-events")?.addEventListener("click", () => {
-  state.showEvents = !state.showEvents;
-  $("#toggle-chart-events").setAttribute("aria-pressed", String(state.showEvents));
-  $("#chart-events").hidden = !state.showEvents;
-  if (state.selected) refreshMainChart();
-});
-$("#chart-fullscreen")?.addEventListener("click", async () => {
-  const open = !document.body.classList.contains("chart-is-fullscreen");
-  document.body.classList.toggle("chart-is-fullscreen", open);
-  $("#chart-fullscreen").setAttribute("aria-pressed", String(open));
-  try {
-    if (open && document.fullscreenEnabled && !document.fullscreenElement) await document.documentElement.requestFullscreen();
-    else if (!open && document.fullscreenElement) await document.exitFullscreen();
-  } catch (error) {
-    showStatus(`Nie można przełączyć pełnego ekranu przeglądarki: ${errorText(error)}`, true);
+
+  chart.timeScale().subscribeVisibleLogicalRangeChange((r) => syncChartRanges(chart, r));
+  state.panelCharts.push(chart);
+}
+function disposeCharts() {
+  if (state.mainChart) {
+    try { state.mainChart.remove(); } catch { /* ignore */ }
+    state.mainChart = null;
+    state.mainSeries = null;
   }
-  window.dispatchEvent(new Event("resize"));
-});
-document.addEventListener("fullscreenchange", () => {
-  if (!document.fullscreenElement && document.body.classList.contains("chart-is-fullscreen")) {
-    document.body.classList.remove("chart-is-fullscreen");
-    $("#chart-fullscreen").setAttribute("aria-pressed", "false");
-  }
-});
-$("#close-analytics")?.addEventListener("click", () => setAnalysisView("main"));
-["churn-skip-gaps", "churn-skip-expiry"].forEach((id) => $(`#${id}`).addEventListener("change", () => {
-  if (state.indicators.overlays.quantChurn) renderEngine();
-  else renderQuantEvents();
-  $("#quant-answer").textContent = quantResponse("churn");
-}));
-document.querySelectorAll("[data-quant-question]").forEach((button) => button.addEventListener("click", () => {
-  $("#quant-answer").textContent = quantResponse(button.dataset.quantQuestion);
-}));
-$("#quant-question-form")?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const rawQuery = $("#quant-question").value.trim();
-  const query = rawQuery.toLocaleLowerCase("pl-PL");
-  const kind = /arima|theil|prognoz/.test(query) ? "arima"
-    : /churn|momentum|thrust/.test(query) ? "churn"
-      : /reclaim|breakdown|retest/.test(query) ? "replay"
-        : /dopasow|analog|swiec|pattern/.test(query) ? "pattern"
-          : /trend|struktur|smc|rsi|atr|poc|vah|val/.test(query) ? "trend" : "";
-  const deterministic = quantResponse(kind);
-  const useOllama = $("#quant-use-ollama")?.checked;
-  if (!useOllama || !rawQuery) {
-    $("#quant-answer").textContent = deterministic;
+  (state.panelCharts || []).forEach((c) => {
+    try { c.remove(); } catch { /* ignore */ }
+  });
+  state.panelCharts = [];
+  state.comparisonSeries.clear();
+  state.benchmarkZeroLine = null;
+}
+
+function renderEngine() {
+  const host = $("#price-chart");
+  const panelHost = $("#indicator-panels");
+  if (!host || !window.LightweightCharts) {
+    showStatus("Biblioteka Lightweight Charts nie została załadowana.", true);
     return;
   }
-  const model = ($("#quant-ollama-model")?.value || "qwen3:8b").trim();
-  const lastBar = state.displayBars.at(-1);
-  const activeSummary = state.computedIndicators.map(({ item, result }) => {
-    const vals = (result.lines || []).map((l) => {
-      const lv = [...(l.values || [])].reverse().find(isFiniteNumber);
-      return isFiniteNumber(lv) ? `${l.name || item.title}=${lv.toFixed(2)}` : null;
-    }).filter(Boolean).join(", ");
-    return `${item.title}: ${vals || "aktywny"}`;
-  }).join("; ");
-  const ctx = `Instrument: ${state.selected?.ticker || "?"} (${state.interval}), ostatnia cena: ${lastBar?.close ?? "?"}, data: ${lastBar?.time ?? "?"}.\nSilnik Hetman: ${deterministic}\nAktywne wskazniki: ${activeSummary || "brak"}.`;
-  $("#quant-answer").textContent = `Lokalny LLM (${model}) analizuje liczby z Hetmana...`;
-  try {
-    const resp = await fetch("http://localhost:11434/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model,
-        stream: false,
-        messages: [
-          { role: "system", content: "Jestes asystentem ilosciowym terminala HETMAN (GPW). Odpowiadaj krotko po polsku wylacznie na bazie podanych liczb. Nie wymyslaj wartosci i nie dawaj rekomendacji kupna/sprzedazy." },
-          { role: "user", content: `${ctx}\n\nPytanie uzytkownika: ${rawQuery}` }
-        ]
-      }),
+  const bars = state.displayBars || [];
+  if (!bars.length) {
+    showStatus("Brak danych OHLCV dla wybranego instrumentu.", true);
+    return;
+  }
+
+  disposeCharts();
+  host.innerHTML = "";
+  if (panelHost) panelHost.innerHTML = "";
+
+  const { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries, CrosshairMode } = window.LightweightCharts;
+  const width = Math.max(300, host.clientWidth || host.parentElement?.clientWidth || 800);
+  const height = Math.max(360, host.clientHeight || 480);
+
+  const chart = createChart(host, {
+    width,
+    height,
+    layout: { background: { color: "#090b0f" }, textColor: "#9aa4b5", fontFamily: "'JetBrains Mono', monospace", fontSize: 11 },
+    grid: { vertLines: { color: "rgba(255,255,255,0.035)" }, horzLines: { color: "rgba(255,255,255,0.04)" } },
+    crosshair: { mode: CrosshairMode.Normal },
+    rightPriceScale: { borderColor: "rgba(255,255,255,0.08)", minimumWidth: 68 },
+    timeScale: { borderColor: "rgba(255,255,255,0.08)", rightOffset: 5 },
+  });
+  state.mainChart = chart;
+
+  const closeOnly = state.selected?.kind === "indices";
+  const type = closeOnly && !["line", "area"].includes(state.chartType) ? "line" : state.chartType;
+  let series;
+  if (type === "area") {
+    series = chart.addSeries(AreaSeries, { lineColor: "#38bdf8", topColor: "rgba(56, 189, 248, 0.24)", bottomColor: "rgba(56, 189, 248, 0.01)", lineWidth: 2 });
+    series.setData(bars.map((b) => ({ time: b.time, value: b.close })));
+  } else if (type === "line") {
+    series = chart.addSeries(LineSeries, { color: "#38bdf8", lineWidth: 2 });
+    series.setData(bars.map((b) => ({ time: b.time, value: b.close })));
+  } else if (type === "ohlc") {
+    series = chart.addSeries(BarSeries, { upColor: "#00c087", downColor: "#f23645" });
+    series.setData(bars.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
+  } else {
+    const candleBars = type === "heikin" ? calcHeikinAshi(bars) : bars;
+    series = chart.addSeries(CandlestickSeries, {
+      upColor: "#00c087", downColor: "#f23645",
+      borderUpColor: "#00c087", borderDownColor: "#f23645",
+      wickUpColor: "#00c087", wickDownColor: "#f23645",
     });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-    const reply = data?.message?.content?.trim();
-    $("#quant-answer").textContent = reply || deterministic;
+    series.setData(candleBars.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
+  }
+  state.mainSeries = series;
+
+  try { addPriceOverlays(chart, series); } catch (e) { console.warn("addPriceOverlays:", e); }
+  let markers = [];
+  try { markers = addCatalogOverlays(chart, series) || []; } catch (e) { console.warn("addCatalogOverlays:", e); }
+  if (markers.length) {
+    if (typeof window.LightweightCharts.createSeriesMarkers === "function") {
+      window.LightweightCharts.createSeriesMarkers(series, markers);
+    } else if (typeof series.setMarkers === "function") {
+      series.setMarkers(markers);
+    }
+  }
+
+  // Panele pod wykresem (wlaczone w state.indicators.panels + katalog + wlasne skrypty)
+  if (panelHost) {
+    const p = state.indicators?.panels || {};
+    const closes = bars.map((b) => b.close);
+    if (p.volume && !closeOnly) {
+      createSubPanel(panelHost, "Wolumen", bars, [{
+        type: "histogram",
+        values: bars.map((b) => b.volume || 0),
+        colorFn: (_, bar) => (bar.close >= bar.open ? "rgba(0, 192, 135, 0.55)" : "rgba(242, 54, 69, 0.55)"),
+      }]);
+    }
+    if (p.delta && !closeOnly) {
+      const deltaVals = bars.map((b) => {
+        const span = b.high - b.low;
+        const pos = span > 0 ? ((b.close - b.low) / span) * 2 - 1 : 0;
+        return pos * (b.volume || 0);
+      });
+      createSubPanel(panelHost, `Delta wolumenu (est. EOD)`, bars, [{
+        type: "histogram",
+        values: deltaVals,
+        colorFn: (val) => (val >= 0 ? "rgba(0, 192, 135, 0.6)" : "rgba(242, 54, 69, 0.6)"),
+      }]);
+    }
+    if (p.rsi) {
+      createSubPanel(panelHost, `RSI (${p.rsiPeriod || 14})`, bars, [{ name: "RSI", values: rsi(closes, p.rsiPeriod || 14), color: "#38bdf8" }]);
+    }
+    if (p.macd) {
+      const f = ema(closes, p.macdFast || 12);
+      const s = ema(closes, p.macdSlow || 26);
+      const macdLine = closes.map((_, i) => isFiniteNumber(f[i]) && isFiniteNumber(s[i]) ? f[i] - s[i] : null);
+      const sigLine = ema(macdLine.map((v) => v ?? 0), p.macdSignal || 9).map((v, i) => isFiniteNumber(macdLine[i]) ? v : null);
+      const hist = macdLine.map((v, i) => isFiniteNumber(v) && isFiniteNumber(sigLine[i]) ? v - sigLine[i] : null);
+      createSubPanel(panelHost, `MACD (${p.macdFast || 12},${p.macdSlow || 26},${p.macdSignal || 9})`, bars, [
+        { type: "histogram", values: hist, colorFn: (val) => (val >= 0 ? "rgba(0, 192, 135, 0.55)" : "rgba(242, 54, 69, 0.55)") },
+        { name: "MACD", values: macdLine, color: "#38bdf8" },
+        { name: "Signal", values: sigLine, color: "#ff9800" },
+      ]);
+    }
+    if (p.atr && !closeOnly) {
+      createSubPanel(panelHost, `ATR (${p.atrPeriod || 14})`, bars, [{ name: "ATR", values: atr(bars, p.atrPeriod || 14), color: "#f59e0b" }]);
+    }
+    if (p.stochRsi) {
+      const sr = stochasticRsi(closes, 14, 14);
+      const kVals = Array.isArray(sr) ? sr : (sr?.k || sr?.K || []);
+      createSubPanel(panelHost, "Stochastic RSI", bars, [{ name: "%K", values: kVals, color: "#38bdf8" }]);
+    }
+    if (p.adx && !closeOnly) {
+      try {
+        const res = adx(bars, p.adxPeriod || 14);
+        const vals = Array.isArray(res) ? res : (res?.adx || res?.ADX || []);
+        createSubPanel(panelHost, `ADX (${p.adxPeriod || 14})`, bars, [{ name: "ADX", values: vals, color: "#a78bfa" }]);
+      } catch { /* ignore */ }
+    }
+    if (p.mfi && !closeOnly) {
+      try {
+        const vals = moneyFlowIndex(bars, p.mfiPeriod || 14);
+        createSubPanel(panelHost, `MFI (${p.mfiPeriod || 14})`, bars, [{ name: "MFI", values: Array.isArray(vals) ? vals : [], color: "#34d399" }]);
+      } catch { /* ignore */ }
+    }
+    if (p.obv && !closeOnly) {
+      try {
+        const vals = onBalanceVolume(bars);
+        createSubPanel(panelHost, "OBV", bars, [{ name: "OBV", values: Array.isArray(vals) ? vals : [], color: "#60a5fa" }]);
+      } catch { /* ignore */ }
+    }
+    if (p.cmf && !closeOnly) {
+      try {
+        const vals = chaikinMoneyFlow(bars, p.cmfPeriod || 20);
+        createSubPanel(panelHost, `CMF (${p.cmfPeriod || 20})`, bars, [{ name: "CMF", values: Array.isArray(vals) ? vals : [], color: "#fbbf24" }]);
+      } catch { /* ignore */ }
+    }
+    if (p.zscore) {
+      try {
+        const vals = zScore(closes, p.zscorePeriod || 20);
+        createSubPanel(panelHost, `Z-Score (${p.zscorePeriod || 20})`, bars, [{ name: "Z", values: Array.isArray(vals) ? vals : [], color: "#f472b6" }]);
+      } catch { /* ignore */ }
+    }
+    if (p.custom && state.customFormula) {
+      try {
+        const vals = runCustomIndicatorScript(bars, state.customFormula);
+        createSubPanel(panelHost, `Własny: ${state.customFormula.slice(0, 36)}`, bars, [{ name: "Custom", values: vals, color: "#38bdf8" }]);
+      } catch (e) {
+        showStatus(`Własny skrypt: ${errorText(e)}`, true);
+      }
+    }
+    (state.computedIndicators || []).forEach(({ item, result }) => {
+      if (result.placement === "overlay" || item.placement === "overlay") return;
+      const lines = (result.lines || []).filter((l) => Array.isArray(l.values) && l.values.some(isFiniteNumber));
+      if (!lines.length) return;
+      createSubPanel(panelHost, item.title, bars, lines.map((l, idx) => ({ name: l.name, values: l.values, color: SUB_PANEL_COLORS[idx % SUB_PANEL_COLORS.length] })));
+    });
+  }
+
+  chart.timeScale().subscribeVisibleLogicalRangeChange((r) => syncChartRanges(chart, r));
+  try { updateComparisonSeries(); } catch { /* ignore */ }
+  applyRange();
+
+  if (drawResizeObserver) drawResizeObserver.disconnect();
+  if (typeof ResizeObserver !== "undefined") {
+    drawResizeObserver = new ResizeObserver(() => {
+      if (!state.mainChart) return;
+      const w = Math.max(200, host.clientWidth || 600);
+      const h = Math.max(320, host.clientHeight || 480);
+      state.mainChart.applyOptions({ width: w, height: h });
+      (state.panelCharts || []).forEach((pc) => pc.applyOptions({ width: w }));
+      requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
+    });
+    drawResizeObserver.observe(host);
+  }
+  requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
+}
+
+function renderPatternSummary() {
+  const desc = $("#pattern-description");
+  if (!desc || !state.displayBars?.length) return;
+  try {
+    const pat = typeof detectPricePattern === "function" ? detectPricePattern(state.displayBars) : null;
+    if (pat && (pat.name || pat.label)) {
+      desc.textContent = `${pat.name || pat.label}${pat.description ? ` — ${pat.description}` : ""}`;
+    } else {
+      desc.textContent = "Brak wyraźnej formacji cenowej na bieżącym zakresie.";
+    }
+  } catch {
+    desc.textContent = "Analiza formacji chwilowo niedostępna.";
+  }
+}
+
+function renderQuantMetrics() {
+  const host = $("#quant-metrics");
+  const bars = state.displayBars || [];
+  if (!host || bars.length < 15) return;
+  const closes = bars.map((b) => b.close);
+  const last = bars[bars.length - 1];
+  const rsiArr = rsi(closes, 14);
+  const atrArr = atr(bars, 14);
+  const lastRsi = [...rsiArr].reverse().find(isFiniteNumber);
+  const lastAtr = [...atrArr].reverse().find(isFiniteNumber);
+  const atrPct = lastAtr && last.close ? (lastAtr / last.close) * 100 : null;
+  const ret20 = closes.length > 20 ? ((last.close / closes[closes.length - 21]) - 1) * 100 : null;
+  host.innerHTML = [
+    ["Kurs", formatPrice(last.close)],
+    ["Zwrot 20 sesji", formatSignedPct(ret20)],
+    ["RSI (14)", isFiniteNumber(lastRsi) ? formatNumber(lastRsi, 1) : "—"],
+    ["ATR % (14)", isFiniteNumber(atrPct) ? `${formatNumber(atrPct, 2)}%` : "—"],
+  ].map(([k, v]) => `<div class="quant-metric"><span>${k}</span><strong>${v}</strong></div>`).join("");
+}
+
+function renderQuantEvents() {
+  const evList = $("#quant-event-list");
+  const evBar = $("#chart-events");
+  const ticker = state.selected?.ticker;
+  const matched = (state.news || []).filter((n) => {
+    const t = String(n.ticker || n.symbol || "").toUpperCase();
+    return ticker && t === ticker.toUpperCase();
+  }).slice(0, 6);
+  const html = matched.length
+    ? matched.map((n) => `<div class="quant-ev-row"><small>${escapeHtml(String(n.date || n.published_at || "").slice(0, 10))}</small><span>${escapeHtml(n.title || n.headline || "")}</span></div>`).join("")
+    : `<div class="quant-ev-empty">Brak świeżych zdarzeń ESPI/wiadomości dla ${escapeHtml(ticker || "instrumentu")}.</div>`;
+  if (evList) evList.innerHTML = html;
+  if (evBar) {
+    evBar.hidden = !state.showEvents;
+    if (state.showEvents) evBar.innerHTML = html;
+  }
+}
+
+function quantResponse(question) {
+  const q = String(question || "").toLowerCase();
+  const bars = state.displayBars || [];
+  if (!state.selected || !bars.length) return "Wybierz najpierw instrument z danymi OHLCV.";
+  const closes = bars.map((b) => b.close);
+  const last = bars[bars.length - 1];
+  const r14 = [...rsi(closes, 14)].reverse().find(isFiniteNumber);
+  const e20 = [...ema(closes, 20)].reverse().find(isFiniteNumber);
+  const e50 = [...ema(closes, 50)].reverse().find(isFiniteNumber);
+  const e200 = [...ema(closes, 200)].reverse().find(isFiniteNumber);
+  const trend = e20 && e50 && last.close > e20 && e20 > e50 ? "wzrostowy" : e20 && e50 && last.close < e20 && e20 < e50 ? "spadkowy" : "mieszany / konsolidacja";
+  const parts = [
+    `${state.selected.ticker}: kurs ${formatPrice(last.close)}, trend krótkoterminowy (EMA20/50): ${trend}.`,
+    isFiniteNumber(r14) ? `RSI(14) = ${formatNumber(r14, 1)}${r14 > 70 ? " (wykupienie)" : r14 < 30 ? " (wyprzedanie)" : " (strefa neutralna)"}.` : "",
+    isFiniteNumber(e200) ? `Odchylenie od EMA200: ${formatSignedPct(((last.close / e200) - 1) * 100)}.` : "",
+  ].filter(Boolean);
+  if (q.includes("fibo") || q.includes("wsparc") || q.includes("opór")) {
+    const fib = computeAutoFiboBounds();
+    if (fib) {
+      const f382 = fib.anchorUp ? fib.high - (fib.high - fib.low) * 0.382 : fib.low + (fib.high - fib.low) * 0.382;
+      const f618 = fib.anchorUp ? fib.high - (fib.high - fib.low) * 0.618 : fib.low + (fib.high - fib.low) * 0.618;
+      parts.push(`Strefa Fibo 38,2%–61,8% w widocznym zakresie: ${formatPrice(f618)} – ${formatPrice(f382)}.`);
+    }
+  }
+  return parts.join(" ");
+}
+
+function renderSensitivity() {
+  const sum = $("#sensitivity-summary");
+  const surf = $("#sensitivity-surface");
+  const tbl = $("#sensitivity-table");
+  if (!state.displayBars?.length) return;
+  try {
+    const mode = $("#sensitivity-mode")?.value || "ema";
+    const win = Number($("#sensitivity-window")?.value) || 252;
+    const res = typeof parameterSensitivity === "function" ? parameterSensitivity(state.displayBars.slice(-win), mode) : null;
+    if (sum) sum.textContent = res?.summary || `Przeanalizowano ostatnie ${Math.min(win, state.displayBars.length)} sesji (${mode}).`;
+    if (surf) surf.hidden = Boolean(state.sensitivityTable);
+    if (tbl) tbl.hidden = !state.sensitivityTable;
+    if (tbl && res?.rows?.length) {
+      tbl.innerHTML = `<table class="term-table"><thead><tr>${Object.keys(res.rows[0]).map((k) => `<th>${escapeHtml(k)}</th>`).join("")}</tr></thead><tbody>${res.rows.map((r) => `<tr>${Object.values(r).map((v) => `<td>${escapeHtml(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    }
+  } catch (e) {
+    if (sum) sum.textContent = `Błąd analizy wrażliwości: ${errorText(e)}`;
+  }
+}
+
+function renderHeatmapsAndForecast() {
+  const sum = $("#forecast-summary");
+  if (!state.displayBars?.length) return;
+  try {
+    const fc = typeof arimaForecast === "function" ? arimaForecast(state.displayBars.map((b) => b.close), 20) : null;
+    if (sum) sum.textContent = fc?.summary || "Prognoza statystyczna na podstawie ostatnich sesji EOD.";
+  } catch {
+    if (sum) sum.textContent = "Prognoza chwilowo niedostępna dla bieżącej serii.";
+  }
+}
+
+function render3DProfiles() {
+  // Bezpieczny placeholder / inicjalizacja Plotly jezeli jest zaladowane
+  if (!window.Plotly || !state.displayBars?.length) return;
+  try {
+    const bars = state.displayBars.slice(-60);
+    const el = $("#market-cloud");
+    if (el && el.childElementCount === 0) {
+      window.Plotly.newPlot(el, [{
+        x: bars.map((_, i) => i),
+        y: bars.map((b) => b.close),
+        z: bars.map((b) => b.volume || 0),
+        mode: "markers",
+        type: "scatter3d",
+        marker: { size: 3, color: bars.map((b) => b.close), colorscale: "Viridis" },
+      }], {
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        font: { color: "#9aa4b5" },
+      }, { displayModeBar: false, responsive: true });
+    }
+  } catch { /* ignore */ }
+}
+
+function refreshMainChart() {
+  if (!state.selected || !state.displayBars?.length) return;
+  calculateActiveIndicators();
+  renderActiveIndicators();
+  renderEngine();
+  renderPatternSummary();
+  renderQuantMetrics();
+  renderQuantEvents();
+  updateWatchlistQuickView();
+}
+
+async function selectInstrument(record) {
+  if (!record) return;
+  setLoading(true, `Ładowanie ${record.ticker}…`);
+  try {
+    const { bars, detail } = await loadBars(record);
+    state.selected = record;
+    state.rawBars = bars;
+    state.selectedDetail = detail;
+    state.drawings = loadDrawings();
+    updateIntervalAndRange();
+    updateInstrumentSummary();
+    renderWatchlist();
+    hideInstrumentResults();
+    const popup = $("#instrument-search-popup");
+    if (popup) popup.hidden = true;
+    refreshMainChart();
+    const url = new URL(location.href);
+    url.searchParams.set("ticker", record.ticker);
+    history.replaceState(null, "", url.toString());
+    showStatus(`Załadowano ${record.ticker} (${bars.length} sesji).`, false, true);
   } catch (err) {
-    $("#quant-answer").textContent = `${deterministic}\n\n[Lokalny LLM Ollama niedostepny: ${errorText(err)}. Uruchom: OLLAMA_ORIGINS=* ollama serve]`;
+    showStatus(`Nie udało się załadować ${record.ticker}: ${errorText(err)}`, true);
+  } finally {
+    setLoading(false);
   }
-});
-["sensitivity-mode", "sensitivity-window"].forEach((id) => $(`#${id}`).addEventListener("change", () => {
-  renderSensitivity().catch((error) => showStatus(`Nie można obliczyć siatki: ${errorText(error)}`, true));
-}));
-$("#sensitivity-surface-button")?.addEventListener("click", () => {
-  state.sensitivityTable = false;
-  renderSensitivity().catch((error) => showStatus(`Nie można narysować siatki: ${errorText(error)}`, true));
-});
-$("#sensitivity-table-button")?.addEventListener("click", () => {
-  state.sensitivityTable = true;
-  renderSensitivity().catch((error) => showStatus(`Nie można narysować siatki: ${errorText(error)}`, true));
-});
-$("#open-indicators")?.addEventListener("click", () => toggleIndicatorModal(true));
-$("#close-indicators")?.addEventListener("click", () => toggleIndicatorModal(false));
-$("#indicator-backdrop")?.addEventListener("click", (event) => {
-  if (event.target === event.currentTarget) toggleIndicatorModal(false);
-});
-$("#active-indicators")?.addEventListener("click", (event) => {
-  const toggle = event.target.closest("[data-indicator-toggle]");
-  const settings = event.target.closest("[data-indicator-settings]");
-  const remove = event.target.closest("[data-indicator-remove]");
-  const uid = toggle?.dataset.indicatorToggle || settings?.dataset.indicatorSettings || remove?.dataset.indicatorRemove;
-  const item = state.catalogIndicators.find((entry) => entry.uid === uid);
-  if (!item) return;
-  if (toggle) item.visible = !item.visible;
-  if (remove) state.catalogIndicators = state.catalogIndicators.filter((entry) => entry.uid !== uid);
-  if (settings) {
-    const definition = CHART_CATALOG_ITEMS.find((entry) => entry.id === item.id);
-    if (!definition) { showStatus("Nie znaleziono definicji zapisanej formuły.", true); return; }
-    state.editingIndicator = uid;
-    chartLibrary.select(item.id);
-    if (item.formula) $("#custom-formula").value = item.formula;
-    $("#chart-analysis-library").querySelectorAll("[data-library-param]").forEach((input) => {
-      if (item.parameters[input.dataset.libraryParam] !== undefined) input.value = item.parameters[input.dataset.libraryParam];
-    });
-    toggleIndicatorModal(true);
-    return;
+}
+
+function loadCustomPresets() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PRESET_STORAGE_KEY) || "{}");
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  } catch {
+    return {};
   }
+}
+
+function populatePresetSelect() {
+  const sel = $("#chart-preset");
+  if (!sel) return;
+  const current = sel.value;
+  const builtin = Object.entries(BUILTIN_PRESETS).map(([id, p]) => `<option value="${escapeHtml(id)}">${escapeHtml(p.label)}</option>`);
+  const custom = Object.entries(state.customPresets || {}).map(([id, p]) => `<option value="custom:${escapeHtml(id)}">${escapeHtml(p.label || id)} (własny)</option>`);
+  sel.innerHTML = [...builtin, ...custom].join("");
+  if (current && [...sel.options].some((o) => o.value === current)) sel.value = current;
+}
+
+function selectPreset(key) {
+  const isCustom = String(key).startsWith("custom:");
+  const preset = isCustom ? state.customPresets[String(key).slice(7)] : BUILTIN_PRESETS[key];
+  if (!preset) return;
+  state.indicators = structuredClone(preset.indicators || DEFAULT_INDICATORS);
+  state.autoFibo = preset.autoFibo || null;
+  state.catalogIndicators = (preset.catalog || []).map((id) => typeof id === "string" ? makeCatalogIndicator(id) : id);
+  updateIndicatorControls();
   renderActiveIndicators();
   if (state.selected) refreshMainChart();
-});
-$("#apply-indicators")?.addEventListener("click", () => {
-  state.indicators = readIndicatorControls();
-  updateIndicatorControls();
-  toggleIndicatorModal(false);
-  refreshMainChart();
-});
-document.querySelectorAll("[data-formula-preset]").forEach((btn) => btn.addEventListener("click", () => {
-  const f = btn.dataset.formulaPreset;
-  const n = btn.dataset.formulaName || "W?asny skrypt";
-  $("#custom-formula").value = f;
-  if (!$("#custom-formula-name").value.trim()) $("#custom-formula-name").value = n;
-  $("#custom-formula").dispatchEvent(new Event("input"));
-}));
-$("#custom-formula")?.addEventListener("input", () => {
-  const formula = $("#custom-formula").value.trim();
-  const msg = $("#formula-message");
-  if (!msg) return;
-  if (!formula) { msg.textContent = "Wpisz wz?r, np. EMA(20) - EMA(50)."; msg.className = "formula-msg"; return; }
+  showStatus(`Zastosowano układ: ${preset.label || key}`, false, true);
+}
+
+function saveCustomPreset() {
+  const name = window.prompt("Nazwa własnego układu wykresu:");
+  if (!name || !name.trim()) return;
+  const id = name.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-");
+  state.customPresets[id] = {
+    label: name.trim(),
+    autoFibo: state.autoFibo || null,
+    indicators: structuredClone(state.indicators),
+    catalog: state.catalogIndicators.map((c) => ({ ...c })),
+  };
   try {
-    if (state.displayBars.length) runCustomIndicatorScript(state.displayBars, formula);
-    msg.textContent = "? Sk?adnia poprawna ? gotowe do zapisu i dodania na wykres.";
-    msg.className = "formula-msg is-ok";
-  } catch (error) {
-    msg.textContent = `B??d sk?adni: ${errorText(error)}`;
-    msg.className = "formula-msg is-err";
+    localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(state.customPresets));
+    populatePresetSelect();
+    const sel = $("#chart-preset");
+    if (sel) sel.value = `custom:${id}`;
+    showStatus(`Zapisano układ „${name.trim()}”.`, false, true);
+  } catch (err) {
+    showStatus(`Nie można zapisać układu: ${errorText(err)}`, true);
   }
-});
-$("#save-formula")?.addEventListener("click", () => {
-  const name = $("#custom-formula-name").value.trim() || "W?asny oscylator";
-  const formula = $("#custom-formula").value.trim();
+}
+
+function deleteCustomPreset() {
+  const sel = $("#chart-preset");
+  const val = sel?.value || "";
+  if (!val.startsWith("custom:")) {
+    showStatus("Wybierz najpierw własny układ (oznaczony jako własny).", true);
+    return;
+  }
+  const id = val.slice(7);
+  delete state.customPresets[id];
   try {
-    if (!formula) throw new Error("Wpisz wz?r wska?nika.");
-    runCustomIndicatorScript(state.displayBars, formula);
-    const existing = state.customFormulas.find((item) => item.name === name);
-    const saved = { id: existing?.id || `formula-${indicatorUid()}`, name, formula };
-    const next = [...state.customFormulas.filter((item) => item.id !== saved.id), saved];
-    localStorage.setItem(FORMULAS_STORAGE_KEY, JSON.stringify(next));
-    state.customFormulas = next;
-    state.customFormula = formula;
-    state.indicators.panels.custom = true;
-    updateIndicatorControls();
-    updateFormulaCatalog();
-    chartLibrary.select(saved.id);
-    if (state.selected) refreshMainChart();
-    const msg = $("#formula-message");
-    if (msg) { msg.textContent = `? Zapisano ?${name}? i dodano panel pod wykresem.`; msg.className = "formula-msg is-ok"; }
-  } catch (error) {
-    const msg = $("#formula-message");
-    if (msg) { msg.textContent = `Nie mo?na zapisa? wzoru: ${errorText(error)}`; msg.className = "formula-msg is-err"; }
+    localStorage.setItem(PRESET_STORAGE_KEY, JSON.stringify(state.customPresets));
+    populatePresetSelect();
+    showStatus("Usunięto własny układ.", false, true);
+  } catch (err) {
+    showStatus(`Nie można usunąć układu: ${errorText(err)}`, true);
   }
-});
-$("#delete-formula")?.addEventListener("click", () => {
-  const selected = chartLibrary.getSelected();
-  if (!selected?.isSavedFormula) return;
-  try {
-    const next = state.customFormulas.filter((item) => item.id !== selected.id);
-    localStorage.setItem(FORMULAS_STORAGE_KEY, JSON.stringify(next));
-    state.customFormulas = next;
-    updateFormulaCatalog();
-    chartLibrary.select("custom-formula");
-    $("#formula-message").textContent = "Usuni?to zapisany wz?r.";
-  } catch (error) {
-    $("#formula-message").textContent = `Nie mo?na usun?? wzoru: ${errorText(error)}`;
-  }
-});
+}
+
 function toggleCatalogGroup(ids) {
   const enabled = ids.every((id) => state.catalogIndicators.some((item) => item.id === id && item.visible));
-  if (enabled) state.catalogIndicators = state.catalogIndicators.filter((item) => !ids.includes(item.id));
-  else ids.forEach((id) => {
-    const existing = state.catalogIndicators.find((item) => item.id === id);
-    if (existing) existing.visible = true;
-    else state.catalogIndicators.push(makeCatalogIndicator(id));
-  });
+  if (enabled) {
+    state.catalogIndicators = state.catalogIndicators.filter((item) => !ids.includes(item.id));
+  } else {
+    ids.forEach((id) => {
+      const existing = state.catalogIndicators.find((item) => item.id === id);
+      if (existing) existing.visible = true;
+      else state.catalogIndicators.push(makeCatalogIndicator(id));
+    });
+  }
   renderActiveIndicators();
   if (state.selected) refreshMainChart();
   return !enabled;
 }
 
-$("#toggle-structure")?.addEventListener("click", () => {
-  const enabled = toggleCatalogGroup(["swings", "bos-choch", "strong-high-low", "fvg"]);
-  $("#toggle-structure").setAttribute("aria-pressed", String(enabled));
-});
 function zoomChart(factor) {
   const scale = state.mainChart?.timeScale();
   const range = scale?.getVisibleLogicalRange();
   if (!range) return;
   const center = (range.from + range.to) / 2;
-  const half = (range.to - range.from) * factor / 2;
+  const half = ((range.to - range.from) * factor) / 2;
   scale.setVisibleLogicalRange({ from: center - half, to: center + half });
 }
-$("#chart-zoom-in")?.addEventListener("click", () => zoomChart(0.8));
-$("#chart-zoom-out")?.addEventListener("click", () => zoomChart(1.25));
-$("#chart-fit")?.addEventListener("click", () => state.mainChart?.timeScale().fitContent());
-$("#refresh-patterns")?.addEventListener("click", () => {
-  const enabled = toggleCatalogGroup(["candles-reversal", "candles-continuation", "triangles-channels"]);
-  $("#refresh-patterns").setAttribute("aria-pressed", String(enabled));
-  $("#pattern-summary").hidden = !enabled;
-});
-$("#chart-preset")?.addEventListener("change", (event) => selectPreset(event.target.value));
-$("#save-chart-preset")?.addEventListener("click", saveCustomPreset);
-$("#delete-chart-preset")?.addEventListener("click", deleteCustomPreset);
-window.addEventListener("resize", () => { drawVolumeProfile(); drawChartAnnotations(); });
-["wheel", "dblclick", "pointermove"].forEach((type) => $("#price-chart")?.addEventListener(type, (event) => {
-  if (type !== "pointermove" || event.buttons) requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
-}));
+
+function resolveRecordFromElement(el) {
+  if (!el) return null;
+  const key = el.dataset.watchKey || el.dataset.instrumentKey || el.dataset.key;
+  if (key && state.records.has(key)) return state.records.get(key);
+  const ticker = (el.dataset.ticker || el.dataset.symbol || "").toUpperCase();
+  if (ticker) {
+    for (const rec of state.records.values()) {
+      if (rec.ticker.toUpperCase() === ticker) return rec;
+    }
+  }
+  const firstTok = (el.textContent || "").trim().split(/\s+/)[0]?.toUpperCase();
+  if (firstTok) {
+    for (const rec of state.records.values()) {
+      if (rec.ticker.toUpperCase() === firstTok) return rec;
+    }
+  }
+  return null;
+}
+
+function bindEvents() {
+  // Wyszukiwarka instrumentow
+  $("#instrument-search-toggle")?.addEventListener("click", () => {
+    const popup = $("#instrument-search-popup");
+    if (!popup) return;
+    popup.hidden = !popup.hidden;
+    if (!popup.hidden) {
+      renderInstrumentResults($("#instrument-search")?.value || "");
+      $("#instrument-search")?.focus();
+    }
+  });
+  $("#instrument-group")?.addEventListener("change", () => renderInstrumentResults($("#instrument-search")?.value || ""));
+  $("#instrument-search")?.addEventListener("input", (event) => renderInstrumentResults(event.target.value));
+  $("#instrument-results")?.addEventListener("click", (event) => {
+    const btn = event.target.closest("button, [data-ticker], [data-key], [data-instrument-key], .instrument-result");
+    const rec = resolveRecordFromElement(btn);
+    if (rec) selectInstrument(rec);
+  });
+  $("#instrument-favorite")?.addEventListener("click", () => {
+    if (!state.selected) return;
+    const nowFav = toggleFavorite(state.selected);
+    updateInstrumentSummary();
+    renderWatchlist();
+    showStatus(nowFav ? `Dodano ${state.selected.ticker} do ulubionych.` : `Usunięto ${state.selected.ticker} z ulubionych.`, false, true);
+  });
+
+  // Interwaly, zakresy i typy wykresu
+  document.querySelectorAll("[data-interval]").forEach((btn) => btn.addEventListener("click", () => {
+    state.interval = btn.dataset.interval;
+    updateIntervalAndRange();
+    if (state.selected) refreshMainChart();
+  }));
+  document.querySelectorAll("[data-range]").forEach((btn) => btn.addEventListener("click", () => {
+    state.range = btn.dataset.range;
+    setActiveButtons("[data-range]", "range", state.range);
+    applyRange();
+    requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
+  }));
+  document.querySelectorAll("[data-chart-type]").forEach((btn) => btn.addEventListener("click", () => {
+    state.chartType = btn.dataset.chartType;
+    updateIntervalAndRange();
+    if (state.selected) refreshMainChart();
+  }));
+  document.querySelectorAll("[data-chart-mode]").forEach((btn) => btn.addEventListener("click", () => {
+    state.chartType = btn.dataset.chartMode;
+    updateIntervalAndRange();
+    if (state.selected) refreshMainChart();
+  }));
+
+  // Watchlista i filtry
+  $("#watchlist-toggle")?.addEventListener("click", () => {
+    const w = $("#chart-watchlist");
+    if (w) w.hidden = !w.hidden;
+  });
+  $("#watchlist-close")?.addEventListener("click", () => {
+    const w = $("#chart-watchlist");
+    if (w) w.hidden = true;
+  });
+  $("#watchlist-items")?.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-watch-key]");
+    const rec = btn && state.records.get(btn.dataset.watchKey);
+    if (rec) selectInstrument(rec);
+  });
+  document.querySelectorAll("[data-watchlist-filter]").forEach((btn) => btn.addEventListener("click", () => {
+    state.watchlistFilter = btn.dataset.watchlistFilter;
+    setActiveButtons("[data-watchlist-filter]", "watchlistFilter", state.watchlistFilter);
+    renderWatchlist();
+  }));
+
+  // Porownania
+  $("#add-comparison")?.addEventListener("click", () => {
+    const key = $("#compare-instrument")?.value;
+    if (key) addComparison(key);
+  });
+  $("#comparison-chips")?.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-remove-comparison]");
+    if (btn) removeComparison(btn.dataset.removeComparison);
+  });
+
+  // Tryby rysowania + Auto-Fibonacci (1-klik)
+  document.querySelectorAll("[data-draw-mode]").forEach((button) => button.addEventListener("click", () => {
+    const mode = button.dataset.drawMode;
+    if (mode === "fibonacci") {
+      state.autoFibo = !state.autoFibo ? "auto" : state.autoFibo === "auto" ? "flipped" : null;
+      setDrawMode("cursor");
+      showStatus(
+        state.autoFibo === "auto"
+          ? "Włączono Auto-Fibonacci dla widocznego zakresu (kliknij ponownie, aby odwrócić)."
+          : state.autoFibo === "flipped"
+            ? "Odwrócono kierunek Auto-Fibonacci (kliknij ponownie, aby wyłączyć)."
+            : "Wyłączono Auto-Fibonacci.",
+        false,
+        true
+      );
+      return;
+    }
+    setDrawMode(mode);
+    if (state.drawMode !== "cursor") {
+      showStatus(state.drawMode === "horizontal" ? "Kliknij na wykresie, aby postawić poziom S/R." : "Kliknij dwa punkty na wykresie (Esc anuluje).", false, true);
+    }
+  }));
+  $("#clear-drawings")?.addEventListener("click", () => {
+    if (!state.selected) return;
+    try {
+      const manualCount = (state.drawings || []).length;
+      const hadAutoFibo = Boolean(state.indicators?.overlays?.fibonacci || state.autoFibo);
+      state.autoFibo = null;
+      saveDrawings([]);
+      state.drawingStart = null;
+      state.drawingHover = null;
+      if (hadAutoFibo && state.indicators?.overlays) {
+        state.indicators.overlays.fibonacci = false;
+        updateIndicatorControls();
+        refreshMainChart();
+      }
+      setDrawMode("cursor");
+      showStatus(manualCount || hadAutoFibo ? "Wyczyszczono wszystkie rysunki i zniesienia Fibonacciego." : "Brak rysunków do usunięcia.", false, true);
+    } catch (error) {
+      showStatus(`Nie można usunąć rysunków: ${errorText(error)}`, true);
+    }
+  });
+
+  // Zdarzenia, pelny ekran, Quant Assistant
+  $("#toggle-chart-events")?.addEventListener("click", () => {
+    state.showEvents = !state.showEvents;
+    renderQuantEvents();
+  });
+  $("#chart-fullscreen")?.addEventListener("click", async () => {
+    try {
+      const target = $("#chart-workspace") || document.documentElement;
+      if (!document.fullscreenElement) await target.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (error) {
+      showStatus(`Pełny ekran niedostępny: ${errorText(error)}`, true);
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
+  });
+  $("#assistant-toggle")?.addEventListener("click", () => {
+    const panel = $("#quant-assistant");
+    if (panel) panel.hidden = !panel.hidden;
+  });
+  $("#assistant-close")?.addEventListener("click", () => {
+    const panel = $("#quant-assistant");
+    if (panel) panel.hidden = true;
+  });
+  ["churn-skip-gaps", "churn-skip-expiry"].forEach((id) => $(`#${id}`)?.addEventListener("change", () => {
+    if (state.indicators?.overlays?.quantChurn && state.selected) renderEngine();
+  }));
+  document.querySelectorAll("[data-quant-question]").forEach((btn) => btn.addEventListener("click", () => {
+    const input = $("#quant-question");
+    if (input) input.value = btn.dataset.quantQuestion || btn.textContent.trim();
+    $("#quant-question-form")?.dispatchEvent(new Event("submit", { cancelable: true }));
+  }));
+  $("#quant-question-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const q = $("#quant-question")?.value?.trim();
+    const ans = $("#quant-answer");
+    if (!q || !ans) return;
+    ans.textContent = "Analizuję bieżący wykres…";
+    try {
+      const useOllama = Boolean($("#quant-use-ollama")?.checked);
+      if (useOllama) {
+        const model = $("#quant-ollama-model")?.value?.trim() || "qwen3:4b";
+        const activeSummary = (state.computedIndicators || []).map(({ item }) => item.title).join(", ");
+        const prompt = `${quantResponse(q)}\nAktywne wskaźniki: ${activeSummary || "brak"}.\nPytanie użytkownika: ${q}`;
+        const resp = await fetch("http://127.0.0.1:11434/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ model, prompt, stream: false }),
+        });
+        if (!resp.ok) throw new Error(`Ollama HTTP ${resp.status}`);
+        const data = await resp.json();
+        ans.textContent = data.response || quantResponse(q);
+      } else {
+        ans.textContent = quantResponse(q);
+      }
+    } catch {
+      ans.textContent = quantResponse(q);
+    }
+  });
+
+  // Panel analityczny i wrazliwosc
+  $("#close-analytics")?.addEventListener("click", () => setAnalysisView("main"));
+  ["sensitivity-mode", "sensitivity-window"].forEach((id) => $(`#${id}`)?.addEventListener("change", () => renderSensitivity()));
+  $("#sensitivity-surface-button")?.addEventListener("click", () => { state.sensitivityTable = false; renderSensitivity(); });
+  $("#sensitivity-table-button")?.addEventListener("click", () => { state.sensitivityTable = true; renderSensitivity(); });
+
+  // Modal wskaznikow i wlasnych skryptow
+  $("#open-indicators")?.addEventListener("click", () => toggleIndicatorModal(true));
+  $("#close-indicators")?.addEventListener("click", () => toggleIndicatorModal(false));
+  $("#indicator-backdrop")?.addEventListener("click", (event) => {
+    if (event.target === event.currentTarget) toggleIndicatorModal(false);
+  });
+  $("#active-indicators")?.addEventListener("click", (event) => {
+    const toggle = event.target.closest("[data-indicator-toggle]");
+    const settings = event.target.closest("[data-indicator-settings]");
+    const remove = event.target.closest("[data-indicator-remove]");
+    const uid = toggle?.dataset.indicatorToggle || settings?.dataset.indicatorSettings || remove?.dataset.indicatorRemove;
+    const item = state.catalogIndicators.find((entry) => entry.uid === uid);
+    if (!item) return;
+    if (toggle) item.visible = !item.visible;
+    if (remove) state.catalogIndicators = state.catalogIndicators.filter((entry) => entry.uid !== uid);
+    if (settings) {
+      const definition = CHART_CATALOG_ITEMS.find((entry) => entry.id === item.id);
+      if (!definition) { showStatus("Nie znaleziono definicji zapisanej formuły.", true); return; }
+      state.editingIndicator = uid;
+      chartLibrary?.select(item.id);
+      if (item.formula && $("#custom-formula")) $("#custom-formula").value = item.formula;
+      $("#chart-analysis-library")?.querySelectorAll("[data-library-param]").forEach((input) => {
+        if (item.parameters?.[input.dataset.libraryParam] !== undefined) input.value = item.parameters[input.dataset.libraryParam];
+      });
+      toggleIndicatorModal(true);
+      return;
+    }
+    renderActiveIndicators();
+    if (state.selected) refreshMainChart();
+  });
+  $("#apply-indicators")?.addEventListener("click", () => {
+    state.indicators = readIndicatorControls();
+    updateIndicatorControls();
+    toggleIndicatorModal(false);
+    refreshMainChart();
+  });
+  document.querySelectorAll("[data-formula-preset]").forEach((btn) => btn.addEventListener("click", () => {
+    const fEl = $("#custom-formula");
+    if (fEl) fEl.value = btn.dataset.formulaPreset || "";
+  }));
+  $("#custom-formula")?.addEventListener("input", () => {
+    const msg = $("#formula-message");
+    if (!msg) return;
+    try {
+      if (state.displayBars?.length && $("#custom-formula").value.trim()) {
+        runCustomIndicatorScript(state.displayBars.slice(-60), $("#custom-formula").value);
+        msg.textContent = "Składnia poprawna.";
+        msg.className = "formula-msg is-ok";
+      } else {
+        msg.textContent = "";
+      }
+    } catch (error) {
+      msg.textContent = errorText(error);
+      msg.className = "formula-msg is-err";
+    }
+  });
+  $("#save-formula")?.addEventListener("click", () => {
+    try {
+      const formula = $("#custom-formula")?.value?.trim();
+      const name = $("#custom-formula-name")?.value?.trim() || "Własny skrypt";
+      const placement = $("#custom-formula-placement")?.value || "panel";
+      if (!formula) throw new Error("Wpisz treść formuły lub skryptu.");
+      if (state.displayBars?.length) runCustomIndicatorScript(state.displayBars, formula);
+      const id = `formula-${name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}`;
+      const saved = { id, name, formula, placement };
+      const next = [...state.customFormulas.filter((item) => item.id !== saved.id), saved];
+      localStorage.setItem(FORMULAS_STORAGE_KEY, JSON.stringify(next));
+      state.customFormulas = next;
+      state.customFormula = formula;
+      if (state.indicators?.panels) state.indicators.panels.custom = placement === "panel";
+      updateIndicatorControls();
+      updateFormulaCatalog();
+      chartLibrary?.select(saved.id);
+      if (state.selected) refreshMainChart();
+      const msg = $("#formula-message");
+      if (msg) { msg.textContent = `Zapisano „${name}” i dodano do wykresu.`; msg.className = "formula-msg is-ok"; }
+    } catch (error) {
+      const msg = $("#formula-message");
+      if (msg) { msg.textContent = `Nie można zapisać wzoru: ${errorText(error)}`; msg.className = "formula-msg is-err"; }
+    }
+  });
+  $("#delete-formula")?.addEventListener("click", () => {
+    const selected = chartLibrary?.getSelected();
+    if (!selected?.isSavedFormula) return;
+    try {
+      const next = state.customFormulas.filter((item) => item.id !== selected.id);
+      localStorage.setItem(FORMULAS_STORAGE_KEY, JSON.stringify(next));
+      state.customFormulas = next;
+      updateFormulaCatalog();
+      chartLibrary?.select("custom-formula");
+      const msg = $("#formula-message");
+      if (msg) msg.textContent = "Usunięto zapisany wzór.";
+    } catch (error) {
+      const msg = $("#formula-message");
+      if (msg) msg.textContent = `Nie można usunąć wzoru: ${errorText(error)}`;
+    }
+  });
+
+  // Struktura, formacje, presety, zoom
+  $("#toggle-structure")?.addEventListener("click", () => {
+    const enabled = toggleCatalogGroup(["swings", "bos-choch", "strong-high-low", "fvg"]);
+    $("#toggle-structure")?.setAttribute("aria-pressed", String(enabled));
+  });
+  $("#refresh-patterns")?.addEventListener("click", () => {
+    const enabled = toggleCatalogGroup(["candles-reversal", "candles-continuation", "triangles-channels"]);
+    $("#refresh-patterns")?.setAttribute("aria-pressed", String(enabled));
+    const ps = $("#pattern-summary");
+    if (ps) ps.hidden = !enabled;
+  });
+  $("#chart-preset")?.addEventListener("change", (event) => selectPreset(event.target.value));
+  $("#save-chart-preset")?.addEventListener("click", saveCustomPreset);
+  $("#delete-chart-preset")?.addEventListener("click", deleteCustomPreset);
+  $("#chart-zoom-in")?.addEventListener("click", () => zoomChart(0.8));
+  $("#chart-zoom-out")?.addEventListener("click", () => zoomChart(1.25));
+  $("#chart-fit")?.addEventListener("click", () => {
+    state.mainChart?.timeScale().fitContent();
+    requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
+  });
+  $("#chart-last-session")?.addEventListener("click", () => {
+    state.mainChart?.timeScale().scrollToRealTime();
+    requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
+  });
+
+  window.addEventListener("resize", () => { drawVolumeProfile(); drawChartAnnotations(); });
+  ["wheel", "dblclick", "pointermove"].forEach((type) => $("#price-chart")?.addEventListener(type, (event) => {
+    if (type !== "pointermove" || event.buttons) requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
+  }));
+  attachDrawingPointerHandlers();
+}
+
+async function initialize() {
+  setLoading(true, "Wczytywanie danych…");
+  try {
+    if (!window.LightweightCharts) {
+      throw new Error("Brak biblioteki Lightweight Charts (CDN niedostępny).");
+    }
+    state.customFormulas = loadCustomFormulas();
+    state.customPresets = loadCustomPresets();
+    state.autoFibo = null;
+
+    const [stRes, etfRes, pbRes, newsRes] = await Promise.allSettled([
+      fetchJson("data/stocks_bundle.json"),
+      fetchJson("data/etf_bundle.json"),
+      fetchJson("data/portfolio_bundle.json"),
+      fetchJson("data/news_bundle.json"),
+    ]);
+
+    const stocksData = stRes.status === "fulfilled" ? stRes.value : {};
+    const etfsData = etfRes.status === "fulfilled" ? etfRes.value : {};
+    const portData = pbRes.status === "fulfilled" ? pbRes.value : {};
+    const newsData = newsRes.status === "fulfilled" ? newsRes.value : [];
+
+    state.stocks = addRecordList(
+      (stocksData.companies || []).filter((c) => c.active_listing !== false),
+      "stocks",
+      "Akcje GPW"
+    );
+    state.etfs = addRecordList(
+      (etfsData.etfs || []).filter((e) => e.active_listing !== false && e.price != null),
+      "etfs",
+      "ETF"
+    );
+    const benchEntries = Object.entries(portData.benchmarks || {}).map(([tk, bench]) => {
+      const closes = Array.isArray(bench?.closes) ? bench.closes : [];
+      const lastPrice = closes.length ? closes[closes.length - 1] : null;
+      return { ticker: tk, name: bench?.name || tk, benchmark: bench, price: lastPrice, perf_1d_pct: null };
+    });
+    state.indices = addRecordList(benchEntries, "indices", "Indeksy");
+
+    state.records.clear();
+    [...state.stocks, ...state.etfs, ...state.indices].forEach((rec) => {
+      state.records.set(recordKey(rec), rec);
+    });
+    state.news = Array.isArray(newsData) ? newsData : (newsData?.items || newsData?.news || newsData?.articles || []);
+
+    populatePresetSelect();
+    populateComparisonSelect();
+    updateIndicatorControls();
+    mountChartLibrary();
+    bindEvents();
+
+    const params = new URLSearchParams(location.search);
+    const wanted = (params.get("ticker") || params.get("symbol") || "").trim().toUpperCase();
+    const allRecs = [...state.stocks, ...state.etfs, ...state.indices];
+    const initial = (wanted && allRecs.find((r) => r.ticker.toUpperCase() === wanted))
+      || state.stocks.find((r) => r.ticker === "PKN")
+      || state.stocks.find((r) => r.ticker === "PKO")
+      || allRecs[0];
+
+    if (!initial) {
+      throw new Error("Nie znaleziono żadnych instrumentów w lokalnych plikach web/data/.");
+    }
+    await selectInstrument(initial);
+  } catch (err) {
+    console.error("[charts init]", err);
+    showStatus(`Błąd uruchamiania wykresów: ${errorText(err)}`, true);
+    setLoading(true, `Błąd: ${errorText(err)}`);
+    return;
+  }
+  setLoading(false);
+}
 
 initialize();
