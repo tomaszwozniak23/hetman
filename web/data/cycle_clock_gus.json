@@ -1,0 +1,399 @@
+{
+  "status": "OK",
+  "as_of_date": "2026-11-01",
+  "as_of_month": "2026-11",
+  "latest_sentiment_month": "2026-11",
+  "data_source": "GUS DBW API (6 szeregów miesięcznych: przemysł, zamówienia, detal, WWUK, BWUK, bezrobocie)",
+  "engine": "GUS DBW Composite · Robust Z-Score (MAD, ±3σ) + EMA(3M)",
+  "n_months": 83,
+  "cycle_level_z": 0.439,
+  "cycle_momentum_3m": 0.243,
+  "phase": "EKSPANSJA",
+  "phase_code": "EKSPANSJA",
+  "phase_label": "2. Ekspansja (Expansion)",
+  "phase_description": "Aktywność gospodarcza przekracza wieloletni trend i dalej przyspiesza — szerokie środowisko wzrostu zysków spółek GPW.",
+  "sector": "GPW_WIDE",
+  "sector_alignment": "PRO-CYKLICZNE PRZEWAŻENIE (RISK-ON)",
+  "alignment_code": "BULLISH",
+  "favorable_sectors": "Przemysł, surowce (KGH), banki (rosnący kredyt i stabilne marże), budownictwo, handel detaliczny",
+  "neutral_sectors": "IT, ochrona zdrowia, telekomunikacja",
+  "unfavorable_sectors": "Defensywa czysto dywidendowa zostająca w tyle za szerokim rynkiem",
+  "trail_24m": [
+    {
+      "date": "2024-12",
+      "level": 0.095,
+      "momentum": 0.341,
+      "raw_composite": 0.339,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-01",
+      "level": 0.043,
+      "momentum": 0.208,
+      "raw_composite": -0.008,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-02",
+      "level": -0.171,
+      "momentum": -0.022,
+      "raw_composite": -0.386,
+      "phase": "RECESJA"
+    },
+    {
+      "date": "2025-03",
+      "level": 0.012,
+      "momentum": -0.083,
+      "raw_composite": 0.195,
+      "phase": "SPOWOLNIENIE"
+    },
+    {
+      "date": "2025-04",
+      "level": 0.06,
+      "momentum": 0.017,
+      "raw_composite": 0.109,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-05",
+      "level": 0.149,
+      "momentum": 0.321,
+      "raw_composite": 0.238,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-06",
+      "level": 0.074,
+      "momentum": 0.062,
+      "raw_composite": -0.002,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-07",
+      "level": 0.13,
+      "momentum": 0.069,
+      "raw_composite": 0.186,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-08",
+      "level": 0.131,
+      "momentum": -0.018,
+      "raw_composite": 0.133,
+      "phase": "SPOWOLNIENIE"
+    },
+    {
+      "date": "2025-09",
+      "level": 0.408,
+      "momentum": 0.334,
+      "raw_composite": 0.684,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-10",
+      "level": 0.317,
+      "momentum": 0.188,
+      "raw_composite": 0.227,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-11",
+      "level": 0.266,
+      "momentum": 0.135,
+      "raw_composite": 0.215,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2025-12",
+      "level": 0.103,
+      "momentum": -0.305,
+      "raw_composite": -0.061,
+      "phase": "SPOWOLNIENIE"
+    },
+    {
+      "date": "2026-01",
+      "level": 0.003,
+      "momentum": -0.315,
+      "raw_composite": -0.097,
+      "phase": "SPOWOLNIENIE"
+    },
+    {
+      "date": "2026-02",
+      "level": 0.017,
+      "momentum": -0.249,
+      "raw_composite": 0.032,
+      "phase": "SPOWOLNIENIE"
+    },
+    {
+      "date": "2026-03",
+      "level": 0.132,
+      "momentum": 0.029,
+      "raw_composite": 0.246,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2026-04",
+      "level": -0.066,
+      "momentum": -0.068,
+      "raw_composite": -0.263,
+      "phase": "RECESJA"
+    },
+    {
+      "date": "2026-05",
+      "level": 0.293,
+      "momentum": 0.276,
+      "raw_composite": 0.652,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2026-06",
+      "level": 0.349,
+      "momentum": 0.218,
+      "raw_composite": 0.405,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2026-07",
+      "level": 0.289,
+      "momentum": 0.355,
+      "raw_composite": 0.229,
+      "phase": "EKSPANSJA"
+    },
+    {
+      "date": "2026-08",
+      "level": 0.197,
+      "momentum": -0.097,
+      "raw_composite": 0.104,
+      "phase": "SPOWOLNIENIE"
+    },
+    {
+      "date": "2026-09",
+      "level": 0.151,
+      "momentum": -0.198,
+      "raw_composite": 0.106,
+      "phase": "SPOWOLNIENIE"
+    },
+    {
+      "date": "2026-10",
+      "level": 0.285,
+      "momentum": -0.004,
+      "raw_composite": 0.418,
+      "phase": "SPOWOLNIENIE"
+    },
+    {
+      "date": "2026-11",
+      "level": 0.439,
+      "momentum": 0.243,
+      "raw_composite": 0.594,
+      "phase": "EKSPANSJA"
+    }
+  ],
+  "components": [
+    {
+      "key": "ind_prod_yoy",
+      "series_id": "GUS_DBW_INDPROD_YOY",
+      "label": "Produkcja przemysłowa r/r",
+      "role": "Twarda aktywność",
+      "unit": "%",
+      "weight_pct": 25,
+      "sign": 1.0,
+      "obs_month": "2026-11",
+      "value": 7.2,
+      "median_hist": 2.9,
+      "delta_3m": 4.6,
+      "z_score": 0.88,
+      "contribution": 0.22
+    },
+    {
+      "key": "orders_yoy",
+      "series_id": "GUS_DBW_ORDERS_YOY",
+      "label": "Nowe zamówienia w przemyśle r/r",
+      "role": "Wskaźnik wyprzedzający",
+      "unit": "%",
+      "weight_pct": 20,
+      "sign": 1.0,
+      "obs_month": "2026-11",
+      "value": -4.6,
+      "median_hist": 3.2,
+      "delta_3m": -8.8,
+      "z_score": -0.5,
+      "contribution": -0.1
+    },
+    {
+      "key": "retail_yoy",
+      "series_id": "GUS_DBW_RETAIL_YOY",
+      "label": "Sprzedaż detaliczna r/r",
+      "role": "Popyt konsumpcyjny",
+      "unit": "%",
+      "weight_pct": 20,
+      "sign": 1.0,
+      "obs_month": "2026-11",
+      "value": 14.4,
+      "median_hist": 3.2,
+      "delta_3m": 10.6,
+      "z_score": 2.52,
+      "contribution": 0.504
+    },
+    {
+      "key": "wwuk",
+      "series_id": "GUS_DBW_WWUK",
+      "label": "Ufność konsumencka · WWUK",
+      "role": "Nastroje wyprzedzające",
+      "unit": "pkt",
+      "weight_pct": 15,
+      "sign": 1.0,
+      "obs_month": "2026-11",
+      "value": -10.4,
+      "median_hist": -10.7,
+      "delta_3m": -2.8,
+      "z_score": 0.05,
+      "contribution": 0.007
+    },
+    {
+      "key": "bwuk",
+      "series_id": "GUS_DBW_BWUK",
+      "label": "Ufność konsumencka · BWUK",
+      "role": "Nastroje bieżące",
+      "unit": "pkt",
+      "weight_pct": 10,
+      "sign": 1.0,
+      "obs_month": "2026-11",
+      "value": -14.2,
+      "median_hist": -15.2,
+      "delta_3m": -2.9,
+      "z_score": 0.14,
+      "contribution": 0.014
+    },
+    {
+      "key": "unemp_inv",
+      "series_id": "GUS_DBW_UNEMP_M",
+      "label": "Bezrobocie rejestrowane (odwr.)",
+      "role": "Rynek pracy (kontrcykliczny)",
+      "unit": "%",
+      "weight_pct": 10,
+      "sign": -1.0,
+      "obs_month": "2026-10",
+      "value": 5.8,
+      "median_hist": 5.5,
+      "delta_3m": 0.0,
+      "z_score": -0.51,
+      "contribution": -0.051
+    }
+  ],
+  "macro_context": {
+    "cpi_yoy_pct": 3.03,
+    "cpi_month": "2026-11",
+    "nbp_rate_pct": 3.75,
+    "nbp_date": "2026-03-05",
+    "real_policy_rate_pct": 0.72,
+    "real_wage_yoy_pct": 2.69,
+    "wages_month": "2026-11"
+  },
+  "current_indicators": {
+    "date": "2026-11-01",
+    "ind_prod": 7.2,
+    "retail_sales": 14.4,
+    "orders": -4.6,
+    "sentiment": -10.4,
+    "composite_raw": 0.5937
+  },
+  "indicator_history": [
+    {
+      "date": "2025-12-01",
+      "ind_prod": 5.8,
+      "retail_sales": 5.3,
+      "orders": -30.6,
+      "sentiment": -7.0,
+      "composite_raw": -0.0611
+    },
+    {
+      "date": "2026-01-01",
+      "ind_prod": -1.2,
+      "retail_sales": 4.4,
+      "orders": 0.6,
+      "sentiment": -6.7,
+      "composite_raw": -0.0975
+    },
+    {
+      "date": "2026-02-01",
+      "ind_prod": 0.5,
+      "retail_sales": 5.0,
+      "orders": 3.2,
+      "sentiment": -7.0,
+      "composite_raw": 0.0324
+    },
+    {
+      "date": "2026-03-01",
+      "ind_prod": 6.1,
+      "retail_sales": 8.7,
+      "orders": -7.3,
+      "sentiment": -9.5,
+      "composite_raw": 0.2457
+    },
+    {
+      "date": "2026-04-01",
+      "ind_prod": 1.4,
+      "retail_sales": 1.3,
+      "orders": 1.7,
+      "sentiment": -11.2,
+      "composite_raw": -0.2629
+    },
+    {
+      "date": "2026-05-01",
+      "ind_prod": 3.3,
+      "retail_sales": 3.0,
+      "orders": 143.3,
+      "sentiment": -8.5,
+      "composite_raw": 0.652
+    },
+    {
+      "date": "2026-06-01",
+      "ind_prod": 4.5,
+      "retail_sales": 6.2,
+      "orders": 11.7,
+      "sentiment": -7.7,
+      "composite_raw": 0.4054
+    },
+    {
+      "date": "2026-07-01",
+      "ind_prod": 2.9,
+      "retail_sales": 3.9,
+      "orders": 10.6,
+      "sentiment": -7.3,
+      "composite_raw": 0.2287
+    },
+    {
+      "date": "2026-08-01",
+      "ind_prod": 2.6,
+      "retail_sales": 3.8,
+      "orders": 4.2,
+      "sentiment": -7.6,
+      "composite_raw": 0.1041
+    },
+    {
+      "date": "2026-09-01",
+      "ind_prod": 1.8,
+      "retail_sales": 3.3,
+      "orders": 9.3,
+      "sentiment": -7.9,
+      "composite_raw": 0.1057
+    },
+    {
+      "date": "2026-10-01",
+      "ind_prod": 1.3,
+      "retail_sales": 11.9,
+      "orders": 14.1,
+      "sentiment": -10.6,
+      "composite_raw": 0.4179
+    },
+    {
+      "date": "2026-11-01",
+      "ind_prod": 7.2,
+      "retail_sales": 14.4,
+      "orders": -4.6,
+      "sentiment": -10.4,
+      "composite_raw": 0.5937
+    }
+  ],
+  "methodology": "Odporna standaryzacja Robust Z-Score (mediana i 1,4826×MAD, winsoryzacja ±3σ w celu eliminacji szoków pandemicznych 2020–2021) na 6 miesięcznych szeregach GUS DBW, wygładzona EMA(3M). Momentum 3M = różnica wygładzonego poziomu względem stanu sprzed 3 miesięcy. Wyłączono GUS_DBW_PPI_YOY z powodu niezgodności skali bazowej."
+}

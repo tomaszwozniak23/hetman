@@ -2508,47 +2508,47 @@ function renderCycle() {
     ],
   });
   const list = (value) => Array.isArray(value) ? value.join(", ") : value || "Brak danych";
+  const ctx = cycle.macro_context || {};
   document.getElementById("cycle-sectors").innerHTML = `
-    <div class="res-row"><span>Faza cyklu</span><strong>${valueOrDash(cycle.phase_description || cycle.phase_label || cycle.phase)}</strong></div>
+    <div class="res-row"><span>Faza cyklu (GUS DBW)</span><strong>${valueOrDash(cycle.phase_description || cycle.phase_label || cycle.phase)}</strong></div>
     <div class="res-row"><span>Sektory preferowane</span><strong>${esc(list(cycle.favorable_sectors))}</strong></div>
+    ${cycle.neutral_sectors ? `<div class="res-row"><span>Sektory neutralne</span><strong>${esc(list(cycle.neutral_sectors))}</strong></div>` : ""}
     <div class="res-row"><span>Sektory niepreferowane</span><strong>${esc(list(cycle.unfavorable_sectors))}</strong></div>
-    <div class="res-row"><span>Nastawienie alokacyjne</span><strong>${valueOrDash(cycle.sector_alignment)}</strong></div>`;
-  const indicators = cycle.current_indicators || {};
-  const indicatorHistory = cycle.indicator_history || [];
-  const indicatorLabels = [
-    ["ind_prod", "Produkcja przemysłowa"],
-    ["retail_sales", "Sprzedaż detaliczna"],
-    ["construction", "Budownictwo"],
-    ["sentiment", "Koniunktura GUS"],
-  ];
-  const indicatorCards = indicatorLabels.map(([key, label]) => {
-    const currentValue = indicators[key];
-    const firstValue = indicatorHistory[0]?.[key];
-    const delta = finite(currentValue) && finite(firstValue) ? Number(currentValue) - Number(firstValue) : null;
-    return `<article class="cycle-explanation-card"><h3>${label}</h3><strong>${finite(currentValue) ? NUM(currentValue) : "Brak danych"}</strong><p>${indicators.date ? `Odczyt ${esc(indicators.date)}` : "Odczyt z lokalnego źródła"}${finite(delta) ? ` · zmiana w 12 odczytach ${delta > 0 ? "+" : ""}${NUM(delta)} pkt` : ""}</p></article>`;
-  }).join("");
+    <div class="res-row"><span>Reżim alokacyjny GPW</span><strong>${valueOrDash(cycle.sector_alignment)}</strong></div>
+    <div class="res-row"><span>Kontekst makro PL</span><strong>CPI GUS: ${finite(ctx.cpi_yoy_pct) ? `${NUM(ctx.cpi_yoy_pct)}%` : "—"} · Stopa NBP: ${finite(ctx.nbp_rate_pct) ? `${NUM(ctx.nbp_rate_pct)}%` : "—"} · Realna stopa: ${finite(ctx.real_policy_rate_pct) ? `${Number(ctx.real_policy_rate_pct) > 0 ? "+" : ""}${NUM(ctx.real_policy_rate_pct)} p.p.` : "—"}${finite(ctx.real_wage_yoy_pct) ? ` · Płace realne r/r: ${Number(ctx.real_wage_yoy_pct) > 0 ? "+" : ""}${NUM(ctx.real_wage_yoy_pct)}%` : ""}</strong></div>`;
+
+  const components = Array.isArray(cycle.components) ? cycle.components : [];
+  const indicatorCards = components.length
+    ? components.map((comp) => {
+        const valTxt = finite(comp.value) ? `${NUM(comp.value)}${comp.unit === "%" ? "%" : ` ${comp.unit || ""}`}` : "Brak danych";
+        const zTxt = finite(comp.z_score) ? `${Number(comp.z_score) >= 0 ? "+" : ""}${NUM(comp.z_score)}σ` : "—";
+        const zCls = !finite(comp.z_score) ? "" : Number(comp.z_score) >= 0.15 ? "stocks-positive" : Number(comp.z_score) <= -0.15 ? "stocks-negative" : "";
+        const d3 = finite(comp.delta_3m) ? `${Number(comp.delta_3m) > 0 ? "+" : ""}${NUM(comp.delta_3m)} ${comp.unit === "%" ? "p.p." : "pkt"} (3M)` : "brak delty 3M";
+        return `<article class="cycle-explanation-card">
+          <h3>${esc(comp.label)} <span class="text-muted">(${comp.weight_pct}%)</span></h3>
+          <strong>${valTxt} <small class="${zCls}" style="font-size:12px;font-weight:500;">(${zTxt})</small></strong>
+          <p>${esc(comp.obs_month || "—")} · ${d3} · mediana: ${NUM(comp.median_hist)}${comp.unit === "%" ? "%" : ""}</p>
+        </article>`;
+      }).join("")
+    : "";
+
   const level = cycle.cycle_level_z;
   const momentum = cycle.cycle_momentum_3m;
   const levelMeaning = finite(level) ? Number(level) >= 0 ? "powyżej wieloletniego trendu" : "poniżej wieloletniego trendu" : "brak odczytu";
   const momentumMeaning = finite(momentum) ? Number(momentum) >= 0 ? "aktywność przyspiesza" : "aktywność hamuje" : "brak odczytu";
   const phaseFromSigns = finite(level) && finite(momentum)
-    ? Number(level) === 0 || Number(momentum) === 0
-      ? "granica ćwiartek"
-      : Number(level) < 0
-        ? Number(momentum) > 0 ? "I. Ożywienie" : "IV. Recesja / dołek"
-        : Number(momentum) > 0 ? "II. Ekspansja" : "III. Spowolnienie"
+    ? Number(level) < 0
+      ? Number(momentum) >= 0 ? "I. Ożywienie" : "IV. Recesja / dołek"
+      : Number(momentum) >= 0 ? "II. Ekspansja" : "III. Spowolnienie"
     : cycle.phase_label || cycle.phase || "brak danych";
+
   document.getElementById("cycle-explanation").innerHTML = `
-    <div class="cycle-legend"><span>Oś X: poziom vs średnia</span><span>Oś Y: zmiana poziomu w 3 miesiące</span><span>Ruch zgodnie z ruchem wskazówek zegara</span><span>I Ożywienie → II Ekspansja → III Spowolnienie → IV Recesja</span></div>
-    <p class="cycle-explanation-note"><strong>Dlaczego ta ćwiartka?</strong> ${finite(level) && finite(momentum) ? `Poziom ${NUM(level, 3)} jest ${Number(level) > 0 ? "powyżej" : Number(level) < 0 ? "poniżej" : "na"} średniej, a zmiana 3M wynosi ${NUM(momentum, 3)}. To wskazuje: ${esc(phaseFromSigns)}.` : "Brak obu odczytów potrzebnych do samodzielnego wyznaczenia ćwiartki."}</p>
-    <article class="cycle-explanation-card"><h3>Poziom cyklu · Z-score</h3><strong>${finite(level) ? NUM(level, 3) : "—"}</strong><p>${levelMeaning}</p></article>
-    <article class="cycle-explanation-card"><h3>Momentum · 3M</h3><strong>${finite(momentum) ? NUM(momentum, 3) : "—"}</strong><p>${momentumMeaning}</p></article>
+    <div class="cycle-legend"><span>Oś X: poziom kompozytu GUS (Z-score)</span><span>Oś Y: zmiana poziomu w 3 miesiące</span><span>Źródło: ${esc(cycle.engine || "GUS DBW")}</span><span>I Ożywienie → II Ekspansja → III Spowolnienie → IV Recesja</span></div>
+    <p class="cycle-explanation-note"><strong>Dlaczego ta ćwiartka?</strong> ${finite(level) && finite(momentum) ? `Poziom kompozytu GUS DBW wynosi <strong>${NUM(level, 3)}σ</strong> (${levelMeaning}), a momentum 3M to <strong>${NUM(momentum, 3)}</strong> (${momentumMeaning}) → <strong>${esc(phaseFromSigns)}</strong>.` : "Brak pełnych danych do wyznaczenia ćwiartki."}</p>
+    <article class="cycle-explanation-card"><h3>Poziom cyklu · GUS Z-score</h3><strong>${finite(level) ? `${Number(level) >= 0 ? "+" : ""}${NUM(level, 3)}σ` : "—"}</strong><p>${levelMeaning} · próba ${NUM(cycle.n_months, 0)} mies.</p></article>
+    <article class="cycle-explanation-card"><h3>Momentum · 3M</h3><strong>${finite(momentum) ? `${Number(momentum) >= 0 ? "+" : ""}${NUM(momentum, 3)}` : "—"}</strong><p>${momentumMeaning} · stan ${esc(cycle.as_of_month || "—")}</p></article>
     ${indicatorCards}
-    <p class="cycle-explanation-note"><strong>Jak czytać zegar i skąd bierze się obecna faza Polski?</strong>
-      Oś pozioma pokazuje odchylenie aktywności od długoterminowego trendu, a pionowa jej 3-miesięczne momentum.
-      Bieżące znaki wskazują fazę <strong>${esc(phaseFromSigns)}</strong>; etykieta źródłowa: ${valueOrDash(cycle.phase_label || cycle.phase)}.
-      ${valueOrDash(cycle.phase_description)} Kierunek sektorowy poniżej pochodzi z lokalnego pliku cyklu; w tym źródle nie ma osobnych szeregów historycznych zwrotów sektorów GPW, więc nie jest to wynik backtestu.
-      Dane wskaźnikowe pokazują odczyty wejściowe w skali źródłowej, nie stopy wzrostu.</p>`;
+    <p class="cycle-explanation-note"><strong>Metodologia GUS DBW:</strong> ${esc(cycle.methodology || "Kompozyt 6 miesięcznych szeregów GUS DBW.")}</p>`;
   renderShorts();
   renderBacktest();
 }
