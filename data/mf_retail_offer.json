@@ -1,69 +1,96 @@
 {
   "status": "TEMPLATE_DO_WERYFIKACJI",
   "effective_month": "2026-12",
-  "source_name": "Ministerstwo Finansow â€” Obligacje Skarbowe",
+  "source_name": "Ministerstwo Finansów — Obligacje Skarbowe",
   "source_url": "https://www.obligacjeskarbowe.pl/",
-  "note": "Zweryfikuj stawki 1:1 na obligacjeskarbowe.pl i zmien status na VERIFIED przed publikacja.",
   "bonds": [
     {
       "code": "OTS",
-      "name": "3-miesieczne staloprocentowe",
+      "name": "3-miesięczne stałoprocentowe",
       "maturity_years": 0.25,
       "rate_type": "fixed",
       "first_period_rate_pct": 3.00,
       "margin_pct": 0.00,
       "payout_mode": "maturity",
-      "early_redemption_fee_pln": 0.00
+      "early_redemption_fee_pln": 0.00,
+      "source_url": "https://www.obligacjeskarbowe.pl/oferta-obligacji/obligacje-3-miesieczne-ots/"
     },
     {
       "code": "ROR",
       "name": "Roczne zmiennoprocentowe (stopa NBP)",
       "maturity_years": 1.0,
       "rate_type": "nbp",
-      "first_period_rate_pct": 5.75,
+      "first_period_rate_pct": 4.25,
       "margin_pct": 0.00,
       "payout_mode": "monthly",
-      "early_redemption_fee_pln": 0.50
+      "early_redemption_fee_pln": 0.50,
+      "source_url": "https://www.obligacjeskarbowe.pl/oferta-obligacji/obligacje-roczne-ror/"
     },
     {
       "code": "DOR",
-      "name": "2-letnie zmiennoprocentowe (stopa NBP + marza)",
+      "name": "2-letnie zmiennoprocentowe (stopa NBP + marża)",
       "maturity_years": 2.0,
       "rate_type": "nbp",
-      "first_period_rate_pct": 5.90,
+      "first_period_rate_pct": 4.40,
       "margin_pct": 0.15,
       "payout_mode": "monthly",
-      "early_redemption_fee_pln": 0.70
+      "early_redemption_fee_pln": 0.70,
+      "source_url": "https://www.obligacjeskarbowe.pl/oferta-obligacji/obligacje-2-letnie-dor/"
     },
     {
       "code": "TOS",
-      "name": "3-letnie oszczednosciowe staloprocentowe",
+      "name": "3-letnie oszczędnościowe stałoprocentowe",
       "maturity_years": 3.0,
       "rate_type": "fixed",
-      "first_period_rate_pct": 5.95,
+      "first_period_rate_pct": 5.15,
       "margin_pct": 0.00,
       "payout_mode": "annual_cap",
-      "early_redemption_fee_pln": 1.00
+      "early_redemption_fee_pln": 1.00,
+      "source_url": "https://www.obligacjeskarbowe.pl/oferta-obligacji/obligacje-3-letnie-tos/"
     },
     {
       "code": "COI",
-      "name": "4-letnie indeksowane inflacja",
+      "name": "4-letnie indeksowane inflacją",
       "maturity_years": 4.0,
       "rate_type": "cpi",
-      "first_period_rate_pct": 6.30,
+      "first_period_rate_pct": 5.50,
       "margin_pct": 1.50,
       "payout_mode": "annual_payout",
-      "early_redemption_fee_pln": 2.00
+      "early_redemption_fee_pln": 2.00,
+      "source_url": "https://www.obligacjeskarbowe.pl/oferta-obligacji/obligacje-4-letnie-coi/"
     },
     {
       "code": "EDO",
-      "name": "10-letnie emerytalne indeksowane inflacja",
+      "name": "10-letnie emerytalne indeksowane inflacją",
       "maturity_years": 10.0,
       "rate_type": "cpi",
-      "first_period_rate_pct": 6.55,
+      "first_period_rate_pct": 5.75,
       "margin_pct": 2.00,
       "payout_mode": "annual_cap",
-      "early_redemption_fee_pln": 3.00
+      "early_redemption_fee_pln": 3.00,
+      "source_url": "https://www.obligacjeskarbowe.pl/oferta-obligacji/obligacje-10-letnie-edo/"
+    },
+    {
+      "code": "ROS",
+      "name": "6-letnie rodzinne indeksowane inflacją (800+)",
+      "maturity_years": 6.0,
+      "rate_type": "cpi",
+      "first_period_rate_pct": 5.70,
+      "margin_pct": 2.00,
+      "payout_mode": "annual_cap",
+      "early_redemption_fee_pln": 2.00,
+      "source_url": "https://www.obligacjeskarbowe.pl/oferta-obligacji/obligacje-rodzinne-6-letnie-ros/"
+    },
+    {
+      "code": "ROD",
+      "name": "12-letnie rodzinne indeksowane inflacją (800+)",
+      "maturity_years": 12.0,
+      "rate_type": "cpi",
+      "first_period_rate_pct": 6.00,
+      "margin_pct": 2.50,
+      "payout_mode": "annual_cap",
+      "early_redemption_fee_pln": 3.00,
+      "source_url": "https://www.obligacjeskarbowe.pl/oferta-obligacji/obligacje-rodzinne-12-letnie-rod/"
     }
   ]
 }

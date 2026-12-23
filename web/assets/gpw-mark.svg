@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 56" fill="none">
+  <!-- Architektoniczny znak kolumn / notowan -->
+  <g stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.9">
+    <rect x="1" y="1" width="54" height="54"/>
+    <path d="M12 40V26M22 40V16M32 40V22M42 40V12" stroke-width="2.4"/>
+    <path d="M10 44H46" stroke-opacity="0.45"/>
+  </g>
+  <!-- Typografia GPW -->
+  <text x="72" y="34" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="600" letter-spacing="0.22em">GPW</text>
+  <text x="73" y="49" fill="#9396A3" font-family="JetBrains Mono, monospace" font-size="9.5" letter-spacing="0.26em">WARSZAWA</text>
+</svg>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forum GPW — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=35" />
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Forum GPW</span>
+    </div>
+  </header>
+
+  <main class="term-workspace forum-workspace">
+    <section class="forum-heading">
+      <div>
+        <p class="eyebrow">Wiadomości i analizy rynku</p>
+        <h1>Forum GPW</h1>
+        <p class="forum-intro">Publiczne nagłówki RSS i dostępne komunikaty ESPI, przypisane do spółek oraz indeksów. Materiały źródłowe otwierają się w nowej karcie.</p>
+      </div>
+      <div id="forum-feed-meta" class="forum-feed-meta" aria-live="polite"></div>
+    </section>
+
+    <section class="forum-toolbar" aria-label="Filtry wiadomości">
+      <label class="forum-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input id="news-search" type="search" placeholder="Szukaj w tytułach i opisach" aria-label="Szukaj wiadomości" />
+      </label>
+      <label class="forum-filter"><span>Kategoria</span>
+        <select id="category-filter">
+          <option value="">Wszystkie</option><option value="news">Newsy rynkowe</option><option value="fundamental">Analizy fundamentalne / rekomendacje</option><option value="technical">Analizy techniczne</option><option value="analysis">Analizy archiwalne</option><option value="espi">ESPI</option>
+        </select>
+      </label>
+      <label class="forum-filter"><span>Źródło</span><select id="source-filter"><option value="">Wszystkie źródła</option></select></label>
+      <label class="forum-filter"><span>Indeks</span>
+        <select id="index-filter">
+          <option value="">Wszystkie</option><option>WIG20</option><option>mWIG40</option><option>sWIG80</option><option>WIG</option>
+        </select>
+      </label>
+      <label class="forum-filter"><span>Spółka</span><select id="company-filter"><option value="">Wszystkie spółki</option></select></label>
+      <label class="forum-filter"><span>Sortowanie</span>
+        <select id="news-sort"><option value="date">Najnowsze</option><option value="source">Wg źródła</option></select>
+      </label>
+      <button id="forum-clear" class="forum-clear" type="button">Wyczyść</button>
+    </section>
+
+    <div id="forum-company-chips" class="forum-company-chips" aria-label="Najaktywniejsze spółki"></div>
+    <div id="forum-state" class="forum-state" role="status" aria-live="polite">Ładowanie lokalnego pakietu wiadomości…</div>
+    <section id="news-feed" class="news-feed" aria-label="Wiadomości GPW"></section>
+  </main>
+
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script src="js/forum.js?v=2" defer></script>
+</body>
+</html>

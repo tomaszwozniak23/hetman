@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurs maklerski — Inwestycje | HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="assets/styles.css?v=35" />
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <a class="cmd-module training-back-link" href="training.html">Szkolenia</a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Kurs maklerski</span>
+    </div>
+  </header>
+
+  <main class="term-workspace course-player">
+    <section class="course-player-hero">
+      <div>
+        <p class="eyebrow">Program autorski · 10 modułów · ćwiczenia i laboratoria</p>
+        <h1 id="course-title">Kurs maklerski — Inwestycje</h1>
+        <p id="course-disclaimer" class="training-disclaimer"></p>
+      </div>
+      <div class="training-progress-card">
+        <span>Postęp kursu</span>
+        <strong id="course-progress-value">0%</strong>
+        <div class="training-progress-track"><span id="course-progress-bar"></span></div>
+        <small id="course-progress-count">0 z 10 modułów ukończonych</small>
+      </div>
+    </section>
+    <div class="course-origin-note" id="course-origin"></div>
+    <div class="course-player-layout">
+      <aside class="course-sidebar">
+        <p class="course-sidebar-title">Program kursu</p>
+        <nav id="course-module-list" aria-label="Moduły kursu"></nav>
+        <button id="course-exam-launch" class="training-secondary-button" type="button">Egzamin próbny · 20 pytań</button>
+      </aside>
+      <section class="course-main">
+        <div class="course-module-heading">
+          <div>
+            <p class="eyebrow" id="course-module-number"></p>
+            <h2 id="course-module-title"></h2>
+            <p id="course-module-intro"></p>
+          </div>
+          <span id="course-module-progress" class="course-module-progress-badge"></span>
+        </div>
+        <nav id="course-steps" class="course-steps" aria-label="Etapy modułu"></nav>
+        <div id="course-content" class="course-content" aria-live="polite"></div>
+        <div id="course-status" class="training-status" role="status" aria-live="polite">Ładowanie autorskiego kursu…</div>
+      </section>
+    </div>
+  </main>
+  <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script type="module" src="js/broker_course.js?v=5"></script>
+  <script type="module" src="js/site_nav.js?v=14"></script>
+</body>
+</html>

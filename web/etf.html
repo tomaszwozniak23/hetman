@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ETF — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=42" />
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/css/pro-dark.css" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">ETF</span>
+    </div>
+    <nav class="cmd-tabs etf-tabs" role="tablist" aria-label="Moduły ETF">
+      <button class="cmd-tab is-active" data-tab="scanner" role="tab" aria-selected="true">01 Skaner ETF</button>
+      <button class="cmd-tab" data-tab="company" role="tab" aria-selected="false">02 Karta ETF</button>
+      <button class="cmd-tab" data-tab="calculator" role="tab" aria-selected="false">03 Kalkulator ETF</button>
+      <button class="cmd-tab" data-tab="compare" role="tab" aria-selected="false">04 Porównywarka</button>
+    </nav>
+    <div class="cmd-right">
+      <button class="cmd-util q-btn" type="button" aria-label="Źródła i ograniczenia" data-title="Źródła i ograniczenia"
+        data-desc="Notowania pochodzą z lokalnej bazy GPW; dodatkowe serie mogą pochodzić z jawnie oznaczonego lokalnego cache. Brakujące wartości są pokazywane jako —. Materiał nie stanowi rekomendacji inwestycyjnej.">
+        <svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="etf-status" class="stocks-status" role="status" aria-live="polite"></div>
+  <div id="etf-info-popover" class="info-popover hidden" role="dialog" aria-live="polite">
+    <div class="popover-head"><span id="etf-popover-title"></span><button id="etf-popover-close" class="popover-close" type="button" aria-label="Zamknij">×</button></div>
+    <p id="etf-popover-body"></p>
+  </div>
+  <main class="term-workspace etf-workspace">
+    <section class="term-view is-active" data-view="scanner" role="tabpanel">
+      <div id="etf-kpis" class="term-kpi-strip stocks-kpi-strip etf-kpi-strip"></div>
+      <div class="stocks-screener etf-screener">
+        <div class="stocks-preset-bar">
+          <div class="stocks-preset-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg><span>Presety</span></div>
+          <div id="etf-builtin-presets" class="stocks-preset-list">
+            <button class="stocks-preset is-active" data-preset="all" type="button">Wszystkie ETF</button>
+            <button class="stocks-preset" data-preset="beta" type="button">Beta ETF (GPW)</button>
+            <button class="stocks-preset" data-preset="usa" type="button">Ekspozycja USA</button>
+            <button class="stocks-preset" data-preset="poland" type="button">Polska GPW</button>
+            <button class="stocks-preset" data-preset="bonds" type="button">Obligacje i Gotówka</button>
+            <button class="stocks-preset" data-preset="hedged" type="button">PLN-Hedged</button>
+            <button class="stocks-preset" data-preset="low-ter" type="button">Niski TER (&lt;0,5%)</button>
+            <button class="stocks-preset" data-preset="momentum" type="button">Silne Momentum</button>
+          </div>
+          <div id="etf-saved-presets" class="stocks-preset-list stocks-user-presets"></div>
+          <button id="etf-save-preset" class="stocks-action" type="button">＋ Zapisz preset</button>
+        </div>
+
+        <div class="etf-filter-bar scanner-filter-bar" aria-label="Filtry skanera ETF">
+          <label class="stocks-filter-chip stocks-search-chip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input id="etf-filter-search" type="search" placeholder="Ticker, nazwa lub indeks" aria-label="Szukaj ETF" />
+          </label>
+          <div id="etf-filter-builder" class="scanner-filter-builder">
+            <button id="etf-filter-builder-toggle" class="scanner-filter-builder-toggle" type="button" aria-expanded="false" aria-controls="etf-filter-builder-panel">
+              + Filtry / Wskaźniki <b data-filter-count hidden>0</b>
+            </button>
+            <section id="etf-filter-builder-panel" class="scanner-filter-builder-panel" hidden aria-label="Kreator filtrów ETF">
+              <header><div><strong>Dodaj filtr lub wskaźnik</strong><small>Wartości brakujące pozostają poza filtrem.</small></div><button type="button" data-filter-builder-close aria-label="Zamknij">×</button></header>
+              <div id="etf-filter-builder-categories" class="scanner-filter-builder-categories"></div>
+            </section>
+          </div>
+          <button id="etf-clear-filters" class="stocks-action stocks-clear-filters" type="button">Wyczyść</button>
+        </div>
+        <div id="etf-active-filter-rules" class="stocks-active-filter-rules" aria-live="polite"></div>
+        <div class="etf-filter-bar legacy-etf-filters" aria-label="Starsze ustawienia filtrów" hidden>
+          <label class="stocks-filter-chip stocks-search-chip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input id="legacy-etf-filter-search" type="search" placeholder="Ticker, nazwa lub indeks" aria-label="Szukaj ETF" />
+          </label>
+          <label class="stocks-filter-chip"><span>Emitent</span><select id="etf-filter-issuer"><option value="">Wszyscy</option></select></label>
+          <label class="stocks-filter-chip"><span>Ekspozycja</span><select id="etf-filter-region"><option value="">Wszystkie</option></select></label>
+          <label class="stocks-filter-chip"><span>Klasa</span><select id="etf-filter-class"><option value="">Wszystkie</option></select></label>
+          <label class="stocks-filter-chip"><span>Giełda</span><select id="etf-filter-venue"><option value="">Wszystkie</option><option value="GPW">GPW</option><option value="foreign">Zagranica</option></select></label>
+          <label class="stocks-filter-chip"><span>Waluta</span><select id="etf-filter-currency"><option value="">Wszystkie</option><option>PLN</option><option>EUR</option><option>USD</option></select></label>
+          <label class="stocks-filter-chip"><span>Hedge</span><select id="etf-filter-hedged"><option value="">Wszystkie</option><option value="true">PLN-hedged</option><option value="false">Bez hedge</option></select></label>
+          <label class="stocks-filter-chip"><span>Wypłata</span><select id="etf-filter-distribution"><option value="">Acc / Dist</option><option>Acc</option><option>Dist</option></select></label>
+          <div class="stocks-range-control" data-range-control data-range-bound="max" data-range-label="TER max" data-range-unit="%">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="etf-range-popover-ter">TER max <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr TER" hidden>×</button></div>
+            <div id="etf-range-popover-ter" class="stocks-range-popover" hidden><label>Max · %<input id="etf-filter-ter" type="number" min="0" step="0.01" placeholder="—" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-label="1Y" data-range-unit="%">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="etf-range-popover-perf">1Y <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr stopy zwrotu" hidden>×</button></div>
+            <div id="etf-range-popover-perf" class="stocks-range-popover" hidden><label>Min · %<input id="etf-filter-perf-min" type="number" step="any" placeholder="—" /></label><label>Max · %<input id="etf-filter-perf-max" type="number" step="any" placeholder="—" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-label="RSI">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="etf-range-popover-rsi">RSI <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr RSI" hidden>×</button></div>
+            <div id="etf-range-popover-rsi" class="stocks-range-popover" hidden><label>Min<input id="etf-filter-rsi-min" type="number" min="0" max="100" step="any" placeholder="—" /></label><label>Max<input id="etf-filter-rsi-max" type="number" min="0" max="100" step="any" placeholder="—" /></label></div>
+          </div>
+          <label class="stocks-filter-chip stocks-check-chip"><input id="etf-filter-history" type="checkbox" /><span>Tylko z historią</span></label>
+          <button id="legacy-etf-clear-filters" class="stocks-action stocks-clear-filters" type="button">Wyczyść filtry</button>
+        </div>
+        <div id="etf-active-filters" class="stocks-active-filters" aria-live="polite"></div>
+
+        <div class="stocks-table-toolbar">
+          <div id="etf-column-tabs" class="stocks-column-tabs" role="tablist" aria-label="Zestawy kolumn"></div>
+          <div class="stocks-table-tools">
+            <span id="etf-count" class="mono text-muted"></span>
+            <div class="stocks-custom-wrap">
+              <button id="etf-columns-btn" class="stocks-action" type="button">Kolumny</button>
+              <div id="etf-columns-popover" class="stocks-columns-popover hidden"></div>
+            </div>
+            <button id="etf-table-view" class="stocks-action is-active" type="button">Tabela</button>
+            <button id="etf-perspective-view" class="stocks-action" type="button">Perspective</button>
+            <button id="etf-export-csv" class="stocks-action" type="button">CSV (PL)</button>
+            <button id="etf-export-xlsx" class="stocks-action" type="button">XLSX</button>
+          </div>
+        </div>
+        <div id="etf-table-panel" class="stocks-table-panel">
+          <table class="term-table stocks-table etf-table"><thead id="etf-table-head"></thead><tbody id="etf-table-body"></tbody></table>
+          <div id="etf-empty" class="stocks-empty hidden">Brak ETF-ów dla wybranych filtrów.</div>
+        </div>
+        <div id="etf-perspective-panel" class="term-persp-area hidden">
+          <div class="pane-bar"><span class="pane-title">Widok Perspective</span></div>
+          <div class="perspective-wrap"><perspective-viewer id="etf-perspective" theme="Pro Dark"></perspective-viewer></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="term-view" data-view="company" role="tabpanel">
+      <div class="stocks-company-profile etf-company-profile">
+        <div class="stocks-company-head">
+          <span id="etf-issuer-badge" class="etf-issuer-badge">ETF</span>
+          <div class="company-title"><span class="pane-title">KARTA ETF</span><h1 id="etf-card-title">—</h1><span id="etf-card-meta" class="stocks-inline-note"></span><div id="etf-asset-actions" class="portfolio-inline-actions"></div></div>
+          <div id="etf-card-price" class="etf-card-price"></div>
+          <select id="etf-company-select" class="stocks-select" aria-label="Wybierz ETF"></select>
+        </div>
+        <div id="etf-card-overview" class="term-spot-strip"></div>
+        <div id="etf-profile" class="etf-profile-grid"></div>
+      </div>
+
+      <section id="etf-constituents" class="stocks-section etf-constituents">
+        <div class="pane-bar"><span class="pane-title">Mapa składników indeksu bazowego</span></div>
+        <p id="etf-constituent-note" class="stocks-inline-note">Skład wyznaczany z lokalnego pakietu spółek GPW; to skład indeksu bazowego, nie potwierdzone udziały ETF.</p>
+        <div class="etf-heat-controls">
+          <div class="technical-control-group" role="group" aria-label="Wielkość kafla">
+            <button class="stocks-action is-active" data-etf-heat-size="mcap_mln" type="button">Kapitalizacja</button>
+            <button class="stocks-action" data-etf-heat-size="avg_turnover_20d" type="button">Obrót 20D</button>
+          </div>
+          <div class="technical-control-group" role="group" aria-label="Okres zmiany">
+            <button class="stocks-action is-active" data-etf-heat-period="perf_1d_pct" type="button">1D</button>
+            <button class="stocks-action" data-etf-heat-period="perf_1m_pct" type="button">1M</button>
+            <button class="stocks-action" data-etf-heat-period="perf_1y_pct" type="button">1Y</button>
+          </div>
+        </div>
+        <div class="etf-constituents-grid">
+          <div id="etf-components-chart" class="etf-components-chart"></div>
+          <aside class="etf-constituent-lists">
+            <section><h3>Największe spółki w indeksie</h3><div id="etf-components-largest"></div></section>
+            <section><h3>Top zyskowne</h3><div id="etf-components-gainers"></div></section>
+            <section><h3>Top stratne</h3><div id="etf-components-losers"></div></section>
+            <section><h3>Wiadomości składników</h3><div id="etf-components-news"></div></section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="stocks-section">
+        <div class="pane-bar"><span class="pane-title">Kurs i analiza techniczna</span><span id="etf-chart-date" class="text-muted"></span></div>
+        <div class="technical-toolbar">
+          <div id="etf-chart-modes" class="technical-control-group">
+            <button class="stocks-action is-active" data-etf-chart="line" type="button">Linia</button>
+            <button class="stocks-action" data-etf-chart="candles" type="button">Świece</button>
+          </div>
+          <div id="etf-chart-ranges" class="technical-control-group">
+            <button class="stocks-action" data-etf-range="1M" type="button">1M</button>
+            <button class="stocks-action" data-etf-range="3M" type="button">3M</button>
+            <button class="stocks-action" data-etf-range="6M" type="button">6M</button>
+            <button class="stocks-action" data-etf-range="1Y" type="button">1Y</button>
+            <button class="stocks-action is-active" data-etf-range="3Y" type="button">3Y</button>
+            <button class="stocks-action" data-etf-range="MAX" type="button">Max</button>
+          </div>
+          <div id="etf-indicator-picker" class="indicator-picker">
+            <button id="etf-indicator-btn" class="stocks-action" type="button" aria-expanded="false">＋ Wskaźniki</button>
+            <div id="etf-indicator-popover" class="indicator-popover hidden">
+              <div class="indicator-group"><strong>Na wykresie ceny</strong>
+                <label><input type="checkbox" data-etf-overlay="ema_20" /> EMA 20</label>
+                <label><input type="checkbox" data-etf-overlay="ema_50" /> EMA 50</label>
+                <label><input type="checkbox" data-etf-overlay="ema_200" /> EMA 200</label>
+                <label><input type="checkbox" data-etf-overlay="sma_50" /> SMA 50</label>
+                <label><input type="checkbox" data-etf-overlay="sma_200" /> SMA 200</label>
+                <label><input type="checkbox" data-etf-overlay="bollinger" /> Bollinger Bands</label>
+                <label><input type="checkbox" data-etf-overlay="fibonacci" /> Zniesienia Fibonacciego</label>
+                <label><input type="checkbox" data-etf-overlay="sl_tp" /> Poziomy SL / TP</label>
+              </div>
+              <div class="indicator-group"><strong>Panele dolne</strong>
+                <label><input type="checkbox" data-etf-panel="rsi" /> RSI (14)</label>
+                <label><input type="checkbox" data-etf-panel="macd" /> MACD (12, 26, 9)</label>
+                <label><input type="checkbox" data-etf-panel="atr" /> ATR (14)</label>
+              </div>
+              <div class="indicator-group"><strong>Benchmark · baza 100</strong>
+                <label><input type="checkbox" data-etf-benchmark="WIG20" /> WIG20</label>
+                <label><input type="checkbox" data-etf-benchmark="mWIG40" /> mWIG40</label>
+                <label><input type="checkbox" data-etf-benchmark="sWIG80" /> sWIG80</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="etf-price-chart" class="stocks-chart etf-price-chart"></div>
+        <div id="etf-tech-summary" class="etf-tech-summary"></div>
+        <div id="etf-tech-panels" class="etf-tech-panels"></div>
+      </section>
+      <section class="stocks-section">
+        <div class="pane-bar"><span class="pane-title">Zwrot i ryzyko</span></div>
+        <div class="etf-risk-charts">
+          <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">Drawdown · obsunięcie kapitału</span></div><div id="etf-drawdown-chart" class="stocks-chart stocks-chart-short"></div></div>
+          <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">Roczne stopy zwrotu</span></div><div id="etf-annual-chart" class="stocks-chart stocks-chart-short"></div></div>
+        </div>
+        <div class="stocks-data-panel"><div class="pane-bar"><span class="pane-title">Statystyki ryzyka</span></div><div id="etf-risk-table" class="stocks-scroll"></div></div>
+      </section>
+    </section>
+
+    <section class="term-view" data-view="calculator" role="tabpanel">
+      <div class="stocks-page-head"><div><p class="stocks-eyebrow">Symulacja inwestycji</p><h1>Kalkulator ETF</h1><p class="text-muted">Model DCA z kosztem TER, prowizją, inflacją i wariantami rozliczenia podatku.</p></div><button id="etf-load-parameters" class="btn-term" type="button">Załaduj parametry aktywnego ETF</button></div>
+      <div class="etf-calculator-grid">
+        <section class="term-pane etf-form-pane">
+          <div class="pane-bar"><span class="pane-title">Założenia</span></div>
+          <div class="etf-form-grid">
+            <label>Wpłata początkowa (PLN)<button class="q-btn" data-title="Wpłata początkowa" data-desc="Kapitał zainwestowany na początku symulacji.">?</button><input id="dca-initial" type="number" min="0" step="100" value="10000" /></label>
+            <label>Dopłata miesięczna DCA (PLN)<button class="q-btn" data-title="Dopłata miesięczna" data-desc="Stała wpłata na koniec każdego miesiąca symulacji.">?</button><input id="dca-monthly" type="number" min="0" step="50" value="500" /></label>
+            <label>Horyzont (lata)<button class="q-btn" data-title="Horyzont" data-desc="Długość symulacji; wynik nie jest prognozą ani gwarancją stopy zwrotu.">?</button><input id="dca-years" type="number" min="1" max="50" step="1" value="15" /></label>
+            <label>Oczekiwana stopa brutto (% / rok)<button class="q-btn" data-title="Oczekiwana stopa brutto" data-desc="Założona roczna stopa zwrotu przed kosztem TER i podatkiem. Wpisz własny scenariusz albo załaduj historyczny CAGR ETF-u.">?</button><input id="dca-return" type="number" step="0.1" placeholder="Wpisz założenie" /></label>
+            <label>TER (% / rok)<button class="q-btn" data-title="TER" data-desc="Wskaźnik całkowitych kosztów funduszu, obejmujący m.in. opłatę za zarządzanie; nie jest z nią tożsamy. Gdy nie ma zweryfikowanej wartości, pole pozostaje puste.">?</button><input id="dca-ter" type="number" min="0" step="0.01" placeholder="Brak zweryfikowanej wartości" /></label>
+            <label>Prowizja zakupu (%)<button class="q-btn" data-title="Prowizja zakupu" data-desc="Jednorazowy koszt naliczany od każdej wpłaty przy zakupie ETF.">?</button><input id="dca-fee" type="number" min="0" step="0.01" value="0" /></label>
+            <label>Inflacja (% / rok)<button class="q-btn" data-title="Inflacja" data-desc="Założenie do przeliczenia końcowej wartości nominalnej na dzisiejszą siłę nabywczą.">?</button><input id="dca-inflation" type="number" step="0.1" value="2.5" /></label>
+            <label>Rachunek<button class="q-btn" data-title="Rachunek" data-desc="Uproszczone opodatkowanie końcowej wartości: Belka 19% od zysku, IKE bez podatku od zysku, IKZE 10% od wartości wypłaty. Nie uwzględnia indywidualnych limitów i warunków podatkowych.">?</button>
+              <select id="dca-account"><option value="belka">Belka 19%</option><option value="ike">IKE 0%</option><option value="ikze">IKZE 10%</option></select>
+            </label>
+          </div>
+          <button id="dca-calculate" class="btn-term-solid" type="button">Przelicz symulację</button>
+        </section>
+        <section class="term-pane">
+          <div class="pane-bar"><span class="pane-title">Wynik wybranego rachunku</span></div>
+          <div id="dca-results" class="etf-result-grid"></div>
+        </section>
+      </div>
+      <div class="etf-calculator-charts">
+        <section class="term-pane"><div class="pane-bar"><span class="pane-title">Kapitał rok po roku</span></div><div id="dca-growth-chart" class="stocks-chart stocks-chart-short"></div></section>
+        <section class="term-pane"><div class="pane-bar"><span class="pane-title">Porównanie rachunków</span></div><div id="dca-account-chart" class="stocks-chart stocks-chart-short"></div></section>
+      </div>
+      <section class="term-pane"><div class="pane-bar"><span class="pane-title">Wrażliwość · horyzont × stopa zwrotu</span></div><div id="dca-sensitivity" class="stocks-scroll"></div></section>
+    </section>
+
+    <section class="term-view" data-view="compare" role="tabpanel">
+      <div class="stocks-page-head"><div><p class="stocks-eyebrow">Zestawienie i rynek</p><h1>Porównywarka ETF i mapa rynku</h1><p class="text-muted">Wspólna skala indeksu 100; porównanie dostępnych historii bez uzupełniania brakujących notowań.</p></div></div>
+      <section class="term-pane">
+        <div class="pane-bar"><span class="pane-title">Porównaj od 2 do 4 ETF-ów</span><div class="etf-compare-selects">
+          <select class="etf-compare-select" aria-label="ETF 1"></select><select class="etf-compare-select" aria-label="ETF 2"></select><select class="etf-compare-select" aria-label="ETF 3"></select><select class="etf-compare-select" aria-label="ETF 4"></select>
+        </div></div>
+        <div id="etf-compare-chart" class="stocks-chart"></div>
+        <div class="etf-risk-charts">
+          <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">Drawdown porównywanych ETF-ów</span></div><div id="etf-compare-drawdown" class="stocks-chart stocks-chart-short"></div></div>
+          <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">Korelacja wybranych ETF-ów</span></div><div id="etf-correlation-chart" class="stocks-chart stocks-chart-short"></div></div>
+        </div>
+        <div id="etf-compare-table" class="stocks-scroll"></div>
+      </section>
+      <section class="term-pane">
+        <div class="pane-bar"><span class="pane-title">Mapa ryzyka i zwrotu</span><span class="text-muted">Kliknij punkt, aby otworzyć kartę ETF.</span></div>
+        <div id="etf-risk-map" class="stocks-chart etf-risk-map"></div>
+      </section>
+    </section>
+  </main>
+  <footer class="term-legal-footer"><span>HETMAN // MATERIAŁ EDUKACYJNY I ANALITYCZNY — NIE STANOWI REKOMENDACJI INWESTYCYJNEJ.</span></footer>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/cdn/perspective-viewer.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-datagrid@2.10.1/dist/cdn/perspective-viewer-datagrid.js"></script>
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script type="module" src="js/etf.js?v=13"></script>
+</body>
+</html>

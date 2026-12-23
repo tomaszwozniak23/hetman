@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfel &amp; Backtesting — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=41" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Portfel &amp; Backtesting</span>
+    </div>
+    <nav class="cmd-tabs pf-tabs" role="tablist" aria-label="Moduły portfela">
+      <button class="cmd-tab is-active" data-tab="build" role="tab" aria-selected="true">01 Budowa portfela</button>
+      <button class="cmd-tab" data-tab="backtest" role="tab" aria-selected="false">02 Backtest</button>
+      <button class="cmd-tab" data-tab="risk" role="tab" aria-selected="false">03 Ocena i ryzyko</button>
+      <button class="cmd-tab" data-tab="favorites" role="tab" aria-selected="false">04 Ulubione &amp; ETF-y</button>
+    </nav>
+    <div class="cmd-right pf-module-links">
+      <a href="stocks.html" class="cmd-util">Akcje</a>
+      <a href="portfolio.html" class="cmd-util" aria-current="page">Portfel</a>
+    </div>
+  </header>
+
+  <div id="pf-toast" class="pf-toast hidden" role="status" aria-live="polite"></div>
+  <main class="term-workspace pf-workspace">
+    <section id="pf-tab-build" class="term-view is-active" data-tab-panel="build">
+      <div class="pf-page-head">
+        <div><p class="pf-eyebrow">Portfolio lab</p><h1>Budowa portfela</h1><p class="text-muted">Wagi, koszty i optymalizacja oparte na lokalnych szeregach cenowych.</p></div>
+        <div class="pf-head-actions">
+          <label class="pf-inline-field">Aktywny portfel<select id="pf-select"></select></label>
+          <button id="pf-new" class="btn-term-solid" type="button">+ Nowy portfel</button>
+          <button id="pf-rename" class="btn-term" type="button">Zmień nazwę</button>
+          <button id="pf-delete" class="btn-term" type="button">Usuń</button>
+          <button id="pf-reset" class="btn-term" type="button">Reset do bazy</button>
+          <button id="pf-export" class="btn-term" type="button">Eksport JSON</button>
+          <label class="btn-term pf-import-label">Import JSON<input id="pf-import" type="file" accept="application/json,.json" hidden /></label>
+        </div>
+      </div>
+
+      <section class="term-pane pf-settings-pane">
+        <div class="pane-bar"><span class="pane-title">Parametry symulacji</span><span id="pf-settings-message" class="text-muted"></span></div>
+        <div class="pf-settings-grid">
+          <label>Kapitał początkowy (PLN)<input id="pf-capital" type="number" min="100" step="500" /></label>
+          <label>Horyzont<select id="pf-horizon"><option value="1">1R</option><option value="2">2L</option><option value="3" selected>3L</option><option value="5">5L</option><option value="0">Max</option></select></label>
+          <label>Rebalans<select id="pf-rebalance"><option value="NONE">Brak (Buy &amp; Hold)</option><option value="M">Miesięczny (M)</option><option value="Q">Kwartalny (Q)</option><option value="Y">Roczny (Y)</option></select></label>
+          <label>Benchmark główny<select id="pf-benchmark"><option>WIG20</option><option>mWIG40</option><option>sWIG80</option><option>WIG</option></select></label>
+          <label>Prowizja maklerska (%)<input id="pf-commission" type="number" min="0" step="0.01" /></label>
+          <label>TER roczny (%)<input id="pf-ter" type="number" min="0" step="0.01" /></label>
+          <label>Koszt SHORT rocznie (%)<input id="pf-short-cost" type="number" min="0" step="0.1" /></label>
+          <label class="pf-check-field"><input id="pf-belka" type="checkbox" /> Podatek Belki 19%</label>
+          <label class="pf-check-field"><input id="pf-duration-sensitivity" type="checkbox" /> Przybliżenie duration obligacji</label>
+          <label>Tryb alokacji<select id="pf-alloc-mode"><option value="MANUAL">Ręczne wagi</option><option value="AUTO_MAX_SHARPE">Max Sharpe</option><option value="AUTO_MIN_VAR">Min Variance</option><option value="AUTO_RISK_PARITY">Risk Parity</option><option value="AUTO_EQUAL">Equal Weight</option></select></label>
+          <label>Limit maks. wagi (%)<input id="pf-max-weight" type="number" min="10" max="100" step="1" /></label>
+        </div>
+      </section>
+
+      <div class="pf-build-grid">
+        <section class="term-pane">
+          <div class="pane-bar"><span class="pane-title">Dodaj instrument</span><div class="pf-favorite-quick"><select id="pf-favorite-quick-select" aria-label="Wybierz Ulubiony"></select><button id="pf-add-favorite" class="btn-term" type="button">+ Z Ulubionych</button></div></div>
+          <div class="pf-asset-types" id="pf-asset-types">
+            <button type="button" class="is-active" data-asset-type="all">Wszystkie</button>
+            <button type="button" data-asset-type="stock">Akcje GPW</button>
+            <button type="button" data-asset-type="etf">ETF</button>
+          </div>
+          <label class="pf-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="pf-search" type="search" placeholder="Szukaj po tickerze lub nazwie" autocomplete="off" /></label>
+          <div id="pf-search-results" class="pf-search-results"></div>
+          <div class="pf-positions-head"><span class="pane-title">Skład portfela</span><span id="pf-weight-sum" class="pf-weight-sum"></span></div>
+          <div class="term-table-wrap pf-table-wrap">
+            <table class="term-table pf-table"><thead><tr><th>Instrument</th><th>Klasa</th><th>Strona</th><th class="num">Waga %</th><th>Waga</th><th class="num">Ryzyko %</th><th class="num">Zwrot</th><th></th></tr></thead><tbody id="pf-positions"></tbody></table>
+          </div>
+          <div class="pf-optimizer-row">
+            <label>Limit wagi <input id="pf-optimizer-cap" type="number" min="10" max="100" step="1" value="35" />%</label>
+            <button data-optimize="AUTO_MAX_SHARPE" type="button">Max Sharpe</button>
+            <button data-optimize="AUTO_MIN_VAR" type="button">Min Variance</button>
+            <button data-optimize="AUTO_RISK_PARITY" type="button">Risk Parity</button>
+            <button data-optimize="AUTO_EQUAL" type="button">Równe wagi</button>
+            <button id="pf-normalize" type="button">Normalizuj 100%</button>
+          </div>
+        </section>
+        <section class="term-pane">
+          <div class="pane-bar"><span class="pane-title">Alokacja</span><select id="pf-allocation-group" class="pf-small-select"><option value="position">Według pozycji</option><option value="class">Według klasy aktywów</option><option value="sector">Według sektora</option></select></div>
+          <div id="pf-allocation-chart" class="pf-chart pf-donut"></div>
+          <div id="pf-allocation-legend" class="pf-allocation-legend"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="pf-tab-backtest" class="term-view" data-tab-panel="backtest">
+      <div class="pf-page-head"><div><p class="pf-eyebrow">Historical simulation · Portfolio Visualizer 1:1 &amp; Monte Carlo</p><h1>Backtest, benchmarki i Monte Carlo</h1><p class="text-muted">Model uwzględnia prowizje, TER, koszt pozycji SHORT, opcjonalny podatek Belki oraz polską inflację CPI (GUS).</p></div><div class="pf-head-actions"><button id="pf-run-backtest" class="btn-term-solid" type="button">Uruchom backtest</button><span id="pf-engine-status" class="text-muted"></span></div></div>
+      <div id="pf-kpis" class="term-kpi-strip pf-kpi-strip"></div>
+      <div id="pf-pv-suite" class="pv-suite"></div>
+      <div class="term-pane"><div class="pane-bar"><span class="pane-title">Porównanie portfela z indeksami GPW</span><div><button id="pf-export-csv" class="btn-term" type="button">CSV (PL)</button><button id="pf-export-xlsx" class="btn-term" type="button">XLSX</button></div></div><div class="term-table-wrap"><table class="term-table pf-table"><thead><tr><th>Benchmark</th><th class="num">Zwrot</th><th class="num">CAGR</th><th class="num">Zmienność</th><th class="num">Sharpe</th><th class="num">Max DD</th><th class="num">Beta</th><th class="num">Alfa</th></tr></thead><tbody id="pf-benchmark-table"></tbody></table></div></div>
+      <p class="pf-footnote">Szeregi indeksów pochodzą z lokalnych plików OHLCV lub równoważonych dziennych stóp zwrotu składników indeksu. Korekta o inflację korzysta z miesięcznego indeksu CPI GUS DBW + Eurostat HICP. Wyniki historyczne i symulacje Monte Carlo mają charakter edukacyjno-analityczny i nie gwarantują przyszłych rezultatów.</p>
+    </section>
+
+    <section id="pf-tab-risk" class="term-view" data-tab-panel="risk">
+      <div class="pf-page-head"><div><p class="pf-eyebrow">Portfolio audit</p><h1>Ocena, ryzyko i dywersyfikacja</h1><p class="text-muted">Wnioski wynikają z policzonych metryk portfela, bez automatycznych rekomendacji.</p></div><button class="btn-term" data-jump-backtest type="button">Uruchom / odśwież backtest</button></div>
+      <div id="pf-audit-header" class="pf-audit-header"></div>
+      <div class="pf-strength-risk-grid"><section class="term-pane pf-strengths"><div class="pane-bar"><span class="pane-title">Mocne strony</span></div><ul id="pf-strengths"></ul></section><section class="term-pane pf-risks"><div class="pane-bar"><span class="pane-title">Ryzyka i słabe punkty</span></div><ul id="pf-risks"></ul></section></div>
+      <div class="term-pane"><div class="pane-bar"><span class="pane-title">Macierz korelacji</span></div><div id="pf-correlation-chart" class="pf-chart pf-heatmap-chart"></div></div>
+      <div class="term-pane"><div class="pane-bar"><span class="pane-title">Waga kapitałowa a kontrybucja do ryzyka</span></div><div id="pf-risk-contribution-chart" class="pf-chart pf-medium-chart"></div></div>
+    </section>
+
+    <section id="pf-tab-favorites" class="term-view" data-tab-panel="favorites">
+      <div class="pf-page-head"><div><p class="pf-eyebrow">Watchlist</p><h1>Ulubione i ETF-y</h1><p class="text-muted">Wspólna lista obserwowanych instrumentów oraz dostępne szeregi ETF-ów z lokalnej bazy.</p></div></div>
+      <div class="term-pane"><div class="pane-bar"><span class="pane-title">Moje Ulubione</span></div><div id="pf-favorites" class="pf-favorites-grid"></div></div>
+      <div class="term-pane"><div class="pane-bar"><span class="pane-title">ETF-y z bazy</span></div><div class="term-table-wrap"><table class="term-table pf-table"><thead><tr><th>ETF</th><th class="num">Kurs</th><th class="num">1D</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th><th class="num">Śr. obrót 20D</th><th>Akcje</th></tr></thead><tbody id="pf-etfs"></tbody></table></div></div>
+    </section>
+  </main>
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script type="module" src="js/portfolio.js?v=7"></script>
+</body>
+</html>

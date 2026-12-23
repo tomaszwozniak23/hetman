@@ -1,0 +1,280 @@
+{
+  "companies": {
+    "ALE": {
+      "sector": "Consumer Cyclical",
+      "industry": "Internet Retail",
+      "country": "Luxembourg",
+      "website": "https://allegro.eu",
+      "full_time_employees": 5754,
+      "description": "Allegro.eu S.A. operates a commerce platform for consumers in Poland, Czech Republic, Slovakia, Hungary, and internationally. It operates through Allegro, Ceneo, Allegro International, and Other segments. The company engages in operating B2C, C2C, and B2B e-commerce platforms comprising online marketplace; and various services, such as consumer lending and logistics services. It also provides multi-category price comparison services allowing the customer to find prices among the different websites and marketplaces. In addition, it operates eBilet, an event ticket sales site. Further, the company operates Allegro. pl, an online marketplace; Ceneo.pl, a price comparison platform. Additionally, the company engages in online marketplace; retail sale via the Internet; advertising; logistic services; online price comparison services; consumer lending to marketplace buyers; online tickets distribution; software and solutions for delivery logistics; and provides payment services to partners. The company was formerly known as Adinan Super Topco S.a r.l. and changed its name to Allegro.eu S.A. in August 2020. The company was incorporated in 2017 and is based in Luxembourg, Luxembourg.",
+      "description_source": "Yahoo Finance (ALE.WA)",
+      "management": [
+        {
+          "name": "Mr. Marcin  Kusmierz",
+          "title": "CEO & Executive Director",
+          "age": 49,
+          "birth_year": 1976
+        },
+        {
+          "name": "Ms. Katarzyna  Ostap-Tomann",
+          "title": "Group CFO & Director",
+          "age": 52,
+          "birth_year": 1973
+        },
+        {
+          "name": "Mr. Tomasz  Pozniak",
+          "title": "Investor Relations Director",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Sandra  Bichl",
+          "title": "Chief Human Resources Officer",
+          "age": null,
+          "birth_year": null
+        }
+      ],
+      "management_as_of": "2026-12-21",
+      "profile_source": "Yahoo Finance (ALE.WA)",
+      "profile_as_of": "2026-12-21",
+      "profile_cache_complete": true,
+      "major_holders": [
+        {
+          "label": "insidersPercentHeld",
+          "value": 0.0
+        },
+        {
+          "label": "institutionsPercentHeld",
+          "value": 0.52189
+        },
+        {
+          "label": "institutionsFloatPercentHeld",
+          "value": 0.52189
+        },
+        {
+          "label": "institutionsCount",
+          "value": 289.0
+        }
+      ],
+      "major_holders_source": "Yahoo Finance (ALE.WA)",
+      "major_holders_as_of": "2026-12-21",
+      "institutional_holders": [
+        {
+          "name": "Generali Investments Cee, Investicni Spolecnost, A.s.",
+          "shares": 933308,
+          "ownership_fraction": null,
+          "as_of_date": "2026-09-30"
+        }
+      ],
+      "institutional_holders_source": "Yahoo Finance (ALE.WA)"
+    },
+    "PKO": {
+      "sector": "Financial Services",
+      "industry": "Banks - Regional",
+      "country": "Poland",
+      "website": "https://www.pkobp.pl",
+      "full_time_employees": 25704,
+      "description": "Powszechna Kasa Oszczednosci Bank Polski Spólka Akcyjna provides various banking products and services in Poland and internationally. It operates through three segments: Retail, Corporate and Investment, and Transfer Center and Other. The company offers current, currency, children and teenagers, and savings accounts; term deposits; and consumer, real estate, business, mortgage, and corporate loans. It also provides investment and insurance products; investment funds; credit, account, and debit cards; payments and online banking services; and private banking, electronic, and mobile banking services; leases and factoring services to firms and enterprises, developers, cooperatives, and property managers; and cash management and trade finance services, safekeeping of securities, and currency products and derivatives. In addition, the company is involved in agreement for financing large projects; issuing non-treasury securities; and investing and brokerage activities, as well as transactions in derivative instruments and debt securities; investment and pension fund management; sale of post-lease assets; securitization of lease receivables; lease of cars; outsourcing of IT specialists; and developing, leasing, buying, selling, and managing real estate. Further, it offers life, house and apartment, travel, health, banking product, and personal insurance; and transfer agent, debt collection, and fleet management services. It serves its products and services to individual customers, companies, enterprises, and corporations and local governments. The company was founded in 1919 and is based in Warsaw, Poland.",
+      "description_source": "Yahoo Finance (PKO.WA)",
+      "management": [
+        {
+          "name": "Mr. Piotr  Mazur",
+          "title": "VP of Management Board & Chief Risk Officer",
+          "age": 59,
+          "birth_year": 1966
+        },
+        {
+          "name": "Mr. Szymon  Midera",
+          "title": "Acting CEO & President of Management Board",
+          "age": 50,
+          "birth_year": 1975
+        },
+        {
+          "name": "Mr. Wojciech Bartlomiej Papierak",
+          "title": "Vice President of Management Board",
+          "age": 58,
+          "birth_year": 1967
+        },
+        {
+          "name": "Mr. Mariusz  Zarzycki",
+          "title": "Vice-President of the Management Board",
+          "age": 58,
+          "birth_year": 1967
+        },
+        {
+          "name": "Mr. Krzysztof  Dresler CFA",
+          "title": "Deputy CEO & Vice-President of the Management Board",
+          "age": 52,
+          "birth_year": 1973
+        },
+        {
+          "name": "Ms. Ludmila  Falak-Cyniak",
+          "title": "Vice-President of the Management Board",
+          "age": 51,
+          "birth_year": 1974
+        },
+        {
+          "name": "Mr. Michal  Sobolewski",
+          "title": "Vice President of the Management Board",
+          "age": 45,
+          "birth_year": 1980
+        },
+        {
+          "name": "Mr. Tomasz  Pol",
+          "title": "Vice President of Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Mr. Piotr  Stolarczyk",
+          "title": "Vice President of Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Danuta  Szymanska",
+          "title": "Director of the Accounting Division",
+          "age": null,
+          "birth_year": null
+        }
+      ],
+      "management_as_of": "2026-12-21",
+      "profile_source": "Yahoo Finance (PKO.WA)",
+      "profile_as_of": "2026-12-21",
+      "profile_cache_complete": true,
+      "major_holders": [
+        {
+          "label": "insidersPercentHeld",
+          "value": 0.31393
+        },
+        {
+          "label": "institutionsPercentHeld",
+          "value": 0.40688
+        },
+        {
+          "label": "institutionsFloatPercentHeld",
+          "value": 0.59305
+        },
+        {
+          "label": "institutionsCount",
+          "value": 330.0
+        }
+      ],
+      "major_holders_source": "Yahoo Finance (PKO.WA)",
+      "major_holders_as_of": "2026-12-21",
+      "institutional_holders": [
+        {
+          "name": "Generali Investments Cee, Investicni Spolecnost, A.s.",
+          "shares": 1786592,
+          "ownership_fraction": null,
+          "as_of_date": "2026-09-30"
+        }
+      ],
+      "institutional_holders_source": "Yahoo Finance (PKO.WA)"
+    },
+    "PZU": {
+      "sector": "Financial Services",
+      "industry": "Insurance - Property & Casualty",
+      "country": "Poland",
+      "website": "https://www.pzu.pl",
+      "full_time_employees": 31538,
+      "description": "Powszechny Zaklad Ubezpieczen SA provides life and non-life insurance products and services in Poland, the Baltic States, and Ukraine. It operates through Corporate Insurance; Mass Insurance; Group Insurance and Individually Continued Insurance; Individual Insurance; Life Investment Insurance; Investments; Banking; Pension Insurance; Baltic Countries; Ukraine; and Investment Contracts segments. The company offers motor, property, casualty, agricultural, fire, and third-party liability insurance, as well as health and accident insurance. It also provides banking, asset management, brokerage, investment and transaction advisory, finance leasing, and factoring; and transfer agent, call center, business consulting, IT, venture capital fund management, medical, training, assistance, data center, printing, human resources and payroll, and financial and accounting services, as well as manages pension and mutual funds. In addition, the company is involved in buying, operating, leasing, and selling real estate; property management; rental of office and commercial space; investment activities; and investment of free funds and development activity in the construction of commercial real estate. Further, it engages in the manufacture and sale of bathroom and kitchen taps, aluminum central heating radiators, shower cabins, valves, and screens; and auxiliary activities associated with insurance and pension funds. Powszechny Zaklad Ubezpieczen SA was founded in 1803 and is headquartered in Warsaw, Poland.",
+      "description_source": "Yahoo Finance (PZU.WA)",
+      "management": [
+        {
+          "name": "Mr. Tomasz  Tarkowski",
+          "title": "Acting CEO & Member of the Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Mr. Bogdan  Benczak",
+          "title": "President of the Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Mr. Tomasz Pawel Kulik A.C.A.",
+          "title": "Member of the Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Ms. Elzbieta  Hauser-Schoneich",
+          "title": "Member of the Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Mr. Jan  Zimowicz",
+          "title": "Member of the Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Mr. Maciej  Fedyna",
+          "title": "Member of the Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Ms. Anna  Machnikowska",
+          "title": "Secretary of the Supervisory Board & Independent Member of the Supervisory Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Mr. Bartosz  Grzeskowiak",
+          "title": "Member of Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Piotr  Matczuk",
+          "title": "Member of the Management Board",
+          "age": null,
+          "birth_year": null
+        },
+        {
+          "name": "Ms. Magdalena  Komaracka C.F.A.",
+          "title": "Director of Management Consolidation & IR",
+          "age": null,
+          "birth_year": null
+        }
+      ],
+      "management_as_of": "2026-12-21",
+      "profile_source": "Yahoo Finance (PZU.WA)",
+      "profile_as_of": "2026-12-21",
+      "profile_cache_complete": true,
+      "major_holders": [
+        {
+          "label": "insidersPercentHeld",
+          "value": 0.34188
+        },
+        {
+          "label": "institutionsPercentHeld",
+          "value": 0.28235
+        },
+        {
+          "label": "institutionsFloatPercentHeld",
+          "value": 0.42902002
+        },
+        {
+          "label": "institutionsCount",
+          "value": 280.0
+        }
+      ],
+      "major_holders_source": "Yahoo Finance (PZU.WA)",
+      "major_holders_as_of": "2026-12-21",
+      "institutional_holders": [
+        {
+          "name": "Generali Investments Cee, Investicni Spolecnost, A.s.",
+          "shares": 1218313,
+          "ownership_fraction": null,
+          "as_of_date": "2026-09-30"
+        }
+      ],
+      "institutional_holders_source": "Yahoo Finance (PZU.WA)"
+    }
+  }
+}

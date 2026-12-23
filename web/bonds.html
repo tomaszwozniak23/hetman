@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hetman</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/styles.css?v=35" />
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/css/pro-dark.css" />
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman">
+        <img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" />
+      </a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Obligacje</span>
+    </div>
+
+    <nav class="cmd-tabs" role="tablist">
+      <button class="cmd-tab is-active" data-tab="curve" role="tab">01 Krzywa</button>
+      <button class="cmd-tab" data-tab="compare" role="tab">02 Porównywarka</button>
+      <button class="cmd-tab" data-tab="lab" role="tab">03 Laboratorium</button>
+      <button class="cmd-tab" data-tab="atlas" role="tab">04 Atlas &amp; MREL</button>
+    </nav>
+
+    <div class="cmd-right">
+      <a href="portfolio.html" class="cmd-util">Portfel</a>
+      <button id="btn-open-sources" class="cmd-util" type="button">Źródła</button>
+      <a href="https://github.com/tomaszwozniak23/hetman" target="_blank" rel="noopener noreferrer" class="cmd-util">GitHub ↗</a>
+    </div>
+  </header>
+
+  <div id="info-popover" class="info-popover hidden" role="dialog" aria-live="polite">
+    <div class="popover-head">
+      <span id="popover-title" class="mono"></span>
+      <button id="popover-close" class="popover-close" type="button" aria-label="Zamknij">×</button>
+    </div>
+    <p id="popover-body"></p>
+  </div>
+
+  <div id="bond-detail-drawer" class="sources-drawer hidden">
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <span id="detail-ticker" class="mono">Szczegóły serii</span>
+        <button id="btn-close-detail" class="popover-close" type="button">×</button>
+      </div>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <div id="sources-drawer" class="sources-drawer hidden">
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <span class="mono">Źródła danych i weryfikacja</span>
+        <button id="btn-close-sources" class="popover-close" type="button">×</button>
+      </div>
+      <div class="drawer-links">
+        <a href="https://www.obligacjeskarbowe.pl/" target="_blank" rel="noopener noreferrer">
+          <strong>Obligacje Skarbowe (Ministerstwo Finansów)</strong>
+          <span>Oficjalna oferta detaliczna: OTS, ROR, DOR, TOS, COI, EDO, ROS, ROD ↗</span>
+        </a>
+        <a href="https://gpwcatalyst.pl/notowania-obligacji" target="_blank" rel="noopener noreferrer">
+          <strong>GPW Catalyst</strong>
+          <span>Notowania skarbowych hurtowych, korporacyjnych, bankowych, listów zastawnych i komunalnych ↗</span>
+        </a>
+        <a href="https://nbp.pl/polityka-pieniezna/decyzje-rpp/podstawowe-stopy-procentowe-nbp/" target="_blank" rel="noopener noreferrer">
+          <strong>Narodowy Bank Polski</strong>
+          <span>Bieżące i archiwalne stopy procentowe RPP ↗</span>
+        </a>
+        <a href="https://data.ecb.europa.eu/" target="_blank" rel="noopener noreferrer">
+          <strong>European Central Bank Data Portal</strong>
+          <span>Dzienna krzywa strefy euro AAA oraz 3-letnia historia 10Y Polski ↗</span>
+        </a>
+        <a href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve" target="_blank" rel="noopener noreferrer">
+          <strong>U.S. Department of the Treasury</strong>
+          <span>Dzienna i historyczna krzywa rentowności USA ↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main class="term-workspace">
+    <!-- WIDOK 01: KRZYWA 3M - 10Y + HISTORIA -->
+    <section id="tab-curve" class="term-view is-active">
+      <div id="kpi-strip" class="term-kpi-strip"></div>
+
+      <div class="term-split-curve">
+        <div class="term-pane">
+          <div class="pane-bar">
+            <div class="pane-title-group">
+              <span id="curve-main-title" class="pane-title">Krzywa dochodowości (3M — 10Y)</span>
+              <button
+                class="q-btn"
+                type="button"
+                data-title="Krzywa dochodowości Polski i świata"
+                data-desc="Zestawienie rentowności Polski, USA i strefy euro AAA dla wszystkich kluczowych terminów (3M, 6M, 1Y, 2Y, 3Y, 5Y, 10Y). Puste kółka oznaczają węzły doszacowane liniowo. Kliknij dowolny tenor poniżej, aby przełączyć wykres na historię."
+              >?</button>
+            </div>
+            <div class="term-switch" id="curve-mode-switch">
+              <button type="button" class="sw-btn is-active" data-mode="market">Krzywa 3M — 10Y</button>
+              <button type="button" class="sw-btn" data-mode="retail">Oferta detaliczna MF</button>
+            </div>
+          </div>
+
+          <div class="tenor-history-bar">
+            <span class="th-label">Historia terminu:</span>
+            <div class="th-pills" id="tenor-history-pills">
+              <button type="button" class="th-btn is-active" data-tenor="CURVE">Pełna krzywa</button>
+              <button type="button" class="th-btn" data-tenor="3M">3M</button>
+              <button type="button" class="th-btn" data-tenor="6M">6M</button>
+              <button type="button" class="th-btn" data-tenor="1Y">1Y</button>
+              <button type="button" class="th-btn" data-tenor="2Y">2Y</button>
+              <button type="button" class="th-btn" data-tenor="3Y">3Y</button>
+              <button type="button" class="th-btn" data-tenor="5Y">5Y</button>
+              <button type="button" class="th-btn" data-tenor="10Y">10Y</button>
+            </div>
+          </div>
+
+          <div id="yield-curve-chart" class="term-chart"></div>
+        </div>
+
+        <aside class="term-pane term-side-matrix">
+          <div class="pane-bar">
+            <span class="pane-title">Matryca terminów (kliknij, aby zobaczyć historię)</span>
+            <button
+              class="q-btn"
+              type="button"
+              data-title="Matryca tenorów"
+              data-desc="Kliknij dowolny wiersz (3M — 10Y), aby zobaczyć jego przebieg w czasie. Dopisek 'szac.' wskazuje węzeł interpolowany między oficjalnymi notowaniami."
+            >?</button>
+          </div>
+          <div class="matrix-wrap">
+            <table class="matrix-table">
+              <thead>
+                <tr>
+                  <th>Termin</th>
+                  <th class="num">Polska</th>
+                  <th class="num">USA</th>
+                  <th class="num">Euro AAA</th>
+                </tr>
+              </thead>
+              <tbody id="tenor-matrix-body"></tbody>
+            </table>
+          </div>
+          <div id="curve-diagnosis" class="diagnosis-box"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- WIDOK 02: POROWNYWARKA -->
+    <section id="tab-compare" class="term-view">
+      <div class="term-split-compare">
+        <aside class="term-rail">
+          <div class="rail-block">
+            <div class="rail-head">
+              <span>Rachunek podatkowy</span>
+              <button class="q-btn" type="button" data-title="Belka vs IKE vs IKZE" data-desc="Zwykły: 19% podatku Belki. IKE: 0% podatku. IKZE: 10% zryczałtowanego podatku od całej wypłaty (bez ulgi PIT przy wpłacie).">?</button>
+            </div>
+            <div class="term-switch term-switch-3" id="account-switch">
+              <button type="button" class="sw-btn is-active" data-acc="belka">Belka 19%</button>
+              <button type="button" class="sw-btn" data-acc="ike">IKE 0%</button>
+              <button type="button" class="sw-btn" data-acc="ikze">IKZE 10%</button>
+            </div>
+          </div>
+
+          <div class="rail-block">
+            <div class="rail-head">
+              <span>Scenariusz</span>
+              <button class="q-btn" type="button" data-title="Spójny horyzont porównania" data-desc="Obligacje krótsze niż wybrany horyzont (np. OTS 3M czy ROR 1L przy horyzoncie 3L) są reinwestowane po stopie referencyjnej ze scenariusza, dzięki czemu porównujesz równe okresy. Realna stopa liczona wzorem Fishera.">?</button>
+            </div>
+            <p class="bond-assumption-copy">Krótsze serie są reinwestowane po stopie przyjętej w scenariuszu; realny wynik uwzględnia wpisaną inflację. To symulacja edukacyjna, nie obietnica przyszłej stopy zwrotu.</p>
+            <div class="rail-fields">
+              <div class="r-field"><label for="inp-amount">Kapitał (PLN)</label><input id="inp-amount" type="number" min="100" step="500" value="10000" /></div>
+              <div class="r-field">
+                <label for="inp-years">Horyzont (lata)</label>
+                <div class="horizon-inline">
+                  <input id="inp-years" type="number" min="0.25" max="12" step="0.25" value="3" />
+                  <div class="mini-presets" id="horizon-presets">
+                    <button type="button" data-yr="1">1R</button>
+                    <button type="button" class="is-active" data-yr="3">3L</button>
+                    <button type="button" data-yr="5">5L</button>
+                    <button type="button" data-yr="10">10L</button>
+                  </div>
+                </div>
+              </div>
+              <div class="r-field"><label for="inp-cpi">Inflacja (% / rok)</label><input id="inp-cpi" type="number" min="-5" max="25" step="0.1" value="3.5" /></div>
+              <div class="r-field"><label for="inp-nbp">Stopa referencyjna (%)</label><input id="inp-nbp" type="number" min="0" max="20" step="0.25" value="3.75" /></div>
+              <div class="r-field"><label for="inp-wibor">Stawka zmienna 6M (%)</label><input id="inp-wibor" type="number" min="0" max="20" step="0.1" value="4.0" /></div>
+            </div>
+          </div>
+
+          <div class="rail-block">
+            <div class="rail-head"><span>Filtry jakości i ryzyka</span></div>
+            <div class="rail-fields">
+              <div class="r-field">
+                <label for="flt-liq">Minimalna płynność</label>
+                <select id="flt-liq" class="r-select">
+                  <option value="all">Wszystkie poziomy</option>
+                  <option value="mid">Średnia i wysoka</option>
+                  <option value="high">Tylko wysoka / MF</option>
+                </select>
+              </div>
+              <div class="r-field">
+                <label for="flt-cpn">Rodzaj kuponu</label>
+                <select id="flt-cpn" class="r-select">
+                  <option value="all">Wszystkie</option>
+                  <option value="fixed">Stały</option>
+                  <option value="floating">Zmienny (WIBOR / NBP)</option>
+                  <option value="cpi">Indeksowany inflacją</option>
+                </select>
+              </div>
+              <div class="r-field">
+                <label for="flt-max-dur">Maks. Duration stopy (lata)</label>
+                <input id="flt-max-dur" type="number" min="0" max="20" step="0.5" placeholder="bez limitu" />
+              </div>
+              <label class="rail-check">
+                <input id="chk-hide-distressed" type="checkbox" />
+                <span>Ukryj podwyższone ryzyko (YTM &gt; 12%)</span>
+              </label>
+              <label class="rail-check">
+                <input id="chk-hide-unknown-cpn" type="checkbox" />
+                <span>Tylko serie z pełną wyceną (znany kupon)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="rail-block">
+            <div class="rail-head"><span>Segmenty</span></div>
+            <div class="seg-list" id="segment-filters">
+              <button type="button" class="seg-row is-active" data-seg="all"><span>Wszystkie obligacje</span><span id="cnt-all" class="mono">0</span></button>
+              <button type="button" class="seg-row" data-seg="mf"><span>Skarbowe detaliczne</span><span id="cnt-mf" class="mono">0</span></button>
+              <button type="button" class="seg-row" data-seg="wholesale"><span>Skarbowe hurtowe</span><span id="cnt-wholesale" class="mono">0</span></button>
+              <button type="button" class="seg-row" data-seg="bank"><span>Bankowe i listy zastawne</span><span id="cnt-bank" class="mono">0</span></button>
+              <button type="button" class="seg-row" data-seg="corporate"><span>Korporacyjne</span><span id="cnt-corporate" class="mono">0</span></button>
+              <button type="button" class="seg-row" data-seg="municipal"><span>Komunalne (gminy)</span><span id="cnt-municipal" class="mono">0</span></button>
+            </div>
+          </div>
+
+          <div class="rail-block rail-exports">
+            <button id="btn-export-xlsx" class="btn-term-solid" type="button">Eksport XLSX</button>
+            <button id="btn-export-csv" class="btn-term" type="button">Eksport CSV (PL)</button>
+          </div>
+        </aside>
+
+        <div class="term-main-pane">
+          <div id="compare-spotlights" class="term-spot-strip"></div>
+
+          <div class="pane-bar pane-bar-sticky">
+            <div class="pane-left-tools">
+              <input id="inp-search" class="term-search" type="search" placeholder="Filtruj ticker lub emitenta..." />
+              <span id="compare-count-badge" class="mono text-muted" style="font-size:11px;">0</span>
+            </div>
+
+            <div class="pane-right-tools">
+              <div class="term-switch">
+                <button id="view-table-btn" class="sw-btn is-active" type="button">Tabela</button>
+                <button id="view-perspective-btn" class="sw-btn" type="button">Widok Perspective</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="compare-table-panel" class="term-table-wrap">
+            <table class="term-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="Instrument">Instrument</th>
+                  <th class="sortable" data-sort="Segment">Klasa / MREL</th>
+                  <th class="num sortable" data-sort="Cena_Pct">Cena %</th>
+                  <th class="sortable" data-sort="Wykup">Wykup</th>
+                  <th class="num sortable" data-sort="Kupon_Biezacy_Pct">Kupon</th>
+                  <th class="num sortable" data-sort="Stopa_Roczna_Netto_Pct">Netto rocznie</th>
+                  <th class="num sortable is-sorted-desc" data-sort="Stopa_Realna_Roczna_Pct">Realna rocznie</th>
+                  <th class="num sortable" data-sort="Zysk_Netto_PLN">Zysk (horyzont)</th>
+                  <th class="num sortable" data-sort="Duration_Stopy_Lat">Dur.</th>
+                  <th>Ryzyko / PD</th>
+                  <th>Płynność</th>
+                  <th>Źródło</th>
+                  <th>Portfel</th>
+                </tr>
+              </thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+            <div id="table-more-wrap" class="table-more-wrap hidden">
+              <button id="btn-show-all" class="btn-term" type="button">Pokaż wszystkie</button>
+            </div>
+          </div>
+
+          <div id="compare-perspective-panel" class="term-persp-area hidden">
+            <div class="persp-toolbar">
+              <div class="term-switch" id="perspective-presets">
+                <button type="button" class="sw-btn is-active" data-preset="scatter">Ryzyko i zysk</button>
+                <button type="button" class="sw-btn" data-preset="bar">Ranking słupkowy</button>
+                <button type="button" class="sw-btn" data-preset="treemap">Mapa segmentów</button>
+                <button type="button" class="sw-btn" data-preset="pivot">Tabela przestawna</button>
+              </div>
+              <button id="btn-persp-config" class="btn-term" type="button">Osie i filtry</button>
+            </div>
+            <div class="perspective-wrap">
+              <perspective-viewer id="hetman-perspective" theme="Pro Dark"></perspective-viewer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDOK 03: LABORATORIUM 2x2 + WYKRESY PL -->
+    <section id="tab-lab" class="term-view">
+      <div class="term-lab-grid-2x2">
+        <div class="term-pane" id="lab-card-fixed">
+          <div class="pane-bar">
+            <span class="pane-title">01 · Stałokuponowa: YTM, YTW, DV01 i convexity</span>
+            <button class="q-btn" type="button" data-title="Wycena, DV01 i Convexity" data-desc="DV01 pokazuje zmianę ceny w złotych przy +1 bp. Punkt na wykresie wskazuje bieżącą cenę brudną i YTM, a różnica między krzywą a przerywaną prostą pokazuje działanie wypukłości (Convexity).">?</button>
+          </div>
+          <div class="lab-pad">
+            <div class="lab-form lab-form-4">
+              <div class="r-field"><label>Nominał (PLN)</label><input id="lab-nom" type="number" value="1000" /></div>
+              <div class="r-field"><label>Cena czysta (%)</label><input id="lab-clean" type="number" step="0.1" value="97.6" /></div>
+              <div class="r-field"><label>Kupon roczny (%)</label><input id="lab-cpn" type="number" step="0.1" value="5.75" /></div>
+              <div class="r-field"><label>Okresy do wykupu</label><input id="lab-per" type="number" min="1" value="10" /></div>
+              <div class="r-field"><label>Wypłaty / rok</label><input id="lab-freq" type="number" min="1" max="4" value="1" /></div>
+              <div class="r-field"><label>Dni narosłe</label><input id="lab-days" type="number" min="0" value="55" /></div>
+              <div class="r-field"><label>Cena Call (%)</label><input id="lab-call-p" type="number" step="0.1" value="101.0" /></div>
+              <div class="r-field"><label>Okresy do Call</label><input id="lab-call-n" type="number" min="1" value="3" /></div>
+            </div>
+            <div id="lab-fixed-out" class="lab-results"></div>
+            <div id="chart-lab-fixed" class="lab-mini-chart"></div>
+          </div>
+        </div>
+
+        <div class="term-pane" id="lab-card-frn">
+          <div class="pane-bar">
+            <span class="pane-title">02 · Zmiennokuponowa (FRN): discount margin i szok RPP</span>
+            <button class="q-btn" type="button" data-title="Obligacje zmiennokuponowe (FRN)" data-desc="Liczy Discount Margin, Reset Duration oraz wpływ decyzji RPP na roczny kupon obligacji opartych o WIBOR / POLSTR. Biały słupek podświetla wybrany scenariusz szoku.">?</button>
+          </div>
+          <div class="lab-pad">
+            <div class="lab-form lab-form-4">
+              <div class="r-field"><label>Nominał (PLN)</label><input id="frn-nom" type="number" value="1000" /></div>
+              <div class="r-field"><label>Cena czysta (%)</label><input id="frn-clean" type="number" step="0.1" value="100.8" /></div>
+              <div class="r-field"><label>WIBOR / POLSTR (%)</label><input id="frn-base" type="number" step="0.1" value="4.0" /></div>
+              <div class="r-field"><label>Marża z emisji (%)</label><input id="frn-margin" type="number" step="0.1" value="3.5" /></div>
+              <div class="r-field"><label>Lat do wykupu</label><input id="frn-years" type="number" min="0.5" max="15" step="0.5" value="4" /></div>
+              <div class="r-field"><label>Dni do resetu</label><input id="frn-reset" type="number" min="1" max="182" value="90" /></div>
+              <div class="r-field" style="grid-column: span 2;"><label>Scenariusz RPP: zmiana stóp (p.p.)</label><input id="frn-shock" type="number" min="-4" max="4" step="0.25" value="-1.0" /></div>
+            </div>
+            <div id="lab-frn-out" class="lab-results"></div>
+            <div id="chart-lab-frn" class="lab-mini-chart"></div>
+          </div>
+        </div>
+
+        <div class="term-pane" id="lab-card-convertible">
+          <div class="pane-bar">
+            <span class="pane-title">03 · Obligacja zamienna na akcje i profil wypłaty</span>
+            <button class="q-btn" type="button" data-title="Obligacja zamienna" data-desc="Asymetryczny profil wypłaty: podłoga dłużna chroni kapitał przy spadku akcji, a konwersja daje udział we wzrostach.">?</button>
+          </div>
+          <div class="lab-pad">
+            <div class="lab-form">
+              <div class="r-field"><label>Nominał (PLN)</label><input id="conv-nom" type="number" value="1000" /></div>
+              <div class="r-field"><label>Parytet (akcji/obl.)</label><input id="conv-ratio" type="number" step="0.5" value="20" /></div>
+              <div class="r-field"><label>Kurs akcji (PLN)</label><input id="conv-stock" type="number" step="0.5" value="54" /></div>
+              <div class="r-field"><label>Cena obligacji (PLN)</label><input id="conv-price" type="number" step="5" value="1140" /></div>
+              <div class="r-field" style="grid-column: span 2;"><label>Podłoga zwykłej obligacji (PLN)</label><input id="conv-floor" type="number" step="5" value="930" /></div>
+            </div>
+            <div id="lab-conv-out" class="lab-results"></div>
+            <div id="chart-lab-conv" class="lab-mini-chart"></div>
+          </div>
+        </div>
+
+        <div class="term-pane" id="lab-card-cat">
+          <div class="pane-bar">
+            <span class="pane-title">04 · Obligacja katastrofowa (cat bond) i mnożnik</span>
+            <button class="q-btn" type="button" data-title="Cat Bond i Multiple" data-desc="Mnożnik Spread / EL pokazuje, ile razy rynek premiuje statystyczną oczekiwaną stratę z tytułu katastrofy.">?</button>
+          </div>
+          <div class="lab-pad">
+            <div class="lab-form">
+              <div class="r-field"><label>Nominał (PLN)</label><input id="cat-nom" type="number" value="1000" /></div>
+              <div class="r-field"><label>Stopa wolna (%)</label><input id="cat-rf" type="number" step="0.25" value="4.5" /></div>
+              <div class="r-field"><label>Premia za ryzyko (%)</label><input id="cat-spread" type="number" step="0.25" value="8.0" /></div>
+              <div class="r-field"><label>Prawdop. triggera (%)</label><input id="cat-prob" type="number" step="0.5" value="3.0" /></div>
+              <div class="r-field" style="grid-column: span 2;"><label>Skala straty przy triggerze (%)</label><input id="cat-sev" type="number" min="0" max="100" step="5" value="100" /></div>
+            </div>
+            <div id="lab-cat-out" class="lab-results"></div>
+            <div id="chart-lab-cat" class="lab-mini-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDOK 04: MREL + CENTRALNA KARTA ATLASU ZE STRZALKAMI PO BOKACH -->
+    <section id="tab-atlas" class="term-view">
+      <div class="term-pane">
+        <div class="pane-bar">
+          <span class="pane-title">Hierarchia zaspokajania w bankach (BFG / MREL / bail-in)</span>
+          <span class="mono text-muted" style="font-size:11px;">Kliknij poziom, aby odfiltrować porównywarkę</span>
+        </div>
+        <div class="bfg-context-row">
+          <span class="tier-lvl">00</span>
+          <div><strong>Depozyty gwarantowane (BFG)</strong> <span class="tier-safety">Ochrona ustawowa do 100 000 EUR</span></div>
+          <p class="tier-desc">Depozyty objęte gwarancją Bankowego Funduszu Gwarancyjnego są w całości wyłączone z procedury umorzenia (bail-in).</p>
+          <a href="https://www.bfg.pl/" target="_blank" rel="noopener noreferrer" class="src-link">BFG ↗</a>
+        </div>
+        <div id="bank-pyramid" class="pyramid-stack"></div>
+      </div>
+
+      <div class="term-pane" style="border-top:none;">
+        <div class="pane-bar">
+          <div class="pane-title-group">
+            <span class="pane-title">Atlas 9 typów obligacji</span>
+            <span id="atlas-counter" class="mono text-muted" style="font-size:11px;">01 / 09</span>
+          </div>
+          <span class="mono text-muted" style="font-size:11px;">Strzałki ← → lub klawiatura</span>
+        </div>
+        <div id="atlas-nav-pills" class="atlas-nav-pills"></div>
+        <div class="atlas-stage">
+          <button id="atlas-prev" class="stage-arrow" type="button" aria-label="Poprzedni typ">←</button>
+          <div id="atlas-grid" class="atlas-stage-card-slot"></div>
+          <button id="atlas-next" class="stage-arrow" type="button" aria-label="Następny typ">→</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="term-legal-footer">
+    <span>Hetman · Materiał edukacyjny i analityczny — nie stanowi rekomendacji inwestycyjnej.</span>
+    <a href="https://github.com/tomaszwozniak23/hetman/issues" target="_blank" rel="noopener noreferrer">Zgłoś błędne dane ↗</a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/cdn/perspective-viewer.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-datagrid@2.10.1/dist/cdn/perspective-viewer-datagrid.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-d3fc@2.10.1/dist/cdn/perspective-viewer-d3fc.js"></script>
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script type="module" src="js/bonds.js?v=17"></script>
+</body>
+</html>

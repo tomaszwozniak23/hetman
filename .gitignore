@@ -225,7 +225,6 @@ __marimo__/
 # Sekrety i zmienne środowiskowe - NIGDY nie trafiają na GitHuba
 .env
 .env.*
-!.env.example
 *.key
 *.pem
 secrets.json
@@ -237,7 +236,31 @@ __pycache__/
 .vscode/
 .DS_Store
 node_modules/
+# Generowane pliki szczegolowe rynku akcji (duze, odtwarzalne z HetmanLite).
+/web/data/stocks/
+/web/data/stocks_bundle.json
+/web/data/etfs/
+/web/data/portfolio_bundle.json
+/web/data/etf_bundle.json
+/web/data/news_bundle.json
+/web/data/macro_lab_bundle.json
+/data/macro_lab_cache.json
+/data/course_sources/
+/data/etf_yfinance_cache.json
 # Lokalne skrypty budujace (nie trafiaja na GitHuba)
 setup_*.ps1
 exports/
 
+
+# Sekrety i lokalne bazy makro
+.env.local
+GMD_2026_09_csv_w_raw/
+data/macro_open_cache.json
+
+# Hetman: lokalne cache, bazy i duplikaty grafik
+data/*_cache.json
+data/gus_dbw_catalog.json
+modules/hetman_macro.db
+modules/hetman_macro_export.xlsx
+/gpw.png
+/my.png

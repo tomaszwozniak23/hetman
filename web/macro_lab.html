@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Makro &amp; Statystyka — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=36" />
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/css/pro-dark.css" />
+  <style>
+    body.terminal-body { background: #000000; color: #e6eaf2; }
+    main.macro-lab { padding: 62px 14px 28px; max-width: 100%; }
+    .macro-heading { display: none; }
+
+    /* Górny pasek roboczy 1:1 w estetyce Wykresów / Vela */
+    .macro-topbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 8px 12px; background: #090a0d; border: 1px solid #1e222b;
+      position: relative; z-index: 30;
+    }
+    .series-pills-wrap {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      flex: 1 1 360px; min-width: 240px;
+    }
+    .series-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 30px; padding: 0 8px 0 10px;
+      background: #12151c; border: 1px solid #262c38; color: #f1f4f9;
+      font-size: 12px; font-weight: 500; white-space: nowrap;
+    }
+    .series-pill-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .series-pill-role { color: #7e8797; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+    .series-pill-remove {
+      background: transparent; border: 0; color: #7e8797; cursor: pointer;
+      font-size: 14px; line-height: 1; padding: 0 2px;
+    }
+    .series-pill-remove:hover { color: #f23645; }
+    .series-add-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 30px; padding: 0 10px;
+      background: #141821; border: 1px dashed #384152; color: #d8dee9;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .series-add-btn:hover { border-color: #f4f6f9; color: #ffffff; background: #1a202c; }
+
+    /* Popover wyszukiwania serii */
+    .series-picker-popover {
+      position: absolute; top: calc(100% + 6px); left: 12px; z-index: 60;
+      width: min(440px, calc(100vw - 32px)); max-height: 420px;
+      display: flex; flex-direction: column;
+      background: #0b0d11; border: 1px solid #2b3240;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+    .series-picker-popover[hidden] { display: none; }
+    .series-picker-head {
+      display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid #1d222c;
+    }
+    .series-picker-head input {
+      flex: 1; height: 32px; padding: 0 10px;
+      background: #12151c; border: 1px solid #2b3240; color: #f4f6f9; font-size: 12px;
+    }
+    .series-picker-list { overflow-y: auto; padding: 6px; max-height: 340px; }
+    .series-picker-group { padding: 6px 8px 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; color: #768092; text-transform: uppercase; }
+    .series-picker-item {
+      width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 10px; background: transparent; border: 0; color: #dce2ec;
+      font-size: 12px; text-align: left; cursor: pointer;
+    }
+    .series-picker-item:hover { background: #161b24; }
+    .series-picker-item.is-selected { color: #00c087; background: rgba(0, 192, 135, 0.08); }
+    .series-picker-meta { font-size: 11px; color: #768092; }
+
+    /* Kompaktowe kontrolki w pasku */
+    .macro-controls-inline {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .macro-ctrl-select {
+      height: 30px; padding: 0 8px;
+      background: #12151c; color: #e6eaf2; border: 1px solid #262c38; font-size: 12px;
+    }
+    .macro-layout-toggle { display: inline-flex; border: 1px solid #262c38; }
+    .macro-layout-toggle button {
+      height: 30px; min-width: 30px; padding: 0 9px;
+      background: #12151c; color: #9aa3b2; border: 0; border-right: 1px solid #262c38;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .macro-layout-toggle button:last-child { border-right: 0; }
+    .macro-layout-toggle button.is-active { background: #f4f6f9; color: #050608; }
+
+    .macro-library-cta {
+      height: 30px; padding: 0 14px;
+      background: #f4f6f9; color: #050608; border: 1px solid #f4f6f9;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .macro-library-cta:hover { background: #ffffff; }
+
+    .macro-subbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 6px 2px 8px; font-size: 11px; color: #7e8797;
+    }
+
+    /* Siatka 1 / 2 / 3 / 4 panele */
+    .macro-workbench { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    .macro-workbench[data-layout="split"] { grid-template-columns: 1fr 1fr; }
+    .macro-workbench[data-layout="triple"] { grid-template-columns: 1fr 1fr; }
+    .macro-workbench[data-layout="triple"] > #macro-slot-one { grid-column: 1 / -1; }
+    .macro-workbench[data-layout="quad"] { grid-template-columns: 1fr 1fr; }
+
+    .macro-workbench-slot {
+      display: flex; flex-direction: column; gap: 12px; min-width: 0;
+      border: 1px solid transparent; transition: border-color 0.15s ease;
+    }
+    .macro-workbench:not([data-layout="single"]) .macro-workbench-slot {
+      border-color: #1c202a; background: #07080b; padding: 8px;
+    }
+    .macro-workbench:not([data-layout="single"]) .macro-workbench-slot.is-active-slot {
+      border-color: #3c4659;
+    }
+    .slot-header {
+      display: none; justify-content: space-between; align-items: center;
+      padding-bottom: 6px; border-bottom: 1px solid #181c24; font-size: 11px; color: #8b93a1;
+    }
+    .macro-workbench:not([data-layout="single"]) .slot-header { display: flex; }
+    .slot-active-pill { color: #00c087; font-weight: 600; }
+    .slot-empty-hint {
+      padding: 46px 20px; text-align: center; color: #768092; font-size: 12px;
+      border: 1px dashed #222732; background: #0a0c10; cursor: pointer;
+    }
+    .slot-empty-hint:hover { border-color: #465066; color: #dce2ec; }
+
+    /* Karta wykresu z logo HETMAN + KPI + Pobierz pod X */
+    .macro-card {
+      background: #090a0d; border: 1px solid #1d212b; padding: 12px 14px;
+    }
+    .chart-brand-header {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid #181c24;
+    }
+    .chart-brand-logo { height: 22px; width: auto; opacity: 0.95; }
+    .chart-card-actions {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-export-x {
+      height: 28px; padding: 0 11px;
+      background: #141821; color: #f4f6f9; border: 1px solid #303848;
+      font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-export-x:hover { background: #f4f6f9; color: #050608; border-color: #f4f6f9; }
+    .btn-close-card {
+      height: 28px; min-width: 28px; padding: 0 8px;
+      background: transparent; color: #8b93a1; border: 1px solid #262c38;
+      font-size: 14px; line-height: 1; cursor: pointer;
+    }
+    .btn-close-card:hover { color: #f23645; border-color: #f23645; }
+
+    .chart-stage { position: relative; width: 100%; }
+    .chart-watermark {
+      position: absolute; bottom: 12px; right: 16px; z-index: 4;
+      height: 16px; width: auto; opacity: 0.22; pointer-events: none;
+    }
+
+    .macro-metrics {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .macro-metrics > span {
+      background: #11141b; border: 1px solid #202531; padding: 4px 9px;
+      font-size: 12px; font-variant-numeric: tabular-nums; color: #dce2ec;
+    }
+    .stat-kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px; margin: 10px 0;
+    }
+    .stat-kpis > div { background: #101319; border: 1px solid #1f2430; padding: 7px 10px; }
+    .stat-kpis small { display: block; color: #8690a0; font-size: 11px; }
+    .stat-kpis strong { font-size: 14px; font-variant-numeric: tabular-nums; color: #f4f6f9; }
+    .stat-interpretation {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      padding: 7px 11px; margin: 8px 0; border: 1px solid #252b37; background: #101319; font-size: 12px;
+    }
+    .stat-interpretation.reject { border-color: #00c087; color: #d8f8ee; }
+
+    /* Czytelna 4-sekcyjna encyklopedia w prawej kolumnie Biblioteki Statystyk */
+    .analysis-library-detail [data-library-description] {
+      white-space: pre-line;
+      line-height: 1.55;
+      font-size: 12.5px;
+      color: #c8cfd9;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (max-width: 980px) {
+      .macro-workbench[data-layout="split"],
+      .macro-workbench[data-layout="triple"],
+      .macro-workbench[data-layout="quad"] { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left"><a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a><span class="cmd-sep">/</span><span class="cmd-module">Makro &amp; Statystyka</span></div>
+  </header>
+
+  <main class="macro-lab">
+    <div class="macro-heading"><div><p class="macro-eyebrow">HETMAN RESEARCH</p><h1>Makro &amp; Statystyka</h1></div></div>
+
+    <!-- Ukryte selecty zsynchronizowane z pigułkami dla kompatybilności z macro_lab_extras.js -->
+    <div hidden>
+      <select id="series-a"></select>
+      <select id="series-b"></select>
+      <input id="lag" type="hidden" value="0" />
+    </div>
+
+    <section class="macro-topbar" aria-label="Sterowanie laboratorium statystycznym">
+      <div id="series-pills-wrap" class="series-pills-wrap">
+        <button id="series-add-btn" class="series-add-btn" type="button">+ Dodaj serię</button>
+      </div>
+
+      <div id="series-picker-popover" class="series-picker-popover" hidden>
+        <div class="series-picker-head">
+          <input id="series-picker-search" type="search" placeholder="Szukaj spółki GPW, waluty, surowca lub serii makro…" autocomplete="off" />
+          <button id="series-picker-close" class="btn-close-card" type="button" aria-label="Zamknij wybór serii">×</button>
+        </div>
+        <div id="series-picker-list" class="series-picker-list"></div>
+      </div>
+
+      <div class="macro-controls-inline">
+        <select id="frequency" class="macro-ctrl-select" title="Częstotliwość">
+          <option value="daily" selected>1D</option>
+          <option value="weekly">1W</option>
+          <option value="monthly">1M</option>
+        </select>
+        <select id="transform" class="macro-ctrl-select" title="Transformacja obliczeń">
+          <option value="change" selected>Zwroty %</option>
+          <option value="log">Log-zwroty</option>
+          <option value="levels">Poziomy</option>
+          <option value="yoy">Zmiana r/r</option>
+          <option value="zscore">Z-Score</option>
+          <option value="diff_bp">Różnice pb</option>
+        </select>
+        <select id="macro-window" class="macro-ctrl-select" title="Okno czasowe">
+          <option value="1R">1R</option>
+          <option value="3L" selected>3L</option>
+          <option value="5L">5L</option>
+          <option value="max">Max</option>
+        </select>
+        <div class="macro-layout-toggle" role="group" aria-label="Liczba okien">
+          <button type="button" class="is-active" data-workbench-layout="single" aria-pressed="true" title="1 okno">1</button>
+          <button type="button" data-workbench-layout="split" aria-pressed="false" title="2 okna">2</button>
+          <button type="button" data-workbench-layout="triple" aria-pressed="false" title="3 okna">3</button>
+          <button type="button" data-workbench-layout="quad" aria-pressed="false" title="4 okna (siatka 2×2)">4</button>
+        </div>
+        <button id="macro-open-library" class="macro-library-cta" type="button">+ Biblioteka Statystyk (104)</button>
+      </div>
+    </section>
+
+    <div class="macro-subbar">
+      <div id="macro-status" role="status">Ładowanie danych…</div>
+      <div class="macro-controls-inline">
+        <select id="workbench-panel-one" class="macro-ctrl-select" data-workbench-panel="one" title="Widok bazowy">
+          <option value="correlation">Wykres główny &amp; Korelogram</option>
+          <option value="regression">Regresja OLS &amp; Event Study</option>
+          <option value="three">Klasyczne widoki 3D</option>
+          <option value="stress">Stress testy &amp; Krzywe GC</option>
+          <option value="tables">Eksplorator makro &amp; Perspective</option>
+        </select>
+        <select id="workbench-panel-two" class="macro-ctrl-select" data-workbench-panel="two" hidden>
+          <option value="regression">Regresja OLS &amp; Event Study</option>
+          <option value="correlation">Wykres główny &amp; Korelogram</option>
+          <option value="three">Klasyczne widoki 3D</option>
+          <option value="stress">Stress testy &amp; Krzywe GC</option>
+          <option value="tables">Eksplorator makro &amp; Perspective</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="level-warning" class="macro-warning" hidden>Uwaga: korelacja i regresja poziomów mogą być pozorne; Z-score poziomów nie usuwa trendu.</div>
+
+    <section id="macro-workbench" class="macro-workbench" data-layout="single" aria-label="Obszar roboczy analiz">
+      <div id="macro-slot-one" class="macro-workbench-slot is-active-slot" data-workbench-slot="one" aria-label="Okno 1">
+        <div class="slot-header"><span>Okno 1</span><span class="slot-active-pill" data-slot-badge="one">Aktywne</span></div>
+      </div>
+      <div id="macro-slot-two" class="macro-workbench-slot" data-workbench-slot="two" aria-label="Okno 2" hidden>
+        <div class="slot-header"><span>Okno 2</span><span class="slot-active-pill" data-slot-badge="two" hidden>Aktywne</span></div>
+      </div>
+      <div id="macro-slot-three" class="macro-workbench-slot" data-workbench-slot="three" aria-label="Okno 3" hidden>
+        <div class="slot-header"><span>Okno 3</span><span class="slot-active-pill" data-slot-badge="three" hidden>Aktywne</span></div>
+      </div>
+      <div id="macro-slot-four" class="macro-workbench-slot" data-workbench-slot="four" aria-label="Okno 4" hidden>
+        <div class="slot-header"><span>Okno 4</span><span class="slot-active-pill" data-slot-badge="four" hidden>Aktywne</span></div>
+      </div>
+    </section>
+
+    <div id="macro-panel-storage" hidden>
+      <section data-panel="correlation" class="macro-card">
+        <div class="chart-brand-header">
+          <img src="assets/hetman-logo.svg" alt="HETMAN" class="chart-brand-logo" />
+          <div id="macro-metrics" class="macro-metrics"></div>
+          <div class="chart-card-actions">
+            <button id="export-main-chart-btn" class="btn-export-x" type="button">Pobierz pod X (PNG)</button>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <img src="assets/hetman-logo.svg" alt="" aria-hidden="true" class="chart-watermark" />
+          <div id="dual-chart" class="macro-chart" style="height:400px;"></div>
+        </div>
+        <p id="sources" class="macro-note"></p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+          <h3 style="margin:0;">Korelogram Lead / Lag (A × B)</h3>
+          <button id="export-lag-chart-btn" class="btn-export-x" type="button">Pobierz pod X (PNG)</button>
+        </div>
+        <div id="lag-chart" class="macro-chart macro-chart-small"></div>
+      </section>
+
+      <section data-panel="regression" class="macro-card" hidden>
+        <h2>Regresja i analiza zdarzeń</h2>
+        <p class="macro-note">Jednoczynnikowy model OLS: A jako zmienna objaśniana, B jako czynnik. Wynik opisuje próbę, nie dowodzi związku przyczynowego.</p>
+        <div id="ols-results"></div>
+        <h3>Event Study</h3>
+        <label>Daty zdarzeń (RRRR-MM-DD, po przecinku) <input id="event-dates" placeholder="2022-02-24, 2023-10-15" /></label>
+        <button type="button" id="run-events">Oblicz</button>
+        <div id="event-chart" class="macro-chart macro-chart-small"></div>
+        <div id="event-results"></div>
+      </section>
+
+      <section data-panel="three" class="macro-card" hidden>
+        <h2>Klasyczne widoki 3D</h2>
+        <div class="macro-controls">
+          <label>Widok<select id="view-3d"><option value="curve">Krzywa dochodowości</option><option value="correlation">Korelacja × lead / lag</option><option value="scatter">Wrażliwość spółek GPW</option><option value="stress">Dwuczynnikowy stress test</option></select></label>
+          <label>Rynek krzywej<select id="curve-market-3d"><option value="US">USA</option><option value="EUR">Euro AAA</option><option value="PL">Polska</option></select></label>
+          <label>Okno korelacji<select id="rolling-window"><option>60</option><option>120</option><option>252</option></select></label>
+          <label>Czynnik 1<select id="factor-3d-1"></select></label><label>Czynnik 2<select id="factor-3d-2"></select></label>
+        </div>
+        <div id="plot-3d" class="macro-plot"></div><p id="plot-3d-status" class="macro-note" role="status"></p>
+      </section>
+
+      <section data-panel="stress" class="macro-card" hidden>
+        <h2>Historyczne stress testy</h2>
+        <div id="stress-results"></div>
+        <h2>Symulator What-If</h2>
+        <div class="macro-controls">
+          <label>Czynnik 1<select id="factor-1"></select></label><label>Czynnik 2<select id="factor-2"></select></label>
+          <label>Szok 1: <span id="shock-1-value">0</span><input type="range" id="shock-1" min="-20" max="20" step="1" value="0" /></label>
+          <label>Szok 2: <span id="shock-2-value">0</span><input type="range" id="shock-2" min="-10" max="10" step="1" value="0" /></label>
+          <label>Czynnik 3<select id="factor-3"></select></label><label>Czynnik 4<select id="factor-4"></select></label>
+          <label>Szok 3: <span id="shock-3-value">0</span><input type="range" id="shock-3" min="-100" max="100" step="5" value="0" /></label>
+          <label>Szok 4: <span id="shock-4-value">0</span><input type="range" id="shock-4" min="-10" max="10" step="1" value="0" /></label>
+        </div>
+        <p id="whatif-result" role="status"></p><div id="whatif-positions"></div>
+        <h2>Porównywarka krzywych GC</h2>
+        <div class="macro-controls">
+          <label>Rynek<select id="gc-market"><option value="US">USA</option><option value="EUR">Euro AAA</option><option value="PL">Polska</option></select></label>
+          <label>Data bieżąca<select id="gc-date"></select></label><label>Data bazowa<select id="gc-base"></select></label>
+        </div>
+        <p id="gc-note" class="macro-note"></p><div id="gc-chart" class="macro-chart macro-chart-small"></div><div id="gc-table"></div>
+      </section>
+
+      <section data-panel="tables" class="macro-card" hidden>
+        <h2>Odczyty makro</h2>
+        <label>Zmiana<select id="macro-change"><option value="mom">MoM</option><option value="yoy">YoY</option></select></label>
+        <div id="macro-heat-table" class="macro-table-wrap"></div>
+        <h3>Macierz korelacji miesięcznych zmian</h3>
+        <div id="correlation-matrix" class="macro-chart"></div>
+        <h3>FINOS Perspective</h3>
+        <div class="macro-controls">
+          <label>Preset<select id="perspective-preset"><option value="table">Tabela zmian</option><option value="pivot">Pivot</option><option value="chart">Wykres</option></select></label>
+          <button id="perspective-load" type="button">Uruchom Perspective</button><button id="macro-csv" type="button">CSV (PL)</button><button id="macro-xlsx" type="button">XLSX</button>
+        </div>
+        <p id="perspective-status" class="macro-note" role="status"></p>
+        <div class="perspective-wrap"><perspective-viewer id="macro-perspective" theme="Pro Dark"></perspective-viewer></div>
+        <h3>Dostępne serie i źródła</h3><div id="series-table" class="macro-table-wrap"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="macro-library-backdrop" class="analysis-library-backdrop" hidden>
+    <section class="analysis-library-dialog" role="dialog" aria-modal="true" aria-labelledby="macro-library-title">
+      <header class="analysis-library-dialog-header">
+        <div><span class="macro-eyebrow">HETMAN RESEARCH · ENCYKLOPEDIA 104 METOD</span><h2 id="macro-library-title">Biblioteka Statystyk</h2></div>
+        <label class="analysis-library-search">Szukaj<input type="search" data-library-search placeholder="Szukaj testu, modelu, pułapki lub pojęcia…" /></label>
+        <button id="macro-library-close" class="chart-close-button" type="button" aria-label="Zamknij bibliotekę">×</button>
+      </header>
+      <div id="macro-analysis-library" class="analysis-library">
+        <div class="analysis-library-columns">
+          <nav class="analysis-library-nav" data-library-categories aria-label="Rodziny analiz"></nav>
+          <section class="analysis-library-results" aria-label="Dostępne analizy">
+            <div class="analysis-library-cards" data-library-cards></div>
+          </section>
+          <aside class="analysis-library-detail">
+            <div data-library-preview></div>
+            <div class="analysis-library-detail-heading"><small data-library-item-category></small><h3 data-library-title></h3></div>
+            <p data-library-description></p>
+            <div class="analysis-library-parameters" data-library-parameters></div>
+            <div class="analysis-library-actions">
+              <button class="chart-primary-button" type="button" data-library-add>Uruchom w aktywnym oknie</button>
+              <button class="chart-tool-button" type="button" data-library-favorite>☆ Ulubione</button>
+            </div>
+            <div class="analysis-library-status" data-library-status role="status"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/cdn/perspective-viewer.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-datagrid@2.10.1/dist/cdn/perspective-viewer-datagrid.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-d3fc@2.10.1/dist/cdn/perspective-viewer-d3fc.js"></script>
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script type="module" src="js/macro_lab.js?v=33"></script>
+  <script type="module" src="js/stat_catalog.js?v=30"></script>
+</body>
+</html>

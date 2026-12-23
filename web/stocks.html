@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akcje GPW — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=42" />
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/css/pro-dark.css" />
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Akcje GPW</span>
+    </div>
+    <nav class="cmd-tabs" role="tablist" aria-label="Moduły akcji GPW">
+      <button class="cmd-tab is-active" data-tab="scanner" role="tab" aria-selected="true">01 Skaner GPW</button>
+      <button class="cmd-tab" data-tab="company" role="tab" aria-selected="false">02 Karta spółki</button>
+      <button class="cmd-tab" data-tab="calculator" role="tab" aria-selected="false">03 Kalkulator &amp; DCF</button>
+      <button class="cmd-tab" data-tab="cycle" role="tab" aria-selected="false">04 Cykl &amp; audyt</button>
+    </nav>
+    <div class="cmd-right">
+      <a href="portfolio.html" class="cmd-util">Portfel</a>
+      <button class="cmd-util q-btn" type="button" aria-label="Źródła i ograniczenia" data-title="Źródła i ograniczenia" data-desc="Dane lokalne z bazy HetmanLite, rejestru KNF i audytu backtestu PIT. Materiał edukacyjny, nie stanowi rekomendacji inwestycyjnej."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button>
+      <a href="index.html" class="cmd-util">HETMAN <svg class="cmd-arrow-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></a>
+    </div>
+  </header>
+
+  <div id="info-popover" class="info-popover hidden" role="dialog" aria-live="polite">
+    <div class="popover-head">
+      <span id="popover-title" class="mono"></span>
+      <button id="popover-close" class="popover-close" type="button" aria-label="Zamknij">×</button>
+    </div>
+    <p id="popover-body"></p>
+  </div>
+  <dialog id="pattern-help-dialog" class="pattern-help-dialog" aria-labelledby="pattern-help-title">
+    <header><h2 id="pattern-help-title"></h2><button type="button" id="pattern-help-close" aria-label="Zamknij">×</button></header>
+    <div id="pattern-help-illustration" class="pattern-help-illustration"></div>
+    <p id="pattern-help-description"></p>
+    <p><strong>Potwierdzenie:</strong> <span id="pattern-help-confirmation"></span></p>
+    <small>Sama formacja nie gwarantuje wyniku; wymaga kontekstu trendu, poziomów i wolumenu.</small>
+  </dialog>
+  <div id="stocks-status" class="stocks-status" role="status" aria-live="polite"></div>
+
+  <main class="term-workspace">
+    <section class="term-view is-active" data-view="scanner" role="tabpanel">
+      <div id="stocks-kpis" class="term-kpi-strip stocks-kpi-strip"></div>
+      <div class="stocks-screener">
+        <div class="stocks-preset-bar">
+          <div class="stocks-preset-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="19" r="2"/></svg><span>Presety</span></div>
+          <div id="builtin-presets" class="stocks-preset-list">
+            <button class="stocks-preset is-active" data-preset="all" type="button">Wszystkie GPW</button>
+            <button class="stocks-preset" data-preset="full" type="button">Pełna wycena FV Pro</button>
+            <button class="stocks-preset" data-preset="value-mos" type="button">Value + MoS</button>
+            <button class="stocks-preset" data-preset="quality" type="button">Jakość &amp; ROE</button>
+            <button class="stocks-preset" data-preset="dividend" type="button">Dywidendowe</button>
+            <button class="stocks-preset" data-preset="momentum" type="button">Silne Momentum</button>
+            <button class="stocks-preset" data-preset="wig20" type="button">WIG20</button>
+          </div>
+          <div id="saved-presets" class="stocks-preset-list stocks-user-presets"></div>
+          <button class="stocks-action" data-fv-help type="button">Jak działa FV Pro?</button>
+          <button id="save-preset-btn" class="stocks-action" type="button" title="Zapisz aktywne filtry i kolumny">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Zapisz preset
+          </button>
+        </div>
+        <div class="stocks-filter-bar scanner-filter-bar" aria-label="Filtry skanera">
+          <label class="stocks-filter-chip stocks-search-chip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input id="filter-search" type="search" placeholder="Ticker lub nazwa" aria-label="Szukaj ticker lub nazwa" />
+          </label>
+          <div id="stock-filter-builder" class="scanner-filter-builder">
+            <button id="filter-builder-toggle" class="scanner-filter-builder-toggle" type="button" aria-expanded="false" aria-controls="filter-builder-panel">
+              + Filtry / Wskaźniki <b data-filter-count hidden>0</b>
+            </button>
+            <section id="filter-builder-panel" class="scanner-filter-builder-panel" hidden aria-label="Kreator filtrów">
+              <header><div><strong>Dodaj filtr lub wskaźnik</strong><small>Wartości brakujące pozostają poza filtrem.</small></div><button type="button" data-filter-builder-close aria-label="Zamknij">×</button></header>
+              <div id="filter-builder-categories" class="scanner-filter-builder-categories"></div>
+            </section>
+          </div>
+          <button id="clear-filters-btn" class="stocks-action stocks-clear-filters" type="button">Wyczyść</button>
+        </div>
+        <div id="active-filter-rules" class="stocks-active-filter-rules" aria-live="polite"></div>
+        <div class="stocks-filter-bar legacy-stock-filters" aria-label="Starsze ustawienia filtrów" hidden>
+          <label class="stocks-filter-chip stocks-search-chip">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input id="legacy-filter-search" type="search" placeholder="Ticker lub nazwa" aria-label="Szukaj ticker lub nazwa" />
+          </label>
+          <label class="stocks-filter-chip"><span>Indeks</span><select id="filter-index"><option value="">Wszystkie</option><option>WIG20</option><option>mWIG40</option><option>sWIG80</option><option value="other">Pozostałe</option></select></label>
+          <label class="stocks-filter-chip"><span>Sektor</span><select id="filter-sector"><option value="">Wszystkie</option></select></label>
+          <div class="stocks-range-control" data-range-control data-range-label="Kurs" data-range-unit=" zł">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="range-popover-price">Kurs <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr kursu" hidden>×</button></div>
+            <div id="range-popover-price" class="stocks-range-popover" hidden><label>Min · PLN<input id="filter-price-min" type="number" step="any" placeholder="—" aria-label="Kurs minimum" /></label><label>Max · PLN<input id="filter-price-max" type="number" step="any" placeholder="—" aria-label="Kurs maksimum" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-bound="min" data-range-label="Kapitalizacja" data-range-unit=" mln zł">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="range-popover-mcap">Kapitalizacja <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr kapitalizacji" hidden>×</button></div>
+            <div id="range-popover-mcap" class="stocks-range-popover" hidden><label>Min · mln zł<input id="filter-mcap-min" type="number" step="any" placeholder="—" aria-label="Kapitalizacja minimum" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-label="P/E">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="range-popover-pe">P/E <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr P/E" hidden>×</button></div>
+            <div id="range-popover-pe" class="stocks-range-popover" hidden><label>Min<input id="filter-pe-min" type="number" step="any" placeholder="—" aria-label="P/E minimum" /></label><label>Max<input id="filter-pe-max" type="number" step="any" placeholder="—" aria-label="P/E maksimum" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-label="ROE" data-range-unit="%">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="range-popover-roe">ROE <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr ROE" hidden>×</button></div>
+            <div id="range-popover-roe" class="stocks-range-popover" hidden><label>Min · %<input id="filter-roe-min" type="number" step="any" placeholder="—" aria-label="ROE minimum" /></label><label>Max · %<input id="filter-roe-max" type="number" step="any" placeholder="—" aria-label="ROE maksimum" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-label="Dywidenda" data-range-unit="%">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="range-popover-div">Dywidenda <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr dywidendy" hidden>×</button></div>
+            <div id="range-popover-div" class="stocks-range-popover" hidden><label>Min · %<input id="filter-div-min" type="number" step="any" placeholder="—" aria-label="Stopa dywidendy minimum" /></label><label>Max · %<input id="filter-div-max" type="number" step="any" placeholder="—" aria-label="Stopa dywidendy maksimum" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-label="Upside Pro" data-range-unit="%">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="range-popover-upside">Upside Pro <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr upside" hidden>×</button></div>
+            <div id="range-popover-upside" class="stocks-range-popover" hidden><label>Min · %<input id="filter-upside-min" type="number" step="any" placeholder="—" aria-label="Upside minimum" /></label><label>Max · %<input id="filter-upside-max" type="number" step="any" placeholder="—" aria-label="Upside maksimum" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-label="Perf 1M" data-range-unit="%">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="range-popover-perf">Perf 1M <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr stopy zwrotu" hidden>×</button></div>
+            <div id="range-popover-perf" class="stocks-range-popover" hidden><label>Min · %<input id="filter-perf-min" type="number" step="any" placeholder="—" aria-label="Stopa zwrotu 1 miesiąc minimum" /></label><label>Max · %<input id="filter-perf-max" type="number" step="any" placeholder="—" aria-label="Stopa zwrotu 1 miesiąc maksimum" /></label></div>
+          </div>
+          <div class="stocks-range-control" data-range-control data-range-label="RSI 14">
+            <div class="stocks-range-pill"><button class="stocks-range-trigger" data-range-trigger type="button" aria-expanded="false" aria-controls="range-popover-rsi">RSI 14 <span>▾</span></button><button class="stocks-range-clear" data-range-clear type="button" aria-label="Wyczyść filtr RSI" hidden>×</button></div>
+            <div id="range-popover-rsi" class="stocks-range-popover" hidden><label>Min<input id="filter-rsi-min" type="number" min="0" max="100" step="any" placeholder="—" aria-label="RSI minimum" /></label><label>Max<input id="filter-rsi-max" type="number" min="0" max="100" step="any" placeholder="—" aria-label="RSI maksimum" /></label></div>
+          </div>
+          <label class="stocks-filter-chip"><span>Rating</span><select id="filter-rating"><option value="">Wszystkie</option></select></label>
+          <label class="stocks-filter-chip stocks-check-chip"><input id="filter-complete" type="checkbox" /><span>Tylko FV Pro</span></label>
+          <button id="legacy-clear-filters-btn" class="stocks-action stocks-clear-filters" type="button">Wyczyść filtry</button>
+        </div>
+        <div id="active-filter-chips" class="stocks-active-filters" aria-live="polite"></div>
+        <div class="stocks-table-toolbar">
+          <div class="stocks-column-tabs" id="column-set-tabs" role="tablist" aria-label="Zestawy kolumn"></div>
+          <div class="stocks-table-tools">
+            <span id="stock-count" class="mono text-muted"></span>
+            <div id="custom-columns-wrap" class="stocks-custom-wrap">
+              <button id="custom-columns-btn" class="stocks-action" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><path d="M8 3v4m8 3v4m-6 3v4"/></svg>Kolumny</button>
+              <div id="custom-columns-popover" class="stocks-columns-popover hidden"></div>
+            </div>
+            <button id="view-table-btn" class="stocks-action is-active" type="button">Tabela</button>
+            <button id="view-perspective-btn" class="stocks-action" type="button">Perspective</button>
+            <button id="btn-export-csv" class="stocks-action" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>CSV (PL)</button>
+            <button id="btn-export-xlsx" class="stocks-action" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h5M8 12l6 6m0-6-6 6"/></svg>XLSX</button>
+          </div>
+        </div>
+        <div id="stocks-table-panel" class="stocks-table-panel">
+          <table class="term-table stocks-table"><thead id="stocks-table-head"></thead><tbody id="stocks-table-body"></tbody></table>
+          <div id="stocks-empty" class="stocks-empty hidden">Brak spółek dla wybranych filtrów.</div>
+        </div>
+        <div id="stocks-perspective-panel" class="term-persp-area hidden">
+          <div class="persp-toolbar">
+            <div class="pane-title">WIDOK PERSPECTIVE</div>
+            <div id="perspective-presets" class="term-switch">
+              <button class="sw-btn is-active" data-preset="upside" type="button">MAPA UPSIDE VS R/R</button>
+              <button class="sw-btn" data-preset="sector" type="button">RANKING SEKTOROWY</button>
+              <button class="sw-btn" data-preset="pivot" type="button">PIVOT</button>
+            </div>
+          </div>
+          <div class="perspective-wrap"><perspective-viewer id="stocks-perspective" theme="Pro Dark"></perspective-viewer></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="term-view" data-view="company" role="tabpanel">
+      <div class="stocks-company-layout">
+        <div class="company-main-column">
+          <div class="stocks-company-profile">
+            <div class="stocks-company-head">
+              <span id="company-logo" class="stock-avatar company-avatar"></span>
+              <div class="company-title">
+                <span class="pane-title">KARTA SPÓŁKI</span>
+                <h1 id="company-title">—</h1>
+                <span id="company-exchange-badge" class="company-exchange-badge"></span>
+                <span id="company-meta" class="stocks-inline-note"></span>
+              </div>
+              <select id="company-select" class="stocks-select" aria-label="Wybierz spółkę"></select>
+              <div id="company-quote" class="company-quote"></div>
+              <div class="company-head-actions">
+                <div id="company-asset-actions" class="portfolio-inline-actions"></div>
+                <button class="stocks-action" data-fv-help type="button">Jak działa FV Pro?</button>
+              </div>
+              <div id="company-52w" class="company-52w"></div>
+            </div>
+            <div id="company-overview" class="term-spot-strip"></div>
+          </div>
+
+          <nav id="company-subtabs" class="company-subtabs" role="tablist" aria-label="Sekcje karty spółki">
+            <button class="is-active" type="button" role="tab" aria-selected="true" data-company-subtab="overview">Przegląd</button>
+            <button type="button" role="tab" aria-selected="false" data-company-subtab="finances">Finanse</button>
+            <button type="button" role="tab" aria-selected="false" data-company-subtab="technical">Dane techniczne</button>
+            <button type="button" role="tab" aria-selected="false" data-company-subtab="news">Wiadomości &amp; ESPI</button>
+            <button type="button" role="tab" aria-selected="false" data-company-subtab="profile">Profil &amp; Porównanie</button>
+          </nav>
+
+          <section id="company-panel-overview" class="company-subpanel" data-company-panel="overview" role="tabpanel">
+            <section class="stocks-section company-overview-price">
+              <div class="pane-bar">
+                <span class="pane-title">Notowania · poprzednie zamknięcie</span>
+                <a id="company-full-chart" class="company-chart-link" href="charts.html">Pełny wykres →</a>
+              </div>
+              <div id="company-overview-chart" class="stocks-chart company-overview-chart"></div>
+            </section>
+            <div class="company-overview-cards">
+              <section class="company-insight-card">
+                <div class="pane-bar"><span class="pane-title">Wartość Godziwa · FV Pro</span></div>
+                <div id="company-fv-summary" class="company-insight-content"></div>
+                <button class="stocks-action" data-fv-help type="button">Jak działa FV Pro?</button>
+              </section>
+              <section class="company-insight-card">
+                <div class="pane-bar"><span class="pane-title">Podsumowanie techniczne</span></div>
+                <div id="company-technical-gauge" class="company-technical-gauge"></div>
+                <div class="company-gauge-scale"><span>Mocne sprzedaj</span><span>Neutralne</span><span>Mocne kup</span></div>
+                <div id="company-technical-votes" class="company-technical-votes"></div>
+              </section>
+              <section class="company-insight-card">
+                <div class="pane-bar"><span class="pane-title">Najnowsze wiadomości</span></div>
+                <div id="company-latest-news" class="company-news-list"></div>
+              </section>
+            </div>
+            <section id="company-broker-duel" class="stocks-section company-duel-section" aria-label="Rekomendacje biur maklerskich kontra wycena Hetman FV Pro"></section>
+            <section id="company-extended-dossier" class="stocks-section company-dossier-section" aria-label="Pelny zestaw wskaznikow spolki"></section>
+          </section>
+
+          <section id="company-panel-finances" class="company-subpanel" data-company-panel="finances" role="tabpanel" hidden>
+            <section class="stocks-section">
+              <div class="pane-bar"><span class="pane-title">Finanse · wartości w mln PLN, jeśli tak raportuje źródło</span></div>
+              <div class="fundamentals-controls">
+                <div id="fundamentals-period-tabs" class="technical-control-group" aria-label="Zakres sprawozdań">
+                  <button class="stocks-action is-active" data-period="fy" type="button">Roczne (FY)</button>
+                  <button class="stocks-action" data-period="quarters" type="button">Kwartalne (Q)</button>
+                </div>
+                <div id="financial-statement-tabs" class="technical-control-group" aria-label="Rodzaj sprawozdania">
+                  <button class="stocks-action is-active" data-statement="income" type="button">RZiS</button>
+                  <button class="stocks-action" data-statement="balance" type="button">Bilans</button>
+                  <button class="stocks-action" data-statement="cashflow" type="button">Cash Flow</button>
+                  <button class="stocks-action" data-statement="ratios" type="button">Wskaźniki (i Bankowe)</button>
+                </div>
+              </div>
+              <div class="financial-chart-grid">
+                <div class="stocks-chart-panel"><div class="pane-bar"><span id="fundamentals-chart-title" class="pane-title">Wyniki · FY</span></div><div id="fundamentals-chart" class="stocks-chart financial-chart"></div></div>
+                <div class="stocks-chart-panel"><div class="pane-bar"><span id="financial-waterfall-title" class="pane-title">Konwersja przychodów · waterfall</span></div><div id="financial-waterfall-chart" class="stocks-chart financial-chart"></div></div>
+                <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">Zadłużenie, gotówka i kapitał</span></div><div id="financial-debt-chart" class="stocks-chart financial-chart"></div></div>
+                <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">EPS i FCF na akcję</span></div><div id="financial-eps-fcf-chart" class="stocks-chart financial-chart"></div></div>
+              </div>
+              <p class="stocks-inline-note">Wodospad: ¹ koszty operacyjne = przychody − EBIT; ² podatki i wynik finansowy = EBIT − zysk netto. To różnice obliczone z raportowanych pozycji, a nie osobne pozycje sprawozdania. FCF/akcję jest liczone wyłącznie, gdy źródło podaje FCF i liczbę akcji.</p>
+              <div class="stocks-data-panel"><div class="pane-bar"><span class="pane-title">Sprawozdania finansowe · okresy od lewej do prawej</span></div><div id="fundamentals-table" class="stocks-scroll"></div></div>
+            </section>
+          </section>
+
+          <section id="company-panel-technical" class="company-subpanel" data-company-panel="technical" role="tabpanel" hidden>
+            <section class="stocks-section">
+              <div class="pane-bar"><span class="pane-title">Wykres i analiza techniczna</span></div>
+              <div class="technical-toolbar">
+                <div class="technical-control-group" id="price-chart-modes" aria-label="Typ wykresu">
+                  <button class="stocks-action is-active" data-chart-mode="line" type="button">Linia</button>
+                  <button class="stocks-action" data-chart-mode="candlestick" type="button">Świece</button>
+                </div>
+                <div class="technical-control-group" id="price-chart-ranges" aria-label="Zakres wykresu">
+                  <button class="stocks-action" data-chart-range="1M" type="button">1M</button>
+                  <button class="stocks-action" data-chart-range="3M" type="button">3M</button>
+                  <button class="stocks-action" data-chart-range="6M" type="button">6M</button>
+                  <button class="stocks-action" data-chart-range="1Y" type="button">1Y</button>
+                  <button class="stocks-action is-active" data-chart-range="3Y" type="button">3Y</button>
+                </div>
+                <div class="indicator-picker" id="indicator-picker">
+                  <button class="stocks-action" id="indicator-picker-btn" type="button" aria-expanded="false" aria-controls="indicator-popover">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h4l3-10 3 14 3-8h3"/><path d="M12 3v2m-9 7h2m14 0h2"/></svg>
+                    + Wskaźniki
+                  </button>
+                  <div class="indicator-popover hidden" id="indicator-popover">
+                    <div class="indicator-group"><strong>Na wykresie ceny</strong>
+                      <button class="indicator-option" data-overlay="ema20" type="button">EMA 20</button>
+                      <button class="indicator-option" data-overlay="ema50" type="button">EMA 50</button>
+                      <button class="indicator-option" data-overlay="ema200" type="button">EMA 200</button>
+                      <button class="indicator-option" data-overlay="sma50" type="button">SMA 50</button>
+                      <button class="indicator-option" data-overlay="sma200" type="button">SMA 200</button>
+                      <button class="indicator-option" data-overlay="bollinger" type="button">Bollinger Bands (20, 2)</button>
+                      <button class="indicator-option" data-overlay="fibonacci" type="button">Zniesienia Fibonacciego</button>
+                      <button class="indicator-option" data-overlay="setup" type="button">Poziomy SL / TP</button>
+                      <button class="indicator-option" data-overlay="valuation" type="button">Linie wyceny FV</button>
+                    </div>
+                    <div class="indicator-group"><strong>Panele dolne</strong>
+                      <button class="indicator-option" data-panel="rsi" type="button">RSI (14)</button>
+                      <button class="indicator-option" data-panel="macd" type="button">MACD (12, 26, 9)</button>
+                      <button class="indicator-option" data-panel="atr" type="button">ATR (14)</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="price-chart" class="stocks-chart technical-main-chart"></div>
+              <section class="technical-plan-card"><div class="pane-bar"><span class="pane-title">Wskaźniki i średnie</span></div><div id="technical-plan"></div></section>
+              <section class="technical-plan-card"><div class="pane-bar"><span class="pane-title">Formacje świecowe i struktura · dane OHLCV</span></div><div id="company-technical-patterns" class="company-pattern-results"></div></section>
+            </section>
+          </section>
+
+          <section id="company-panel-news" class="company-subpanel" data-company-panel="news" role="tabpanel" hidden>
+            <section class="stocks-section">
+              <div class="pane-bar"><span class="pane-title">Wiadomości &amp; ESPI · lokalny pakiet</span></div>
+              <div id="company-news-list" class="company-news-list company-news-full"></div>
+            </section>
+          </section>
+
+          <section id="company-panel-profile" class="company-subpanel" data-company-panel="profile" role="tabpanel" hidden>
+            <section class="stocks-section">
+              <div class="pane-bar"><span class="pane-title">Profil spółki · nieweryfikowalne pola pozostają puste</span></div>
+              <div class="company-profile-grid" id="company-profile-grid">
+                <section class="company-profile-card"><div class="pane-bar"><span class="pane-title">Dane i działalność</span></div><div id="company-profile-facts" class="company-profile-copy"></div><div id="company-description" class="company-profile-copy"></div></section>
+                <section class="company-profile-card"><div class="pane-bar"><span class="pane-title">Zarząd</span></div><div id="company-management" class="company-profile-copy"></div></section>
+                <section class="company-profile-card"><div class="pane-bar"><span class="pane-title">Akcjonariat · źródło publiczne</span></div><div id="company-shareholders" class="company-profile-copy"></div></section>
+                <section class="company-profile-card"><div class="pane-bar"><span class="pane-title">Konsensus i rekomendacje</span></div><div id="company-consensus" class="company-profile-copy"></div></section>
+              </div>
+            </section>
+            <section class="stocks-section valuation-section">
+              <div class="pane-bar"><span class="pane-title">Wycena i scenariusze</span></div>
+              <div class="valuation-grid">
+                <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">Football Pitch</span><button class="q-btn" type="button" aria-label="Wyjaśnij Football Pitch" data-title="Football Pitch" data-desc="Porównanie punktowych wycen i scenariuszy w zł na akcję. 3Y Bear / Base / Bull pochodzą ze scenariuszy modelu na trzy lata; FV Std i FV Pro to wyceny 12M według odpowiednich modeli. MoS low i MoS high wyznaczają modelową strefę marginesu bezpieczeństwa. Biały pasek Cena pokazuje bieżący kurs: porównaj jego długość z wycenami i obiema granicami MoS. Brak danych nie jest wyceną.">?</button></div><div id="football-chart" class="stocks-chart"></div></div>
+                <div class="stocks-data-panel"><div class="pane-bar"><span class="pane-title">Modele · Monte Carlo · audyt</span></div><div id="model-breakdown"></div></div>
+              </div>
+              <div class="pane-bar"><span class="pane-title">Konkurencja · spółki z sektora / grupy</span></div>
+              <div id="company-peers" class="company-correlations"></div>
+              <div class="pane-bar"><span class="pane-title">Największe korelacje GPW</span></div>
+              <div id="company-market-correlations" class="company-correlations"></div>
+              <div class="pane-bar"><span class="pane-title">Korelacje makro</span></div>
+              <div id="company-correlations" class="company-correlations"></div>
+            </section>
+          </section>
+        </div>
+
+        <aside class="company-rail">
+          <section class="company-rail-card">
+            <div class="pane-bar"><span class="pane-title">Watchlista</span></div>
+            <div id="company-watchlist" class="company-watchlist"></div>
+          </section>
+          <section class="company-rail-card">
+            <div class="pane-bar"><span class="pane-title">Szybki podgląd</span></div>
+            <div id="company-quick-stats" class="company-quick-stats"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="term-view" data-view="calculator" role="tabpanel">
+      <div class="pane-bar">
+        <div class="pane-title-group"><span class="pane-title">Kalkulator DCF i Reverse DCF</span><button class="q-btn" type="button" aria-label="Założenia DCF" data-title="Założenia DCF" data-desc="Model pięcioletnich przepływów EBIT po podatku oraz wartości rezydualnej. Wyniki są wrażliwe na założenia i nie stanowią rekomendacji."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></div>
+        <button id="load-company-data" class="btn-term" type="button">Załaduj dane aktywnej spółki</button>
+      </div>
+      <div class="stocks-lab-grid">
+        <div class="stocks-lab-panel">
+          <div class="pane-bar"><div class="pane-title-group"><span class="pane-title">01 · Szybki DCF 3-fazowy</span><button class="q-btn" type="button" aria-label="Szybki DCF" data-title="Szybki DCF 3-fazowy" data-desc="Prognozuje pięć lat przepływów operacyjnych, dyskontuje je WACC i dodaje wartość rezydualną."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></div></div>
+          <div class="stocks-form">
+            <div class="stocks-inline-fields">
+              <div class="r-field"><label for="dcf-revenue">Przychody · mln <button class="q-btn" type="button" aria-label="Przychody" data-title="Przychody" data-desc="Baza przychodów, od której model rozpoczyna pięcioletnią prognozę."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></label><input id="dcf-revenue" type="number" step="any" value="1000" /></div>
+              <div class="r-field"><label for="dcf-growth">Wzrost g1 · % <button class="q-btn" type="button" aria-label="Wzrost g1" data-title="Wzrost g1" data-desc="Roczne tempo wzrostu przychodów w pięcioletniej fazie prognozy."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></label><input id="dcf-growth" type="number" step="any" value="8" /></div>
+              <div class="r-field"><label for="dcf-margin">Marża EBIT · % <button class="q-btn" type="button" aria-label="Marża EBIT" data-title="Marża EBIT" data-desc="Udział EBIT w przychodach; wyznacza operacyjny przepływ przed dyskontowaniem."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></label><input id="dcf-margin" type="number" step="any" value="12" /></div>
+              <div class="r-field"><label for="dcf-wacc">WACC · % <button class="q-btn" type="button" aria-label="WACC" data-title="WACC" data-desc="Średni ważony koszt kapitału używany do dyskontowania prognoz i wartości rezydualnej."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></label><input id="dcf-wacc" type="number" step="any" value="10" /></div>
+              <div class="r-field"><label for="dcf-terminal">g terminalny · % <button class="q-btn" type="button" aria-label="Wzrost terminalny" data-title="g terminalny" data-desc="Długoterminowe tempo wzrostu po okresie prognozy; musi być niższe od WACC."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></label><input id="dcf-terminal" type="number" step="any" value="2.5" /></div>
+              <div class="r-field"><label for="dcf-net-debt">Dług netto · mln <button class="q-btn" type="button" aria-label="Dług netto" data-title="Dług netto" data-desc="Dług oprocentowany pomniejszony o gotówkę; odejmowany od wartości przedsiębiorstwa."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></label><input id="dcf-net-debt" type="number" step="any" value="0" /></div>
+              <div class="r-field"><label for="dcf-shares">Liczba akcji · mln <button class="q-btn" type="button" aria-label="Liczba akcji" data-title="Liczba akcji" data-desc="Liczba akcji w milionach, używana do przeliczenia wartości kapitału na jedną akcję."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></label><input id="dcf-shares" type="number" step="any" value="100" /></div>
+            </div>
+            <div id="dcf-result" class="stocks-result"></div>
+            <div class="dcf-chart-pair"><div id="dcf-compare-chart" class="dcf-chart"></div><div id="dcf-value-breakdown-chart" class="dcf-chart"></div></div>
+            <div class="pane-bar"><span class="pane-title">Wrażliwość · WACC × g1</span></div>
+            <div id="dcf-sensitivity" class="stocks-scroll"></div>
+          </div>
+        </div>
+        <div class="stocks-lab-panel">
+          <div class="pane-bar"><div class="pane-title-group"><span class="pane-title">02 · Reverse DCF</span><button class="q-btn" type="button" aria-label="Reverse DCF" data-title="Reverse DCF" data-desc="Szacuje tempo wzrostu przychodów, które przy pozostałych założeniach uzasadnia bieżącą kapitalizację."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></div></div>
+          <div class="stocks-form">
+            <p class="stocks-inline-note">Rozwiązuje numerycznie tempo wzrostu przychodów implikowane przez bieżącą kapitalizację, przy stałej marży EBIT i WACC z kalkulatora.</p>
+            <div id="reverse-dcf-result" class="stocks-result"></div>
+            <div id="reverse-dcf-chart" class="dcf-chart"></div>
+            <div id="reverse-dcf-interpretation" class="dcf-interpretation"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="term-view" data-view="cycle" role="tabpanel">
+      <div class="pane-bar"><div class="pane-title-group"><span class="pane-title">Cykl koniunkturalny Polski</span><span id="cycle-phase" class="stocks-pill"></span></div><span id="cycle-as-of" class="mono text-muted"></span></div>
+      <div class="cycle-view-tabs" id="cycle-view-tabs">
+        <button class="stocks-action is-active" data-cycle-view="clock" type="button">Zegar 4-ćwiartkowy</button>
+        <button class="stocks-action" data-cycle-view="timeline" type="button">Przebieg w czasie</button>
+      </div>
+      <div class="stocks-chart-grid">
+        <div class="stocks-chart-panel"><div class="pane-bar"><span id="cycle-chart-title" class="pane-title">Zegar cyklu · poziom × momentum</span></div><div id="cycle-clock-chart" class="stocks-chart"></div><div id="cycle-date-markers" class="cycle-date-markers"></div><div id="cycle-chart" class="stocks-chart hidden"></div></div>
+        <div class="stocks-chart-panel">
+          <div class="pane-bar"><span class="pane-title">Nastawienie sektorowe</span></div>
+          <div id="cycle-sectors" class="stocks-form"></div>
+        </div>
+      </div>
+      <div id="cycle-explanation" class="cycle-explanation"></div>
+      <div class="pane-bar"><span class="pane-title">Rejestr krótkiej sprzedaży · KNF</span><span id="shorts-count" class="mono text-muted"></span></div>
+      <div id="shorts-table" class="term-table-wrap"></div>
+      <div class="pane-bar"><div class="pane-title-group"><span class="pane-title">Audyt backtestu point-in-time</span><button class="q-btn" type="button" aria-label="Ograniczenia backtestu" data-title="Ograniczenia backtestu" data-desc="Wyniki audytu PIT zależą od dostępnych obserwacji i jawnych filtrów. Historyczna skuteczność nie gwarantuje przyszłych rezultatów."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button></div></div>
+      <div id="backtest-summary" class="term-kpi-strip stocks-kpi-strip"></div>
+      <div class="stocks-chart-grid">
+        <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">Zwroty kwintyli · FV Pro</span></div><div id="quintile-chart" class="stocks-chart stocks-chart-short"></div></div>
+        <div class="stocks-chart-panel"><div class="pane-bar"><span class="pane-title">Wyniki według ratingu</span></div><div id="rating-chart" class="stocks-chart stocks-chart-short"></div></div>
+      </div>
+      <div class="stocks-detail-panels">
+        <div class="stocks-data-panel"><div class="pane-bar"><span class="pane-title">GATED_OK VS RAW_ALL</span></div><div id="backtest-comparison" class="stocks-scroll"></div></div>
+        <div class="stocks-data-panel"><div class="pane-bar"><span class="pane-title">ZASTRZEŻENIA</span></div><div id="backtest-caveats" class="stocks-form"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="fv-help-dialog" class="fv-dialog" aria-labelledby="fv-help-title">
+    <form method="dialog"><button class="stocks-action" aria-label="Zamknij" type="submit">Zamknij ×</button></form>
+    <h2 id="fv-help-title">Jak działa FV Pro?</h2>
+    <p>FV Std to wycena bazowa, a FV Pro uwzględnia dodatkowo wpływ cyklu i scenariuszy modelu. Wynik zależy od danych i założeń, nie jest gwarancją ani rekomendacją.</p>
+    <h3>DCF i mnożniki</h3>
+    <p>Model spółek niefinansowych łączy trzyfazowy DCF (prognoza przepływów, wygasanie wzrostu, wartość rezydualna) z mnożnikami P/E i EV/EBIT. Waga DCF maleje przy dużym udziale wartości rezydualnej.</p>
+    <p>FCFF ≈ EBIT × (1 − podatek) − reinwestycje<br>EV ≈ Σ FCFF<sub>t</sub> / (1 + WACC)<sup>t</sup> + TV / (1 + WACC)<sup>5</sup><br>TV ≈ NOPAT<sub>6</sub> × (1 − g / ROIC) / (WACC − g)</p>
+    <h3>Reverse DCF i banki</h3>
+    <p>Reverse DCF szuka wzrostu lub marży uzasadniających cenę rynkową przy pozostałych założeniach modelu. Dla banków stosowany jest m.in. model zysku rezydualnego: RI = zysk netto − koszt kapitału × wartość księgowa.</p>
+    <h3>Monte Carlo i margines bezpieczeństwa</h3>
+    <p>Symulacje zmieniają założenia i pokazują rozkład wycen; prawdopodobieństwo FV &gt; kurs jest prawdopodobieństwem w modelu. Strefa MoS to 80–86% dzisiejszego FV Pro. FV 12M uwzględnia koszt kapitału i ewentualną dywidendę, dlatego nie jest tym samym co FV dziś.</p>
+  </dialog>
+  <footer class="term-legal-footer">
+    <span>HETMAN // MATERIAŁ EDUKACYJNY I ANALITYCZNY — NIE STANOWI REKOMENDACJI INWESTYCYJNEJ.</span>
+    <a href="https://github.com/tomaszwozniak23/hetman/issues" target="_blank" rel="noopener noreferrer">Zgłoś błędne dane ↗</a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/cdn/perspective-viewer.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-datagrid@2.10.1/dist/cdn/perspective-viewer-datagrid.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-d3fc@2.10.1/dist/cdn/perspective-viewer-d3fc.js"></script>
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script type="module" src="js/stocks.js?v=14"></script>
+</body>
+</html>

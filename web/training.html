@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurs maklerski — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=35" />
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Szkolenia</span>
+    </div>
+  </header>
+
+  <main class="term-workspace training-workspace">
+    <section class="training-hero">
+      <div>
+        <p class="eyebrow">Akademia HETMAN</p>
+        <h1>Szkolenia</h1>
+        <p class="training-disclaimer">Autorskie kursy i praktyczne laboratoria rynków finansowych.</p>
+      </div>
+    </section>
+    <section class="training-course-card">
+      <div class="training-course-icon" aria-hidden="true">01</div>
+      <div class="training-course-copy">
+        <span class="training-course-label">Kurs maklerski · 10 modułów</span>
+        <h2>Kurs Maklerski — Kompletna ścieżka od podstaw do egzaminu</h2>
+        <p>Autorski program obejmujący instrumenty, matematykę finansową, wycenę, ryzyko portfela, obrót giełdowy i etykę. Lekcje, laboratoria, zadania, decyzje i próbny egzamin.</p>
+        <div class="training-course-progress"><span id="catalog-progress-bar"></span></div>
+        <small id="catalog-progress-text">Twój postęp jest zapisywany lokalnie w tej przeglądarce.</small>
+      </div>
+      <a class="training-primary-button" href="#program-kursu">Zobacz program <span aria-hidden="true">→</span></a>
+    </section>
+    <section class="training-syllabus" id="program-kursu">
+      <p class="eyebrow">Ścieżka nauki · teoria i praktyka</p>
+      <h2>Program kursu</h2>
+      <p>Każdy poziom łączy teorię i wzory z laboratorium, dwoma zadaniami, dwoma decyzjami i testem zaliczeniowym. Fiszki i egzamin próbny pomagają w powtórce.</p>
+      <div id="catalog-syllabus"></div>
+      <a class="training-primary-button" href="broker_course.html">Rozpocznij / Kontynuuj kurs →</a>
+    </section>
+    <section class="training-upcoming" aria-label="Planowane kursy">
+      <span>Następne kursy</span>
+      <span aria-disabled="true">Obligacje · Planowane</span>
+      <span aria-disabled="true">Analiza fundamentalna · Planowane</span>
+      <span aria-disabled="true">Zarządzanie portfelem · Planowane</span>
+    </section>
+  </main>
+
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script type="module" src="js/training.js?v=4"></script>
+</body>
+</html>

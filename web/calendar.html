@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Harmonogram rynkowy — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=35" />
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left"><a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a><span class="cmd-sep">/</span><span class="cmd-module">Harmonogram</span></div>
+  </header>
+  <main class="calendar-shell">
+    <div class="calendar-heading"><div><p class="calendar-eyebrow">HETMAN / MARKET SCHEDULE</p><h1>Harmonogram rynkowy</h1><p>Oficjalne kalendarze, daty z lokalnych danych i własne wpisy. Bez prognozowania terminów.</p></div><button id="calendar-add" class="cal-primary" type="button">+ Dodaj wydarzenie</button></div>
+    <div id="calendar-status" class="calendar-status" role="status" aria-live="polite">Ładowanie źródeł…</div>
+    <nav class="cal-main-tabs" aria-label="Źródło kalendarza"><button type="button" class="is-active" data-calendar-tab="local">Kalendarz Hetman</button><button type="button" data-calendar-tab="tradingview">Kalendarz ekonomiczny · TradingView Live ↗</button></nav>
+    <section id="calendar-local">
+      <div class="calendar-grid">
+        <div class="calendar-main">
+          <div class="cal-source-note"><strong>Lokalne dane + wpisy użytkownika</strong> · Pole <code>filing_date</code> może oznaczać koniec okresu, a nie faktyczną datę publikacji. Daty wykupu bez potwierdzonego pochodzenia są pomijane. Przypomnienia są oznaczeniem, nie powiadomieniem systemowym.</div>
+          <div class="cal-toolbar">
+            <label>Szukaj<input id="cal-search" type="search" placeholder="Spółka, ticker, wydarzenie…" /></label>
+            <label>Ważność<select id="cal-importance"><option value="">Wszystkie</option><option>Wysoka</option><option>Średnia</option><option>Niska</option></select></label>
+            <label>Zakres<select id="cal-range"><option value="all" selected>Wszystkie</option><option value="upcoming">Nadchodzące</option><option value="month">Ten miesiąc</option><option value="history">Historia</option></select></label>
+            <label class="cal-check"><input id="cal-portfolio" type="checkbox" /> Tylko mój portfel i ulubione</label>
+          </div>
+          <div id="cal-symbol-filter" class="cal-symbol-filter" hidden><span id="cal-symbol-label"></span><button id="cal-symbol-clear" type="button">Wyczyść ticker ×</button></div>
+          <div id="cal-categories" class="cal-categories" aria-label="Kategorie"></div>
+          <div class="cal-actions">
+            <div class="cal-view-tabs" role="group" aria-label="Widok kalendarza"><button class="is-active" type="button" data-cal-view="month">Miesiąc</button><button type="button" data-cal-view="list">Lista</button><button type="button" data-cal-view="timeline">Oś czasu</button></div>
+            <div class="cal-export"><button id="cal-export-ics" type="button">Eksport .ics</button><details class="cal-backup-tools"><summary>Kopia zapasowa</summary><button id="cal-export-json" type="button">Eksport JSON</button><button id="cal-import-button" type="button">Import JSON</button><input id="cal-import" type="file" accept=".json,application/json" hidden /></details></div>
+          </div>
+          <div id="cal-month-nav" class="cal-month-nav"><button id="cal-prev" type="button" aria-label="Poprzedni miesiąc">‹</button><strong id="cal-month-title"></strong><button id="cal-next" type="button" aria-label="Następny miesiąc">›</button><button id="cal-today" type="button">Dziś</button></div>
+          <div id="cal-content" aria-live="polite"></div>
+          <section id="cal-agenda" class="cal-agenda" aria-label="Chronologiczna agenda">
+            <div class="cal-agenda-heading"><h2>Chronologiczna agenda</h2><span id="cal-agenda-count"></span></div>
+            <div id="cal-agenda-content"></div>
+          </section>
+        </div>
+        <aside class="cal-aside"><div class="cal-aside-head"><span>NAJBLIŻSZE</span><strong>Nadchodzące 30 dni</strong><small>Wpisy użytkownika i potwierdzone wykupy z aktywnego portfela; także zaległe z ostatnich 30 dni.</small></div><div id="cal-upcoming"></div></aside>
+      </div>
+    </section>
+    <section id="calendar-tradingview" class="cal-widget-panel" hidden>
+      <h2>Kalendarz ekonomiczny TradingView</h2><p>Źródło zewnętrzne TradingView; wymaga połączenia z internetem. Dane widżetu nie są importowane do kalendarza Hetman.</p>
+      <label>Ważność <select id="tv-importance"><option value="-1,0,1">Wszystkie</option><option value="0,1">Średnie i wysokie</option><option value="1">Tylko wysokie</option></select></label>
+      <div id="tv-widget-status" role="status"></div><div id="tv-widget" class="cal-tv-widget"></div>
+    </section>
+  </main>
+  <dialog id="cal-dialog" class="cal-dialog" aria-labelledby="cal-dialog-title">
+    <form id="cal-form">
+      <div class="cal-dialog-head"><div><span class="calendar-eyebrow">MÓJ HARMONOGRAM</span><h2 id="cal-dialog-title">Dodaj wydarzenie</h2></div><button id="cal-close" type="button" aria-label="Zamknij">×</button></div>
+      <input id="cal-id" type="hidden" />
+      <label>Tytuł<input id="cal-title" required maxlength="200" /></label>
+      <div class="cal-form-grid">
+        <label>Kategoria<select id="cal-category"></select></label>
+        <label>Ważność<select id="cal-level"><option>Wysoka</option><option selected>Średnia</option><option>Niska</option></select></label>
+        <label>Data<input id="cal-date" type="date" required /></label><label>Godzina (opcjonalna)<input id="cal-time" type="time" /></label>
+        <label>Ticker (opcjonalny)<input id="cal-ticker" list="cal-tickers" autocomplete="off" /><datalist id="cal-tickers"></datalist></label>
+        <label>Status przypomnienia<select id="cal-reminder"><option value="none">Bez przypomnienia</option><option value="planned">Do przypomnienia</option><option value="done">Przypomniano</option></select></label>
+      </div>
+      <label>Notatka<textarea id="cal-note" rows="3" maxlength="4000"></textarea></label>
+      <label>URL źródła (opcjonalny)<input id="cal-url" type="url" placeholder="https://…" /></label>
+      <div class="cal-dialog-actions"><button type="button" id="cal-cancel">Anuluj</button><button type="submit" class="cal-primary">Zapisz wydarzenie</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script type="module" src="js/calendar.js?v=5"></script>
+</body>
+</html>

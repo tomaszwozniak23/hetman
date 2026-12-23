@@ -1,4 +1,4 @@
-"""Katalog typow obligacji oraz hierarchia dlugu bankowego w jezyku polskim."""
+"""Katalog 9 typów obligacji (z profilem ryzyka i źródłami naukowymi) oraz hierarchia MREL."""
 
 from __future__ import annotations
 
@@ -15,6 +15,9 @@ class BondEducationEntry:
     formula_label: str
     simple_example: str
     risk_note: str
+    risk_types: tuple[tuple[str, str], ...] = ()  # (nazwa ryzyka, poziom: Niskie / Srednie / Wysokie)
+    academic_sources: tuple[tuple[str, str], ...] = ()  # (etykieta zrodla, URL)
+    lab_target: str = "fixed"  # fixed | frn | convertible | cat
 
 
 @dataclass(frozen=True)
@@ -25,157 +28,253 @@ class BankDebtTier:
     safety_label: str
     description: str
     catalyst_note: str
+    filter_segment: str = "bank"
 
 
 BOND_TYPES_CATALOG: tuple[BondEducationEntry, ...] = (
     BondEducationEntry(
         id="treasury_retail",
-        name="Obligacje skarbowe (panstwowe)",
-        category="Emitent: Skarb Panstwa",
-        market_availability_pl="Pelna dostepnosc (MF detaliczne + hurtowe na Catalyst/TBSP)",
+        name="Obligacje skarbowe (państwowe)",
+        category="Emitent: Skarb Państwa",
+        market_availability_pl="Pełna dostępność (MF detaliczne + hurtowe na Catalyst/TBSP)",
         plain_explanation=(
-            "Pozyczasz pieniadze bezposrednio panstwu polskiemu na z gory okreslony czas. "
-            "W zamian otrzymujesz odsetki (stale, zmienne lub zalezne od inflacji), a na koncu "
-            "zwrot calego pozyczonego kapitalu."
+            "Pożyczasz pieniądze bezpośrednio państwu polskiemu na z góry określony czas. "
+            "W zamian otrzymujesz odsetki (stałe, zmienne lub zależne od inflacji), a na końcu "
+            "zwrot całego pożyczonego kapitału."
         ),
-        formula_label="Zysk realny = (1 + r_netto) / (1 + inflacja) - 1",
+        formula_label="r_realna = (1 + r_netto) / (1 + inflacja) - 1",
         simple_example=(
-            "Kupujesz 10 sztuk 3-letnich TOS po 100 zl (razem 1 000 zl) na 6% rocznie z kapitalizacja. "
-            "Po 3 latach masz 1 191,02 zl brutto, czyli po 19% podatku Belki 1 154,72 zl (na IKE cale 1 191,02 zl)."
+            "Kupujesz 10 sztuk 3-letnich TOS po 100 zł (1 000 zł) na 5,15% z kapitalizacją roczną. "
+            "Po 3 latach otrzymujesz 1 162,59 zł brutto (1 131,70 zł netto po podatku Belki lub 1 162,59 zł na IKE)."
         ),
-        risk_note="Najnizsze ryzyko kredytowe w kraju (gwarancja calego majatku Skarbu Panstwa). Glowne ryzyko to inflacja i wahania stop procentowych (w hurtowych).",
+        risk_note="Najniższe ryzyko kredytowe w kraju (gwarancja Skarbu Państwa). Główne ryzyka to inflacja oraz wahania stóp w seriach hurtowych.",
+        risk_types=(
+            ("Kredytowe", "Niskie"),
+            ("Inflacji", "Średnie"),
+            ("Stopy % (hurtowe)", "Średnie"),
+            ("Płynności", "Niskie"),
+        ),
+        academic_sources=(
+            ("Ministerstwo Finansów — Listy emisyjne", "https://www.obligacjeskarbowe.pl/"),
+            ("K. Jajuga, T. Jajuga — Inwestycje (PWN)", "https://ksiegarnia.pwn.pl/"),
+        ),
+        lab_target="fixed",
     ),
     BondEducationEntry(
         id="municipal",
         name="Obligacje komunalne (gmin i miast)",
-        category="Emitent: Jednostki Samorzadu Terytorialnego (JST)",
-        market_availability_pl="Ograniczona plynnosc detaliczna (wybrane serie na Catalyst, glownie emisje pod banki)",
+        category="Emitent: Jednostki Samorządu Terytorialnego (JST)",
+        market_availability_pl="Ograniczona płynność detaliczna (wybrane serie na Catalyst)",
         plain_explanation=(
-            "Pozyczasz pieniadze gminie, miastu lub powiatowi â€” np. na budowe drog, szkol czy sieci wodociagowej. "
-            "Samorzady podlegaja rygorystycznemu nadzorowi Regionalnych Izb Obrachunkowych (RIO) i maja ustawowe limity zadluzenia."
+            "Pożyczasz pieniądze gminie, miastu lub powiatowi — np. na drogi, szkoły czy sieć wodociągową. "
+            "Samorządy podlegają rygorystycznemu nadzorowi Regionalnych Izb Obrachunkowych (RIO) i ustawowym limitom zadłużenia."
         ),
-        formula_label="Oprocentowanie = WIBOR 6M (lub POLSTR) + marza gminy",
+        formula_label="Kupon = Stawka referencyjna (WIBOR 6M / POLSTR) + marża JST",
         simple_example=(
-            "Miasto emituje obligacje na WIBOR 6M + 1,10% marzy. Przy WIBOR 5,80% roczny kupon wynosi 6,90%, "
-            "a przy nominale 1 000 zl polroczna wyplata to ok. 34,50 zl brutto."
+            "Miasto emituje obligacje na WIBOR 6M + 1,15% marży. Przy stawce 4,00% roczny kupon wynosi 5,15%, "
+            "czyli półroczna wypłata od 1 000 zł nominału to ok. 25,75 zł brutto."
         ),
-        risk_note="Ryzyko niewyplacalnosci jest bardzo niskie, ale na rynku wtornym Catalyst bywa malo ofert â€” trudniej je szybko sprzedac przed terminem.",
+        risk_note="Bardzo niskie ryzyko niewypłacalności, ale na rynku wtórnym Catalyst bywa mało ofert — wysokie ryzyko płynności.",
+        risk_types=(
+            ("Kredytowe", "Niskie"),
+            ("Płynności (Catalyst)", "Wysokie"),
+            ("Stopy % (FRN)", "Niskie"),
+            ("Reinwestycji", "Średnie"),
+        ),
+        academic_sources=(
+            ("Ustawa o finansach publicznych (art. 243 — limit długu JST)", "https://isap.sejm.gov.pl/"),
+            ("GPW Catalyst — Obligacje komunalne", "https://gpwcatalyst.pl/notowania-obligacji-obligacje-komunalne"),
+        ),
+        lab_target="frn",
     ),
     BondEducationEntry(
         id="corporate",
-        name="Obligacje przedsiebiorstw (korporacyjne)",
-        category="Emitent: Spolki prywatne i publiczne",
-        market_availability_pl="Szeroki rynek na Catalyst (wymagana kontrola plynnosci i zabezpieczen)",
+        name="Obligacje przedsiębiorstw (korporacyjne)",
+        category="Emitent: Spółki prywatne i publiczne",
+        market_availability_pl="Szeroki rynek na Catalyst (konieczna analiza bilansu i płynności)",
         plain_explanation=(
-            "Pozyczasz pieniadze konkretnej firmie (np. deweloperowi, firmie windykacyjnej czy przemyslowej). "
-            "W zamian za wyzsze ryzyko niz w Skarbie Panstwa otrzymujesz wyzsza marze ponad stawke rynkowa."
+            "Pożyczasz pieniądze konkretnej firmie (deweloperowi, spółce windykacyjnej, energetycznej). "
+            "Wyższa marża ponad stawkę rynkową jest wynagrodzeniem za ryzyko kredytowe emitenta."
         ),
-        formula_label="Cena brudna = Cena czysta + Narosle odsetki (AI)",
+        formula_label="Cena brudna = Cena czysta + AI | Implikowane PD = Spread / (1 - Recovery)",
         simple_example=(
-            "Kupujesz obligacje spolki z kuponem WIBOR 6M + 3,80% po kursie czystym 100,50% w polowie okresu odsetkowego. "
-            "Placisz sprzedajacemu 1 005 zl plus odsetki narosle za minione dni, a na koniec okresu dostajesz caly kupon."
+            "Obligacja z marżą 4,0 p.p. ponad skarbówki przy założeniu 40% odzysku (Recovery) implikuje "
+            "rynkowe roczne prawdopodobieństwo niewypłacalności ok. 6,67%."
         ),
-        risk_note="Ryzyko kredytowe zalezy od kondycji firmy i jakosci zabezpieczen (hipoteka, zastaw, kowenanty). Zawsze sprawdzaj date ostatniej transakcji.",
+        risk_note="Kluczowe są kowenanty (Net Debt/EBITDA, LTV), zabezpieczenia oraz płynność arkusza. Wysoki YTM przy cenie 75% to sygnał ostrzegawczy, nie okazja.",
+        risk_types=(
+            ("Kredytowe (Default)", "Wysokie"),
+            ("Płynności", "Średnie"),
+            ("Przedterminowego wykupu (Call)", "Średnie"),
+            ("Stopy % (zmienny kupon)", "Niskie"),
+        ),
+        academic_sources=(
+            ("F. J. Fabozzi — Bond Markets, Analysis, and Strategies", "https://mitpress.mit.edu/"),
+            ("Ustawa o obligacjach z 15 stycznia 2015 r. (ISAP)", "https://isap.sejm.gov.pl/"),
+        ),
+        lab_target="frn",
     ),
     BondEducationEntry(
         id="bank",
-        name="Obligacje bankow",
+        name="Obligacje banków",
         category="Emitent: Banki komercyjne i hipoteczne",
-        market_availability_pl="Obecne na Catalyst (szczegolnie serie podporzadkowane Tier 2 i listy zastawne)",
+        market_availability_pl="Obecne na Catalyst (szczególnie Tier 2 i listy zastawne)",
         plain_explanation=(
-            "Banki emituja obligacje, by finansowac akcje kredytowa oraz spelniac wymogi kapitalowe (MREL). "
-            "Dwie obligacje tego samego banku moga miec zupelnie inne ryzyko w zaleznosci od kolejnosci zaspokajania w razie kryzysu."
+            "Banki emitują obligacje pod akcję kredytową oraz wymogi kapitałowe MREL. "
+            "Ryzyko zależy przede wszystkim od miejsca serii w hierarchii zaspokajania (bail-in)."
         ),
-        formula_label="Rentownosc = Stopa bazowa + premia za pozycje w hierarchii splaty",
+        formula_label="Rentowność = Stopa bazowa + premia za pozycję w hierarchii MREL",
         simple_example=(
-            "Obligacja podporzadkowana (Tier 2) tego samego banku placi wyraznie wyzszy kupon niz jego zwykly dlug "
-            "(Senior Preferred), poniewaz w razie przymusowej restrukturyzacji (bail-in) szybciej absorbuje straty."
+            "Obligacja podporządkowana (Tier 2) płaci wyższy kupon niż Senior Preferred tego samego banku, "
+            "ponieważ w przymusowej restrukturyzacji szybciej absorbuje straty."
         ),
-        risk_note="Kluczowa jest klasa dlugu w piramidzie MREL â€” nigdy nie porownuj samej wysokosci kuponu bez sprawdzenia statusu papieru.",
+        risk_note="Zawsze sprawdzaj status emisji w piramidzie MREL (SP / SNP / Tier 2 / AT1) oraz współczynnik kapitałowy CET1 banku.",
+        risk_types=(
+            ("Bail-in / Umorzenia (MREL)", "Średnie"),
+            ("Kredytowe (sektorowe)", "Średnie"),
+            ("Płynności", "Średnie"),
+            ("Stopy % (FRN)", "Niskie"),
+        ),
+        academic_sources=(
+            ("BFG — Przymusowa restrukturyzacja i wymogi MREL (BRRD II)", "https://www.bfg.pl/"),
+            ("KNF — Nadzór nad sektorem bankowym", "https://www.knf.gov.pl/"),
+        ),
+        lab_target="frn",
     ),
     BondEducationEntry(
         id="covered_bond",
         name="List zastawny (Covered Bond)",
-        category="Instrument zabezpieczony â€” Banki hipoteczne",
+        category="Instrument zabezpieczony — Banki hipoteczne",
         market_availability_pl="Notowane na Catalyst (PKO BH, mBank Hipoteczny, Pekao BH, ING BH)",
         plain_explanation=(
-            "Najbezpieczniejszy rodzaj obligacji bankowej. Wyplacany jest przez wyspecjalizowany bank hipoteczny "
-            "i zabezpieczony podwojnie: zarowno majatkiem samego banku, jak i wydzielona pula kredytow hipotecznych."
+            "Najbezpieczniejszy instrument dłużny banku. Posiada podwójny regres: zabezpiecza go wyodrębniona "
+            "pula kredytów hipotecznych w rejestrze zabezpieczeń oraz cały majątek banku hipotecznego."
         ),
-        formula_label="Podwojny regres: pula wierzytelnosci hipotecznych + bilans banku",
+        formula_label="Podwójny regres: Rejestr zabezpieczeń hipotecznych + Bilans banku",
         simple_example=(
-            "Nawet w przypadku upadlosci banku hipotecznego pula kredytow z rejestru zabezpieczen jest wylaczona "
-            "z masy upadlosciowej i sluzy w pierwszej kolejnosci splacie posiadaczy listow zastawnych."
+            "W razie upadłości banku hipotecznego pula kredytów hipotecznych jest wyłączona z masy upadłościowej "
+            "i w pierwszej kolejności służy spłacie posiadaczy listów zastawnych."
         ),
-        risk_note="Bardzo wysokie bezpieczenstwo oznacza zwykle nizsza marze niz w zwyklych obligacjach bankowych czy korporacyjnych.",
+        risk_note="Wyłączone z procedury bail-in — niskie ryzyko oznacza jednak niższą marżę niż w zwykłych obligacjach bankowych.",
+        risk_types=(
+            ("Kredytowe", "Niskie"),
+            ("Bail-in", "Niskie"),
+            ("Rynku nieruchomości (LTV)", "Niskie"),
+            ("Płynności", "Średnie"),
+        ),
+        academic_sources=(
+            ("Ustawa o listach zastawnych i bankach hipotecznych (ISAP)", "https://isap.sejm.gov.pl/"),
+            ("European Covered Bond Council (ECBC Fact Book)", "https://coveredbondlabel.com/"),
+        ),
+        lab_target="frn",
     ),
     BondEducationEntry(
         id="convertible",
         name="Obligacja zamienna na akcje (Convertible)",
-        category="Instrument hybrydowy (dlug + opcja na akcje)",
-        market_availability_pl="Niszowe na GPW â€” w Hetmanie dostepny pelny kalkulator wyceny i premii",
+        category="Instrument hybrydowy (dług + opcja kupna akcji)",
+        market_availability_pl="Niszowe na GPW — pełny kalkulator i wykres wypłaty w Laboratorium",
         plain_explanation=(
-            "Klasyczna obligacja z wbudowanym prawem (nie obowiazkiem) do zamiany jej na akcje emitenta po z gory "
-            "ustalonym przeliczniku. Jesli kurs akcji mocno wzrosnie â€” zarabiasz jak akcjonariusz; jesli spadnie â€” "
-            "zostajesz przy bezpieczniejszej obligacji i jej wykupie."
+            "Obligacja z wbudowanym prawem do zamiany na akcje emitenta po ustalonym parytecie. "
+            "Gdy akcje rosną — partycypujesz w zyskach; gdy spadają — chroni Cię podłoga zwykłej obligacji."
         ),
-        formula_label="Wartosc konwersji = Parytet zamiany * Kurs akcji",
+        formula_label="Wartość konwersji = Parytet × Kurs akcji | Premia = (Cena - W_konw) / W_konw",
         simple_example=(
-            "Obligacja o nominale 1 000 zl daje prawo zamiany na 20 akcji (cena konwersji 50 zl). "
-            "Gdy kurs akcji wzrosnie do 65 zl, wartosc samej konwersji to 1 300 zl."
+            "Nominał 1 000 zł, parytet 20 akcji (cena konwersji 50 zł). Przy kursie 65 zł wartość konwersji to 1 300 zł; "
+            "przy spadku kursu do 30 zł zostajesz przy wykupie 1 000 zł."
         ),
-        risk_note="Za prawo do konwersji placisz nizszym kuponem odsetkowym niz przy zwyklej obligacji tej samej firmy.",
+        risk_note="Niższy kupon odsetkowy w zamian za opcję zamiany oraz ryzyko rozwodnienia kapitału i kredytowe emitenta.",
+        risk_types=(
+            ("Rynkowe (kurs akcji)", "Średnie"),
+            ("Kredytowe", "Średnie"),
+            ("Zmienności (Vega)", "Średnie"),
+            ("Płynności", "Wysokie"),
+        ),
+        academic_sources=(
+            ("J. C. Hull — Options, Futures, and Other Derivatives", "https://www-2.rotman.utoronto.ca/~hull/"),
+            ("Ustawa o obligacjach (art. 19 — obligacje zamienne)", "https://isap.sejm.gov.pl/"),
+        ),
+        lab_target="convertible",
     ),
     BondEducationEntry(
         id="put_call",
-        name="Obligacja z opcja wczesniejszego wykupu (Put / Call)",
-        category="Instrument z wbudowana opcja",
-        market_availability_pl="Opcja Call powszechna na Catalyst; Put warunkowy (kowenanty) lub detaliczny wykup MF",
+        name="Obligacja z opcją wykupu (Put / Call)",
+        category="Instrument z wbudowaną opcją",
+        market_availability_pl="Call powszechny na Catalyst; Put warunkowy (kowenanty) lub detaliczny wykup MF",
         plain_explanation=(
-            "Opcja Put daje obligatariuszowi prawo zazadania wczesniejszej splaty (korzystne dla inwestora â€” chroni przed "
-            "wzrostem stop lub pogorszeniem sytuacji firmy). Opcja Call daje to prawo emitentowi (korzystne dla firmy â€” "
-            "moze refinansowac dlug taniej, gdy stopy spadna)."
+            "Opcja Put daje inwestorowi prawo żądania wcześniejszego wykupu (ochrona przed wzrostem stóp). "
+            "Opcja Call daje to prawo emitentowi (firma spłaca dług wcześniej, gdy stopy spadną)."
         ),
-        formula_label="YTP / YTC = stopa zwrotu liczona do najblizszej daty opcji Put lub Call",
+        formula_label="YTW = min(YTM, YTC) — konserwatywna rentowność przy opcji Call",
         simple_example=(
-            "Spolka emituje obligacje 4-letnie z opcja Call po 2 latach po cenie 101% nominalu. "
-            "Jesli stopy mocno spadna, spolka wykupi je wczesniej â€” dlatego obok YTM zawsze liczymy YTC."
+            "Obligacja notowana po 104% nominału z opcją Call za 2 lata po 101% ma YTC znacznie niższe niż YTM — "
+            "inwestor musi wyceniać papier przez YTW (Yield to Worst)."
         ),
-        risk_note="Przy opcji Call ogranicza sie Twoj maksymalny zysk ze spadku stop; przy opcji Put zyskujesz dodatkowa poduszke bezpieczenstwa.",
+        risk_note="Opcja Call wprowadza ujemną wypukłość (negative convexity) i ryzyko reinwestycji przy spadających stopach.",
+        risk_types=(
+            ("Reinwestycji (Call)", "Wysokie"),
+            ("Ujemnej wypukłości", "Średnie"),
+            ("Kredytowe", "Średnie"),
+            ("Stopy %", "Średnie"),
+        ),
+        academic_sources=(
+            ("CFA Institute — Fixed Income Valuation (YTC / YTP / OAS)", "https://www.cfainstitute.org/"),
+            ("F. J. Fabozzi — Valuation of Fixed Income Securities", "https://mitpress.mit.edu/"),
+        ),
+        lab_target="fixed",
     ),
     BondEducationEntry(
         id="revenue",
         name="Obligacja przychodowa (Revenue Bond)",
         category="Instrument projektowy (art. 24-29 Ustawy o obligacjach)",
-        market_availability_pl="Rzadkie w obrocie detalicznym (glownie spolki komunalne i infrastrukturalne)",
+        market_availability_pl="Rzadkie w detalu (spółki komunalne, wodociągi, transport)",
         plain_explanation=(
-            "Splata odsetek i kapitalu pochodzi przede wszystkim z przychodow konkretnego przedsiÄ™wziecia "
-            "(np. spalarni odpadow, sieci wodociagowej, linii tramwajowej). Posiadacze tych obligacji maja "
-            "pierwszenstwo do pieniedzy wygenerowanych przez dany projekt przed innymi wierzycielami."
+            "Spłata odsetek i kapitału pochodzi z przychodów konkretnego przedsiÄ™wzięcia infrastrukturalnego. "
+            "Obligatariusze mają pierwszeństwo zaspokojenia ze środków na wydzielonym rachunku projektu."
         ),
-        formula_label="DSCR = Przeplywy operacyjne projektu / Obsluga dlugu (odsetki + kapital)",
+        formula_label="DSCR = Przepływy operacyjne projektu / (Odsetki + Raty kapitałowe)",
         simple_example=(
-            "Miejskie zaklady wodociagowe emituja obligacje przychodowe zabezpieczone wplywami z taryf za wode. "
-            "Srodki te trafiaja na wydzielony rachunek obslugi obligacji."
+            "Miejskie wodociągi emitują obligacje przychodowe obsługiwane z opłat taryfowych za wodę, "
+            "utrzymując wskaźnik pokrycia obsługi długu DSCR powyżej 1,3x."
         ),
-        risk_note="Odpowiedzialnosc emitenta moze byc ograniczona wylacznie do przychodow i majatku przedsiewziecia â€” kluczowa jest analiza stabilnosci popytu.",
+        risk_note="Odpowiedzialność emitenta bywa ograniczona wyłącznie do majątku i przychodów projektu — kluczowe jest ryzyko popytu i regulacji taryf.",
+        risk_types=(
+            ("Projektowe / Operacyjne", "Średnie"),
+            ("Regulacyjne (taryfy)", "Średnie"),
+            ("Ograniczonego regresu", "Średnie"),
+            ("Płynności", "Wysokie"),
+        ),
+        academic_sources=(
+            ("Ustawa o obligacjach (Rozdział 3: Obligacje przychodowe)", "https://isap.sejm.gov.pl/"),
+            ("J. Sierak — Obligacje przychodowe w finansowaniu JST", "https://www.sgh.waw.pl/"),
+        ),
+        lab_target="fixed",
     ),
     BondEducationEntry(
         id="catastrophe",
         name="Obligacja katastrofowa (Cat Bond)",
         category="Instrument reasekuracyjny (rynek globalny, brak na GPW)",
-        market_availability_pl="Brak notowan na GPW â€” w Hetmanie dostepny symulator scenariusza",
+        market_availability_pl="Brak notowań na GPW — symulator profilu wypłaty w Laboratorium",
         plain_explanation=(
-            "Emitowana przez ubezpieczycieli w celu przeniesienia ryzyka ekstremalnych zdarzen (huragany, trzesienia ziemi) "
-            "na inwestorow. Placi bardzo wysoki kupon ponad stope wolna od ryzyka, ale jesli zdefiniowana katastrofa "
-            "przekroczy prog (trigger), inwestor traci czesc lub calosc kapitalu."
+            "Przenosi ryzyko ekstremalnych katastrof naturalnych (huragany, trzęsienia ziemi) z ubezpieczycieli na rynek kapitałowy. "
+            "Wysoki kupon w zamian za utratę części lub całości kapitału po przekroczeniu progu (triggera)."
         ),
-        formula_label="E[R] = (1 - p) * kupon - p * skala_straty",
+        formula_label="E[R] = (1 - p) × Kupon - p × Strata | Multiple = Spread / EL",
         simple_example=(
-            "Cat Bond placi 13% rocznie (5% stopa wolna + 8% premii za ryzyko) przy 3% rocznego prawdopodobienstwa "
-            "huraganu kasujacego 100% kapitalu. Oczekiwany zwrot to 9,61%, ale rozklad wynikow jest skrajnie asymetryczny."
+            "Spread 8% ponad stopę wolną przy oczekiwanej stracie EL = 3% daje mnożnik 2,67x. "
+            "Niska korelacja z GPW, ale skrajna asymetria straty w jednym zdarzeniu."
         ),
-        risk_note="Niska korelacja z gielda akcji, ale ogromne ryzyko ogonowe (tail risk) â€” w jednym zdarzeniu mozna stracic 100% kapitalu.",
+        risk_note="Ogromne ryzyko ogonowe (tail risk) i ryzyko modelu klimatycznego — wymaga szerokiej dywersyfikacji po regionach i typach zdarzeń.",
+        risk_types=(
+            ("Ogonowe (Tail Risk)", "Wysokie"),
+            ("Modelu katastroficznego", "Wysokie"),
+            ("Korelacji z rynkiem akcji", "Niskie"),
+            ("Płynności", "Średnie"),
+        ),
+        academic_sources=(
+            ("Artemis — Catastrophe Bond & ILS Market Statistics", "https://www.artemis.bm/"),
+            ("Swiss Re Institute — Insurance-Linked Securities Research", "https://www.swissre.com/institute/"),
+        ),
+        lab_target="cat",
     ),
 )
 
@@ -185,40 +284,45 @@ BANK_DEBT_HIERARCHY: tuple[BankDebtTier, ...] = (
         level=1,
         name="Listy zastawne (Covered Bonds)",
         short_name="Covered",
-        safety_label="Najwyzsze bezpieczenstwo",
-        description="Podwojne zabezpieczenie: rejestr kredytow hipotecznych + odpowiedzialnosc banku hipotecznego. Wylaczone z procedury bail-in.",
-        catalyst_note="Dostepne na Catalyst (m.in. PKO BH, mBank Hipoteczny, Pekao BH, ING BH).",
+        safety_label="Najwyższe bezpieczeństwo dłużne",
+        description="Podwójne zabezpieczenie: rejestr kredytów hipotecznych + odpowiedzialność banku hipotecznego. Wyłączone z procedury bail-in.",
+        catalyst_note="Catalyst: PKO BH, mBank Hipoteczny, Pekao BH, ING BH.",
+        filter_segment="bank",
     ),
     BankDebtTier(
         level=2,
-        name="Senior Preferred (Niepodporzadkowane uprzywilejowane)",
+        name="Senior Preferred (Uprzywilejowane)",
         short_name="SP",
-        safety_label="Wysokie bezpieczenstwo",
-        description="Standardowy, uprzywilejowany dlug niezabezpieczony banku. Splacany przed kategoria SNP i dlugiem podporzadkowanym.",
-        catalyst_note="Czestsze na rynku euroobligacji; na Catalyst pojawiaja sie wybrane serie.",
+        safety_label="Wysokie bezpieczeństwo",
+        description="Standardowy, uprzywilejowany dług niezabezpieczony banku. Spłacany przed kategorią SNP i długiem podporządkowanym.",
+        catalyst_note="Wybrane serie krajowe oraz szeroki rynek euroobligacji.",
+        filter_segment="bank",
     ),
     BankDebtTier(
         level=3,
-        name="Senior Non-Preferred (Niepodporzadkowane podporzadkowane ustawowo)",
+        name="Senior Non-Preferred (MREL)",
         short_name="SNP",
-        safety_label="Srednie ryzyko (MREL)",
-        description="Dlug emitowany pod wymogi MREL. W razie przymusowej restrukturyzacji banku pokrywa straty przed obligacjami Senior Preferred.",
-        catalyst_note="Glownie rynek instytucjonalny (wysokie nominaly) oraz wybrane serie krajowe.",
+        safety_label="Średnie ryzyko (MREL)",
+        description="Dług podporządkowany ustawowo pod wymogi MREL. W przymusowej restrukturyzacji absorbuje straty przed Senior Preferred.",
+        catalyst_note="Głównie emisje instytucjonalne i wybrane serie krajowe.",
+        filter_segment="bank",
     ),
     BankDebtTier(
         level=4,
-        name="Podporzadkowane (Tier 2)",
+        name="Podporządkowane (Tier 2)",
         short_name="Tier 2",
-        safety_label="Podwyzszone ryzyko",
-        description="Zaliczane do kapitalu uzupelniajacego banku. Wyzszy kupon kosztem dalekiej kolejnosci zaspokajania w razie problemow banku.",
-        catalyst_note="Popularne wsrod inwestorow indywidualnych na rynku Catalyst.",
+        safety_label="Podwyższone ryzyko",
+        description="Zaliczane do kapitału uzupełniającego banku. Wyższy kupon kosztem dalszej kolejności zaspokajania w razie upadłości.",
+        catalyst_note="Popularne wśród inwestorów indywidualnych na Catalyst.",
+        filter_segment="bank",
     ),
     BankDebtTier(
         level=5,
         name="Additional Tier 1 (AT1 / CoCo)",
         short_name="AT1",
-        safety_label="Najwyzsze ryzyko dluzne",
-        description="Obligacje wieczyste z mozliwoscia wstrzymania kuponu, trwalego umorzenia lub konwersji na akcje po spadku wspolczynnika kapitalowego banku.",
-        catalyst_note="Instrumenty dla inwestorow profesjonalnych; praktycznie poza detalem na GPW.",
+        safety_label="Najwyższe ryzyko dłużne",
+        description="Obligacje wieczyste z progiem CET1 (np. 5,125% lub 7%): możliwe wstrzymanie kuponu, trwałe umorzenie lub konwersja na akcje.",
+        catalyst_note="Instrumenty dla inwestorów profesjonalnych (poza detalem GPW).",
+        filter_segment="bank",
     ),
 )

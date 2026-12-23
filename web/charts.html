@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wykresy — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=40" />
+</head>
+<body class="app-revealed terminal-body chart-terminal-body">
+  <header class="cmd-bar chart-command-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Wykresy</span>
+    </div>
+  </header>
+
+  <main class="chart-terminal">
+    <section id="chart-toolbar" class="chart-topbar chart-toolbar" aria-label="Ustawienia wykresu">
+      <div class="chart-instrument-picker">
+        <button id="instrument-search-toggle" class="chart-symbol-button" type="button" aria-expanded="false" aria-controls="instrument-search-popup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+          <strong id="instrument-ticker">—</strong><span id="instrument-price">—</span><small id="instrument-change">—</small>
+        </button>
+        <div id="instrument-search-popup" class="chart-search-popup" hidden>
+          <label class="chart-group-select">Rynek<select id="instrument-group"><option value="all">Wszystkie instrumenty</option><option value="stocks">Akcje GPW</option><option value="etfs">ETF</option><option value="indices">Indeksy</option></select></label>
+          <label class="chart-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="instrument-search" type="search" autocomplete="off" placeholder="Ticker lub nazwa…" aria-label="Wyszukaj instrument" /></label>
+          <div class="chart-picker-meta"><span id="instrument-avatar" class="chart-instrument-avatar"></span><span id="instrument-name"></span><small id="instrument-source"></small><button id="instrument-favorite" class="chart-icon-button" type="button" aria-label="Dodaj do ulubionych">☆</button></div>
+          <div id="instrument-results" class="chart-instrument-results" role="listbox" aria-label="Wyniki wyszukiwania" hidden></div>
+        </div>
+      </div>
+      <div class="chart-toolbar-group chart-intervals" role="group" aria-label="Interwał">
+        <button class="chart-segment is-active" type="button" data-interval="1D">1D</button>
+        <button class="chart-segment" type="button" data-interval="1W">1W</button>
+        <button class="chart-segment" type="button" data-interval="1M">1M</button>
+      </div>
+      <details class="chart-menu chart-type-menu"><summary title="Typ wykresu" aria-label="Typ wykresu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M3 8h4v8H3zM13 3v18M11 6h4v6h-4zM21 3v18M19 11h4v7h-4z"/></svg></summary><div class="chart-menu-content">
+        <button class="chart-segment is-active" type="button" data-chart-type="candles">Świece</button><button class="chart-segment" type="button" data-chart-type="line">Linia</button><button class="chart-segment" type="button" data-chart-type="area">Obszar</button><button class="chart-segment" type="button" data-chart-type="heikin-ashi">Heikin Ashi</button><button class="chart-segment" type="button" data-chart-type="ohlc">Słupki OHLC</button>
+      </div></details>
+      <button id="open-indicators" class="chart-tool-button chart-primary-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h4l3-10 3 12 3-7h5"/></svg><span>Wskaźniki</span></button>
+      <button id="toggle-structure" class="chart-tool-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 13l4 2 7-9M15 6h4v4"/></svg><span>Struktura</span></button>
+      <button id="refresh-patterns" class="chart-tool-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 6l4 9 4-6 5 9M3 18h18"/></svg><span>Formacje</span></button>
+      <span class="chart-toolbar-spacer"></span>
+      <label class="chart-preset-select"><span class="chart-preset-label">Workspace</span><select id="chart-preset" aria-label="Presety i workspace">
+        <option value="clean">Czysty wykres</option>
+        <option value="trend">Trend</option>
+        <option value="momentum">Momentum</option>
+        <option value="mean-reversion">Powrót do średniej</option>
+        <option value="breakouts">Wybicia</option>
+        <option value="volume-quant">Wolumen &amp; VP</option>
+        <option value="smc-quant">SMC &amp; Quant</option>
+        <option value="swing">Swing Fibo + RSI + MACD</option>
+        <option value="profile">Profil Wolumenu + S/R</option>
+        <option value="patterns">Detektor Formacji</option>
+      </select></label>
+      <button id="save-chart-preset" class="chart-icon-button" type="button" title="Zapisz workspace" aria-label="Zapisz workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM7 3v6h9V3M7 21v-8h10v8"/></svg></button>
+      <button id="delete-chart-preset" class="chart-icon-button" type="button" disabled title="Usuń wybrany własny preset" aria-label="Usuń wybrany własny preset">×</button>
+      <button id="chart-fullscreen" class="chart-icon-button" type="button" aria-label="Pełny ekran" title="Pełny ekran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      <button id="watchlist-toggle" class="chart-icon-button" type="button" aria-expanded="true" aria-controls="chart-watchlist" title="Watchlista" aria-label="Watchlista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 3v18"/></svg></button>
+    </section>
+
+    <section id="chart-workspace" class="chart-workspace-grid is-watchlist-open">
+      <nav class="chart-draw-tools" aria-label="Narzędzia wykresu">
+        <button id="assistant-toggle" class="chart-icon-button" type="button" aria-expanded="false" aria-controls="quant-assistant" title="Quant Assistant" aria-label="Quant Assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5"/></svg></button>
+        <button class="chart-icon-button is-active" type="button" data-draw-mode="cursor" title="Kursor / Krzyż" aria-label="Kursor / Krzyż" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg></button>
+        <button class="chart-icon-button" type="button" data-draw-mode="trend" title="Linia trendu" aria-label="Linia trendu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 20 5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/></svg></button>
+        <button class="chart-icon-button" type="button" data-draw-mode="horizontal" title="Linia pozioma S/R" aria-label="Linia pozioma S/R" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="12" cy="12" r="2"/></svg></button>
+        <button class="chart-icon-button" type="button" data-draw-mode="fibonacci" title="Zniesienie Fibonacciego" aria-label="Zniesienie Fibonacciego" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M4 9h12M4 14h16M4 19h12"/></svg></button>
+        <button class="chart-icon-button" type="button" data-draw-mode="measure" title="Miarka ceny i procentu" aria-label="Miarka ceny i procentu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 18 13-13 3 3L8 21zM12 11l2 2M15 8l2 2"/></svg></button>
+        <button id="clear-drawings" class="chart-icon-button" type="button" title="Wyczyść rysunki" aria-label="Wyczyść rysunki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
+        <details class="chart-menu chart-compare-menu"><summary class="chart-icon-button" title="Porównaj / Benchmark" aria-label="Porównaj / Benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary><div class="chart-menu-content"><label>Porównaj z<select id="compare-instrument"><option value="">Wybierz benchmark lub spółkę</option></select></label><button id="add-comparison" class="chart-tool-button" type="button">Dodaj porównanie</button></div></details>
+        <button id="toggle-chart-events" class="chart-icon-button" type="button" title="Raporty i wiadomości" aria-label="Wydarzenia na wykresie" aria-pressed="false">N/R</button>
+      </nav>
+      <aside id="quant-assistant" class="quant-assistant" aria-label="Hetman Quant Assistant" hidden>
+        <div class="chart-watchlist-head"><strong>Hetman Quant Assistant</strong><button id="assistant-close" class="chart-close-button" type="button" aria-label="Zamknij asystenta">×</button></div>
+        <p>Deterministyczna analiza lokalnych świec. Bez LLM, prognoz gwarantowanych i rekomendacji.</p>
+        <div id="quant-metrics" class="quant-metrics"></div>
+        <div class="quant-actions">
+          <button type="button" data-quant-question="trend">Trend i struktura</button>
+          <button type="button" data-quant-question="churn">Churn / Momentum</button>
+          <button type="button" data-quant-question="replay">Breakdown → Reclaim</button>
+          <button type="button" data-quant-question="pattern">Dopasowanie 9 świec</button>
+          <button type="button" data-quant-question="arima">ARIMA vs naiwny</button>
+        </div>
+        <label class="quant-option"><input id="churn-skip-gaps" type="checkbox" /> Churn: pomiń luki &gt; 3%</label>
+        <label class="quant-option"><input id="churn-skip-expiry" type="checkbox" /> Churn: pomiń 3. piątki</label>
+        <label class="quant-option quant-llm-option"><input id="quant-use-ollama" type="checkbox" /> <span>Lokalny LLM (Ollama):</span> <input id="quant-ollama-model" class="quant-model-input" value="qwen3:8b" aria-label="Model Ollama" /></label>
+        <form id="quant-question-form"><label for="quant-question">Pytanie o aktualny wykres</label><input id="quant-question" placeholder="Np. jaki jest trend?" /><button class="chart-tool-button" type="submit">Sprawdź</button></form>
+        <div id="quant-answer" class="quant-answer" role="status">Wybierz analizę lub wpisz pytanie.</div>
+      </aside>
+      <div class="chart-main-column">
+        <div id="chart-canvas-wrap" class="chart-canvas-wrap">
+          <div id="price-chart" class="price-chart" aria-label="Wykres ceny"></div>
+          <canvas id="volume-profile-overlay" class="volume-profile-overlay" aria-hidden="true"></canvas>
+          <svg id="chart-drawings" class="chart-drawings" aria-hidden="true"></svg>
+          <div id="active-indicators" class="chart-active-indicators" aria-label="Aktywne wskaźniki"></div>
+          <div id="comparison-chips" class="chart-comparison-chips" aria-live="polite"></div>
+          <div id="pattern-summary" class="chart-pattern-summary" hidden><span class="chart-pattern-badge">Formacje · bez sygnału inwestycyjnego</span><span id="pattern-description"></span></div>
+          <div id="chart-status" class="chart-status" role="status" aria-live="polite">Ładowanie lokalnych danych rynkowych…</div>
+          <div id="chart-loading" class="chart-loading">Wczytywanie danych…</div>
+        </div>
+        <div id="indicator-panels" class="indicator-panels"></div>
+        <div id="chart-events" class="chart-events" aria-live="polite" hidden>Kliknij znacznik R / N, aby zobaczyć zdarzenia. Daty raportów pochodzą z pola filing_date i mogą oznaczać koniec okresu.</div>
+        <div id="chart-attribution" class="chart-attribution">
+          <span id="chart-data-footnote">Źródło: lokalne serie GPW. Indeksy zawierają wyłącznie kurs zamknięcia.</span>
+          <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™ · Copyright © 2025 TradingView, Inc.</a>
+        </div>
+      </div>
+
+      <aside id="chart-watchlist" class="chart-watchlist" aria-label="Watchlista">
+        <div class="chart-watchlist-head"><strong>Watchlista</strong><button id="watchlist-close" class="chart-close-button" type="button" aria-label="Zamknij watchlistę">×</button></div>
+        <p>Ulubione i pozycje aktywnego portfela. Kursy pochodzą z lokalnych serii EOD.</p>
+        <div class="chart-watchlist-tabs" role="group" aria-label="Filtr watchlisty">
+          <button type="button" class="is-active" data-watchlist-filter="all" aria-pressed="true">Wszystkie</button>
+          <button type="button" data-watchlist-filter="rising" aria-pressed="false">Rosnące</button>
+          <button type="button" data-watchlist-filter="falling" aria-pressed="false">Spadające</button>
+        </div>
+        <div id="watchlist-items" class="chart-watchlist-items"></div>
+        <section class="chart-watchlist-quick" aria-label="Szybki podgląd aktywnego instrumentu">
+          <h3>Aktywny instrument</h3>
+          <div class="chart-range-gauge" aria-label="Pozycja w zakresie 52 tygodni"><span id="watchlist-range-label">Zakres 52T · —</span><div class="chart-range-track"><i id="watchlist-range-marker"></i></div></div>
+          <dl class="chart-watchlist-stats">
+            <div><dt>Otwarcie</dt><dd id="watchlist-open">—</dd></div>
+            <div><dt>Maksimum</dt><dd id="watchlist-high">—</dd></div>
+            <div><dt>Minimum</dt><dd id="watchlist-low">—</dd></div>
+            <div><dt>Wolumen</dt><dd id="watchlist-volume">—</dd></div>
+          </dl>
+        </section>
+        <h3>Ostatnie zdarzenia</h3><div id="quant-event-list" class="quant-answer"></div>
+      </aside>
+    </section>
+    <section id="chart-analytics" class="chart-analytics" hidden>
+      <button id="close-analytics" class="chart-tool-button chart-analytics-close" type="button">× Zamknij analizę</button>
+      <div id="sensitivity-view" hidden>
+        <h2>3D Parameter Sensitivity</h2>
+        <p>Sygnał ze świecy t porównujemy ze zmianą zamknięcia t+1 (kolejny okres wybranego interwału). Wyniki w tej samej próbie nie są prognozą ani testem poza próbą. Pomijane są okresy bez ruchu lub bez sygnału.</p>
+        <div class="quant-controls">
+          <label>Parametry <select id="sensitivity-mode"><option value="sma">Fast SMA × Slow SMA</option><option value="supertrend">Supertrend ATR × mnożnik</option></select></label>
+          <label>Oceniane okresy <select id="sensitivity-window"><option value="120">120</option><option value="60">60</option></select></label>
+          <button type="button" id="sensitivity-surface-button" class="chart-tool-button">Powierzchnia 3D</button>
+          <button type="button" id="sensitivity-table-button" class="chart-tool-button">Tabela wyników 16×16</button>
+        </div>
+        <p id="sensitivity-summary" role="status"></p>
+        <div id="sensitivity-surface" class="chart-analytic-plot"></div>
+        <div id="sensitivity-table" class="quant-table" hidden></div>
+      </div>
+      <div id="heatmap-view" hidden>
+        <section data-lab-focus="arima-fan">
+        <h2>ARIMA Forecast Fan · dzienne zamknięcia</h2>
+        <p>ARIMA(1,1,0) na log-cenie; przedziały 80% i 95% zakładają stałą wariancję i rozkład normalny błędów. Theil U to kroczący test względem braku zmiany.</p>
+        <div id="forecast-summary" role="status"></div><div id="forecast-plot" class="chart-analytic-plot"></div>
+        </section><section data-lab-focus="pattern-match">
+        <h2>Price Pattern Match · 9 świec</h2>
+        <p>Trzy najbliższe niepokrywające się z bieżącym fragmenty. Dalsze 10 sesji musi być znane; podobieństwo nie jest prognozą.</p>
+        <div id="pattern-match-summary" role="status"></div><div id="pattern-match-plot" class="chart-analytic-plot"></div>
+        </section><section data-lab-focus="monthly-heatmap">
+        <h2>Sezonowość · dni tygodnia</h2><p>Średnie dzienne stopy zwrotu w dostępnej historii, bez imputacji dni bez sesji.</p>
+        <div id="weekday-heatmap" class="chart-analytic-plot"></div>
+        <h2>Miesięczne stopy zwrotu</h2>
+        <p>Zwroty od ostatniego zamknięcia poprzedniego miesiąca; brakujące okresy nie są uzupełniane.</p>
+        <div id="returns-heatmap" class="chart-analytic-plot"></div>
+        </section><section data-lab-focus="correlation-heatmap">
+        <h2>Korelacje dziennych stóp zwrotu · sektor i indeksy</h2>
+        <p>Ostatnie 252 wspólne sesje; minimum 30 par obserwacji.</p>
+        <div id="correlation-heatmap" class="chart-analytic-plot"></div>
+        </section>
+      </div>
+      <div id="profile-3d-view" hidden>
+        <section data-lab-focus="volume-surface-3d">
+        <h2>Profil wolumenu w czasie</h2>
+        <p>Estymacja rozkładu wolumenu równomiernie w przedziale cenowym każdej świecy; nie są to transakcje tickowe.</p>
+        <div id="volume-surface" class="chart-analytic-plot"></div>
+        </section><section data-lab-focus="momentum-terrain-3d">
+        <h2>Momentum Terrain 3D</h2><p>Historyczne zmiany procentowe dla horyzontów 5–60 sesji.</p>
+        <div id="momentum-surface" class="chart-analytic-plot"></div>
+        </section><section data-lab-focus="market-cloud-3d">
+        <h2>GPW · zwrot, ATR i obrót</h2>
+        <p>Ostatnie dostępne dane z pakietu akcji. ATR to miara zmienności, a nie odchylenie standardowe.</p>
+        <div id="market-cloud" class="chart-analytic-plot"></div>
+        </section>
+      </div>
+    </section>
+    <footer class="chart-timebar" aria-label="Zakres czasu i powiększenie">
+      <div class="chart-ranges" role="group" aria-label="Zakres historii"><button class="chart-range" type="button" data-range="1M">1M</button><button class="chart-range is-active" type="button" data-range="3M">3M</button><button class="chart-range" type="button" data-range="6M">6M</button><button class="chart-range" type="button" data-range="YTD">YTD</button><button class="chart-range" type="button" data-range="1Y">1Y</button><button class="chart-range" type="button" data-range="3Y">3Y</button><button class="chart-range" type="button" data-range="Max">Wszystko</button></div>
+      <button id="chart-zoom-in" class="chart-icon-button" type="button" aria-label="Przybliż wykres">+</button><button id="chart-zoom-out" class="chart-icon-button" type="button" aria-label="Oddal wykres">−</button><button id="chart-fit" class="chart-tool-button" type="button">Dopasuj</button><span id="chart-last-session" class="chart-last-session">—</span>
+    </footer>
+  </main>
+
+  <div id="indicator-backdrop" class="chart-modal-backdrop" hidden>
+    <section class="chart-indicator-modal" role="dialog" aria-modal="true" aria-labelledby="indicator-modal-title">
+      <header class="chart-library-header">
+        <div><span class="chart-modal-eyebrow">SILNIK HETMAN · QUANT</span><h2 id="indicator-modal-title">Biblioteka wskaźników</h2></div>
+        <label class="analysis-library-search">Szukaj<input type="search" data-library-search placeholder="Szukaj wskaźników, koncepcji lub aliasów…" /></label>
+        <button id="close-indicators" class="chart-close-button" type="button" aria-label="Zamknij">×</button>
+      </header>
+      <div id="chart-analysis-library" class="analysis-library">
+        <div class="analysis-library-columns">
+          <nav class="analysis-library-nav" data-library-categories aria-label="Rodziny wskaźników"></nav>
+          <section class="analysis-library-results" aria-label="Wyniki biblioteki">
+            <div class="analysis-library-cards" data-library-cards></div>
+          </section>
+          <aside class="analysis-library-detail">
+            <div data-library-preview></div>
+            <div class="analysis-library-detail-heading"><small data-library-item-category></small><h3 data-library-title></h3></div>
+            <p data-library-description></p>
+            <div class="analysis-library-parameters" data-library-parameters></div>
+            <div class="chart-indicator-grid">
+        <fieldset><legend>Trend, zmienność i struktura · nakładki</legend>
+          <label class="chart-check-row"><input id="overlay-ema" type="checkbox" checked /><span>EMA</span><input id="ema-periods" class="chart-param-input" value="20,50,200" aria-label="Okresy EMA, oddzielone przecinkiem" /></label>
+          <label class="chart-check-row"><input id="overlay-sma" type="checkbox" /><span>SMA</span><input id="sma-periods" class="chart-param-input" value="50,200" aria-label="Okresy SMA, oddzielone przecinkiem" /></label>
+          <label class="chart-check-row"><input id="overlay-bb" type="checkbox" /><span>Bollinger Bands</span><span class="chart-param-pair"><input id="bb-period" class="chart-param-input" type="number" min="2" max="200" value="20" aria-label="Okres Bollinger" /><input id="bb-deviation" class="chart-param-input" type="number" min="0.5" max="5" step="0.1" value="2" aria-label="Odchylenie Bollinger" /></span></label>
+          <label class="chart-check-row"><input id="overlay-fibonacci" type="checkbox" /><span>Auto Fibonacci</span></label>
+          <label class="chart-check-row"><input id="overlay-sr" type="checkbox" /><span>Strefy wsparcia / oporu</span></label>
+          <label class="chart-check-row"><input id="overlay-fv" type="checkbox" /><span>Linie FV Pro / MoS</span></label>
+          <label class="chart-check-row"><input id="overlay-volume-profile" type="checkbox" /><span>Volume Profile · VA 70%</span></label>
+          <label class="chart-check-row"><input id="overlay-patterns" type="checkbox" /><span>Linie detekcji formacji</span></label>
+          <label class="chart-check-row"><input id="overlay-structure" type="checkbox" /><span>Struktura: HH / HL / LH / LL, BOS i wybicia</span></label>
+          <label class="chart-check-row"><input id="overlay-candles" type="checkbox" /><span>Wybrane formacje świecowe</span></label>
+          <label class="chart-check-row"><input id="overlay-supertrend" type="checkbox" /><span>Supertrend</span><input id="supertrend-period" class="chart-param-input" type="number" min="2" max="100" value="10" aria-label="ATR Supertrend" /><input id="supertrend-multiplier" class="chart-param-input" type="number" min="0.5" max="10" step=".1" value="3" aria-label="Mnożnik Supertrend" /></label>
+          <label class="chart-check-row"><input id="overlay-donchian" type="checkbox" /><span>Donchian</span><input id="donchian-period" class="chart-param-input" type="number" min="2" max="200" value="20" aria-label="Okres Donchian" /></label>
+          <label class="chart-check-row"><input id="overlay-keltner" type="checkbox" /><span>Keltner EMA / ATR (×2)</span><input id="keltner-period" class="chart-param-input" type="number" min="2" max="200" value="20" aria-label="Okres Keltner" /></label>
+          <label class="chart-check-row"><input id="overlay-vwap" type="checkbox" /><span>Anchored VWAP (EOD)</span><select id="vwap-anchor" class="chart-param-input"><option value="week">Tydzień</option><option value="month">Miesiąc</option><option value="swing">Swing</option></select></label>
+          <label class="chart-check-row"><input id="overlay-quant-churn" type="checkbox" /><span>Wyckoff Churn (1D)</span></label>
+          <label class="chart-check-row"><input id="overlay-quant-replay" type="checkbox" /><span>Breakdown Replay</span></label>
+          <label class="chart-check-row"><input id="overlay-quant-thrust" type="checkbox" /><span>Momentum Thrust (1D)</span></label>
+          <label class="chart-check-row"><input id="overlay-quant-match" type="checkbox" /><span>Historyczne analogie · 9 świec</span></label>
+          <p class="chart-quant-disclaimer">Analogie są dobierane z perspektywy bieżącej świecy, a nie jako historyczne sygnały w czasie rzeczywistym.</p>
+        </fieldset>
+        <fieldset><legend>Momentum, zmienność i wolumen · panele</legend>
+          <label class="chart-check-row"><input id="panel-volume" type="checkbox" checked /><span>Wolumen</span></label>
+          <label class="chart-check-row"><input id="panel-delta" type="checkbox" /><span>Szacowana delta wolumenu (EOD) <button class="chart-help" type="button" title="Estymacja EOD na podstawie pozycji zamknięcia w zakresie świecy (dane dzienne bez ticków bid/ask)." aria-label="Estymacja EOD na podstawie pozycji zamknięcia w zakresie świecy (dane dzienne bez ticków bid/ask).">?</button></span></label>
+          <label class="chart-check-row"><input id="panel-rsi" type="checkbox" /><span>RSI <input id="rsi-period" class="chart-param-input" type="number" min="2" max="100" value="14" aria-label="Okres RSI" /></span></label>
+          <label class="chart-check-row"><input id="panel-macd" type="checkbox" /><span>MACD</span><span class="chart-param-pair"><input id="macd-fast" class="chart-param-input" type="number" min="2" value="12" aria-label="MACD szybki EMA" /><input id="macd-slow" class="chart-param-input" type="number" min="3" value="26" aria-label="MACD wolny EMA" /><input id="macd-signal" class="chart-param-input" type="number" min="2" value="9" aria-label="MACD sygnał" /></span></label>
+          <label class="chart-check-row"><input id="panel-atr" type="checkbox" /><span>ATR <input id="atr-period" class="chart-param-input" type="number" min="2" max="100" value="14" aria-label="Okres ATR" /></span></label>
+          <label class="chart-check-row"><input id="panel-stoch-rsi" type="checkbox" /><span>Stochastic RSI</span></label>
+          <label class="chart-check-row"><input id="panel-relative" type="checkbox" /><span>Siła relatywna vs WIG20</span></label>
+          <label class="chart-check-row"><input id="panel-52w" type="checkbox" /><span>Odchylenie od 52W High / Low</span></label>
+          <label class="chart-check-row"><input id="panel-custom" type="checkbox" /><span>Własny oscylator</span></label>
+          <label class="chart-check-row"><input id="panel-adx" type="checkbox" /><span>ADX</span><input id="adx-period" class="chart-param-input" type="number" min="2" max="100" value="14" aria-label="Okres ADX" /></label>
+          <label class="chart-check-row"><input id="panel-stochastic" type="checkbox" /><span>Stochastic (14, 3, 3)</span></label>
+          <label class="chart-check-row"><input id="panel-zscore" type="checkbox" /><span>Z-Score</span><input id="zscore-period" class="chart-param-input" type="number" min="2" max="200" value="20" aria-label="Okres Z-Score" /></label>
+          <label class="chart-check-row"><input id="panel-obv" type="checkbox" /><span>OBV</span></label>
+          <label class="chart-check-row"><input id="panel-mfi" type="checkbox" /><span>MFI</span><input id="mfi-period" class="chart-param-input" type="number" min="2" max="200" value="14" aria-label="Okres MFI" /></label>
+          <label class="chart-check-row"><input id="panel-cmf" type="checkbox" /><span>CMF</span><input id="cmf-period" class="chart-param-input" type="number" min="2" max="200" value="20" aria-label="Okres CMF" /></label>
+          <div class="chart-formula-controls">
+            <label for="custom-formula-name">Nazwa wskaźnika</label>
+            <input id="custom-formula-name" class="chart-formula-input" maxlength="60" placeholder="Nazwa własnego wskaźnika" />
+            <label for="custom-formula">Wzór: Close / SMA(200) * 100</label>
+            <select id="custom-formula-placement" class="chart-formula-input" aria-label="Miejsce wyswietlania wskaznika">
+              <option value="panel">Panel pod wykresem (oscylator)</option>
+              <option value="overlay">Nakladka na wykresie ceny</option>
+            </select>
+            <textarea id="custom-formula" class="chart-formula-input chart-formula-code" rows="5" spellcheck="false" placeholder="Prosty wzor (np. EMA(20) - EMA(50)) lub pelny kod JS zwracajacy tablice...">EMA(20) - EMA(50)</textarea>
+            <p class="chart-quant-disclaimer">Tryb 1-linijkowy lub pelny kod JS (return [...]). Dostepne: bars, Open, High, Low, Close, Volume, EMA(n), SMA(n), RSI(n), ATR(n), STDEV(n), HIGHEST(n), LOWEST(n), SMA_VOL(n).</p>
+            <button id="save-formula" class="chart-tool-button" type="button">Zapisz wzór lokalnie</button>
+            <button id="delete-formula" class="chart-tool-button" type="button">Usuń zapisany wzór</button>
+            <div id="formula-message" role="status"></div>
+            <p class="chart-quant-disclaimer">Estymacja EOD na podstawie pozycji zamknięcia w zakresie świecy (dane dzienne bez ticków bid/ask).</p>
+          </div>
+        </fieldset>
+      </div>
+            <div class="analysis-library-actions">
+              <button id="apply-indicators" class="chart-primary-button" type="button" data-library-add>Dodaj do wykresu</button>
+              <button type="button" class="chart-tool-button" data-library-favorite>☆ Ulubione</button>
+              <button type="button" class="chart-tool-button" data-library-ask>Zapytaj Quant</button>
+            </div>
+            <div class="analysis-library-status" data-library-status role="status"></div>
+          </aside>
+        </div>
+        <footer id="chart-catalog-count" class="chart-catalog-count"></footer>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://unpkg.com/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script type="module" src="js/site_nav.js?v=14"></script>
+  <script type="module" src="js/charts.js?v=17"></script>
+</body>
+</html>
