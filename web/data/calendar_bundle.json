@@ -1,28 +1,43 @@
 {
-  "generated_at_utc": "2026-12-21T18:45:22Z",
+  "generated_at_utc": "2026-12-23T14:50:18Z",
   "coverage": {
     "calendar_year": 2026,
     "official_meeting_years": [
       2026,
       2027
     ],
-    "filing_dates_through": "2026-12-21"
+    "filing_dates_through": "2026-12-23"
   },
   "source_status": {
     "rpp": "brak parsowalnych danych online; zweryfikowana tabela NBP: 24 terminów (2026, 2027) · status: parse_error: official NBP page returned no parsable schedule rows",
     "fomc": "online; 16 terminów",
-    "GUS 01/2026": "online; 1 CPI publication(s)",
-    "GUS 02/2026": "online; 1 CPI publication(s)",
-    "GUS 03/2026": "online; 2 CPI publication(s)",
-    "GUS 04/2026": "online; 2 CPI publication(s)",
-    "GUS 05/2026": "online; 2 CPI publication(s)",
-    "GUS 06/2026": "online; 2 CPI publication(s)",
-    "GUS 07/2026": "online; 2 CPI publication(s)",
-    "GUS 08/2026": "online; 2 CPI publication(s)",
-    "GUS 09/2026": "online; 2 CPI publication(s)",
-    "GUS 10/2026": "online; 2 CPI publication(s)",
-    "GUS 11/2026": "online; 2 CPI publication(s)",
-    "GUS 12/2026": "online; 1 CPI publication(s)",
+    "ecb": "zweryfikowany harmonogram EBC: 13 posiedzeń (2026, 2027)",
+    "gpw_holidays": "uchwały Zarządu GPW: 24 terminów (2026, 2027)",
+    "gpw_witching": "wyliczone deterministycznie: 8 wygaśnięć FW20/OW20",
+    "GUS 01/2026": "online; 1 CPI + 4 macro",
+    "GUS 02/2026": "online; 1 CPI + 3 macro",
+    "GUS 03/2026": "online; 2 CPI + 8 macro",
+    "GUS 04/2026": "online; 2 CPI + 3 macro",
+    "GUS 05/2026": "online; 2 CPI + 3 macro",
+    "GUS 06/2026": "online; 2 CPI + 4 macro",
+    "GUS 07/2026": "online; 2 CPI + 2 macro",
+    "GUS 08/2026": "online; 2 CPI + 4 macro",
+    "GUS 09/2026": "online; 2 CPI + 4 macro",
+    "GUS 10/2026": "online; 2 CPI + 4 macro",
+    "GUS 11/2026": "online; 2 CPI + 4 macro",
+    "GUS 12/2026": "online; 1 CPI + 4 macro",
+    "GUS 01/2027": "online; 0 CPI + 0 macro",
+    "GUS 02/2027": "online; 0 CPI + 0 macro",
+    "GUS 03/2027": "online; 0 CPI + 0 macro",
+    "GUS 04/2027": "online; 0 CPI + 0 macro",
+    "GUS 05/2027": "online; 0 CPI + 0 macro",
+    "GUS 06/2027": "online; 0 CPI + 0 macro",
+    "GUS 07/2027": "online; 0 CPI + 0 macro",
+    "GUS 08/2027": "online; 0 CPI + 0 macro",
+    "GUS 09/2027": "online; 0 CPI + 0 macro",
+    "GUS 10/2027": "online; 0 CPI + 0 macro",
+    "GUS 11/2027": "online; 0 CPI + 0 macro",
+    "GUS 12/2027": "online; 0 CPI + 0 macro",
     "espi": "local news bundle; 10 historical events",
     "filing_date": "local stocks bundle; 1357 historical filing dates"
   },
@@ -40,22 +55,52 @@
       "status": "online; 16 terminów"
     },
     {
+      "id": "ecb",
+      "name": "EBC · Harmonogram Rady Prezesów",
+      "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "status": "zweryfikowany harmonogram EBC: 13 posiedzeń (2026, 2027)"
+    },
+    {
+      "id": "gpw_holidays",
+      "name": "GPW · Dni bez sesji i rozliczenia PIT-38",
+      "url": "https://www.gpw.pl/dni-bez-sesji",
+      "status": "uchwały Zarządu GPW: 24 terminów (2026, 2027)"
+    },
+    {
+      "id": "gpw_witching",
+      "name": "GPW · Trzy Wiedźmy (FW20/OW20)",
+      "url": "https://www.gpw.pl/instrumenty-pochodne",
+      "status": "wyliczone deterministycznie: 8 wygaśnięć FW20/OW20"
+    },
+    {
       "id": "gus",
       "name": "GUS · kalendarium publikacji",
       "url": "https://stat.gov.pl/kalendarium/",
       "status": {
-        "GUS 01/2026": "online; 1 CPI publication(s)",
-        "GUS 02/2026": "online; 1 CPI publication(s)",
-        "GUS 03/2026": "online; 2 CPI publication(s)",
-        "GUS 04/2026": "online; 2 CPI publication(s)",
-        "GUS 05/2026": "online; 2 CPI publication(s)",
-        "GUS 06/2026": "online; 2 CPI publication(s)",
-        "GUS 07/2026": "online; 2 CPI publication(s)",
-        "GUS 08/2026": "online; 2 CPI publication(s)",
-        "GUS 09/2026": "online; 2 CPI publication(s)",
-        "GUS 10/2026": "online; 2 CPI publication(s)",
-        "GUS 11/2026": "online; 2 CPI publication(s)",
-        "GUS 12/2026": "online; 1 CPI publication(s)"
+        "GUS 01/2026": "online; 1 CPI + 4 macro",
+        "GUS 02/2026": "online; 1 CPI + 3 macro",
+        "GUS 03/2026": "online; 2 CPI + 8 macro",
+        "GUS 04/2026": "online; 2 CPI + 3 macro",
+        "GUS 05/2026": "online; 2 CPI + 3 macro",
+        "GUS 06/2026": "online; 2 CPI + 4 macro",
+        "GUS 07/2026": "online; 2 CPI + 2 macro",
+        "GUS 08/2026": "online; 2 CPI + 4 macro",
+        "GUS 09/2026": "online; 2 CPI + 4 macro",
+        "GUS 10/2026": "online; 2 CPI + 4 macro",
+        "GUS 11/2026": "online; 2 CPI + 4 macro",
+        "GUS 12/2026": "online; 1 CPI + 4 macro",
+        "GUS 01/2027": "online; 0 CPI + 0 macro",
+        "GUS 02/2027": "online; 0 CPI + 0 macro",
+        "GUS 03/2027": "online; 0 CPI + 0 macro",
+        "GUS 04/2027": "online; 0 CPI + 0 macro",
+        "GUS 05/2027": "online; 0 CPI + 0 macro",
+        "GUS 06/2027": "online; 0 CPI + 0 macro",
+        "GUS 07/2027": "online; 0 CPI + 0 macro",
+        "GUS 08/2027": "online; 0 CPI + 0 macro",
+        "GUS 09/2027": "online; 0 CPI + 0 macro",
+        "GUS 10/2027": "online; 0 CPI + 0 macro",
+        "GUS 11/2027": "online; 0 CPI + 0 macro",
+        "GUS 12/2027": "online; 0 CPI + 0 macro"
       }
     },
     {
@@ -11370,6 +11415,30 @@
       "note": "Data z lokalnego fundamentals_pit; nie jest prognozą przyszłej publikacji."
     },
     {
+      "id": "gpw-cal-2026-01-01-c7a9da",
+      "date": "2026-01-01",
+      "title": "GPW: dzień bez sesji — Nowy Rok",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 753/2025."
+    },
+    {
+      "id": "gpw-cal-2026-01-06-005127",
+      "date": "2026-01-06",
+      "title": "GPW: dzień bez sesji — Święto Trzech Króli",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 753/2025."
+    },
+    {
       "id": "rpp-2026-01-13",
       "date": "2026-01-13",
       "title": "Posiedzenie decyzyjne RPP",
@@ -11391,6 +11460,46 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2025-r-,2,170.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/01-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-01-22-2fb1d277",
+      "date": "2026-01-22",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w grudniu 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-grudniu-2025-r-,3,169.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/01-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-01-26-6c6e4d45",
+      "date": "2026-01-26",
+      "title": "Dynamika sprzedaży detalicznej w grudniu 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/handel/dynamika-sprzedazy-detalicznej-w-grudniu-2025-r-,14,133.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/01-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-01-27-565ff813",
+      "date": "2026-01-27",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu grudnia 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-grudnia-2025-r-,2,161.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/01-2026.html"
     },
     {
@@ -11405,6 +11514,19 @@
       "source_status": "online",
       "end_date": "2026-01-28",
       "note": "January 27-28 Statement: PDF | HTML Implementation Note Press Conference Statement on Longer-Run Goals and Monetary Policy Strategy Minutes: PDF | HTML (Released February 18, 2026)"
+    },
+    {
+      "id": "gus-macro-2026-01-30-39ced3f3",
+      "date": "2026-01-30",
+      "title": "Produkt krajowy brutto w 2025 r. - szacunek wstępny",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/roczne-rachunki-narodowe/produkt-krajowy-brutto-w-2025-r-szacunek-wstepny,2,15.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/01-2026.html"
     },
     {
       "id": "filing-0dd61f0779ab0fd0",
@@ -11445,6 +11567,19 @@
       "end_date": "2026-02-04"
     },
     {
+      "id": "gus-macro-2026-02-12-5ed39c03",
+      "date": "2026-02-12",
+      "title": "Szybki szacunek produktu krajowego brutto za 4 kwartał 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/szybki-szacunek-produktu-krajowego-brutto-za-4-kwartal-2025-r-,1,52.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/02-2026.html"
+    },
+    {
       "id": "gus-cpi-2026-02-13-1f5ae9b3",
       "date": "2026-02-13",
       "title": "Wskaźniki cen towarów i usług konsumpcyjnych w styczniu 2026 r. (dane wstępne)",
@@ -11454,7 +11589,99 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2026-r-dane-wstepne,2,171.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/02-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-02-19-bd78ed95",
+      "date": "2026-02-19",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w styczniu 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-styczniu-2026-r-,3,170.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/02-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-02-24-6e260661",
+      "date": "2026-02-24",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu stycznia 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-stycznia-2026-r-,2,162.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/02-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-03-02-cd408c17",
+      "date": "2026-03-02",
+      "title": "Wstępny szacunek produktu krajowego brutto w 4 kwartale 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/wstepny-szacunek-produktu-krajowego-brutto-w-4-kwartale-2025-r-,3,94.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-03-03-d40954df",
+      "date": "2026-03-03",
+      "title": "Bezrobocie rejestrowane w Ostrołęce w 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://warszawa.stat.gov.pl/opracowania-biezace/opracowania-sygnalne/praca-wynagrodzenie/bezrobocie-rejestrowane-w-ostrolece-w-2025-r-,6,11.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-03-03-5b2b5316",
+      "date": "2026-03-03",
+      "title": "Bezrobocie rejestrowane w Płocku w 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://warszawa.stat.gov.pl/opracowania-biezace/opracowania-sygnalne/praca-wynagrodzenie/bezrobocie-rejestrowane-w-plocku-w-2025-r-,7,12.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-03-03-a57343ef",
+      "date": "2026-03-03",
+      "title": "Bezrobocie rejestrowane w Radomiu w 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://warszawa.stat.gov.pl/opracowania-biezace/opracowania-sygnalne/praca-wynagrodzenie/bezrobocie-rejestrowane-w-radomiu-w-2025-r-,3,19.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-03-03-0abb4e37",
+      "date": "2026-03-03",
+      "title": "Bezrobocie rejestrowane w Siedlcach w 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://warszawa.stat.gov.pl/opracowania-biezace/opracowania-sygnalne/praca-wynagrodzenie/bezrobocie-rejestrowane-w-siedlcach-w-2025-r-,8,9.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
     },
     {
       "id": "rpp-2026-03-03",
@@ -11478,6 +11705,7 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2026-r-,2,172.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
     },
     {
@@ -11492,6 +11720,71 @@
       "source_status": "online",
       "end_date": "2026-03-18",
       "note": "March 17-18* Statement: PDF | HTML Implementation Note Press Conference Projection Materials PDF | HTML Minutes: PDF | HTML (Released April 08, 2026)"
+    },
+    {
+      "id": "ecb-2026-03-19",
+      "date": "2026-03-19",
+      "title": "Decyzja EBC ws. stóp procentowych (+ projekcje makro)",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2026-03-18–2026-03-19); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
+      "id": "gus-macro-2026-03-19-e81754ea",
+      "date": "2026-03-19",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w lutym 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-lutym-2026-r-,3,171.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
+    },
+    {
+      "id": "gpw-witching-2026-03-20",
+      "date": "2026-03-20",
+      "title": "Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 Q1 (H)",
+      "category": "Wygasanie / Trzy Wiedźmy",
+      "importance": "Wysoka",
+      "source": "GPW · regulamin pochodnych (3. piątek kwartału)",
+      "source_url": "https://www.gpw.pl/instrumenty-pochodne",
+      "origin": "gpw_derivatives",
+      "source_status": "deterministic",
+      "time": "16:00",
+      "note": "Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00)."
+    },
+    {
+      "id": "gus-macro-2026-03-24-a9a156b3",
+      "date": "2026-03-24",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu lutego 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-lutego-2026-r-,2,163.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-03-26-aad99096",
+      "date": "2026-03-26",
+      "title": "Bezrobocie rejestrowane 1-4 kwartał 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobocie-rejestrowane-1-4-kwartal-2025-r-,3,65.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
     },
     {
       "id": "filing-164c0f765abc1c56",
@@ -12998,6 +13291,7 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2026-r-,21,39.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/03-2026.html"
     },
     {
@@ -13261,6 +13555,30 @@
       "note": "Data z lokalnego fundamentals_pit; nie jest prognozą przyszłej publikacji."
     },
     {
+      "id": "gpw-cal-2026-04-03-eaed43",
+      "date": "2026-04-03",
+      "title": "GPW: dzień bez sesji — Wielki Piątek",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Dodatkowy dzień bez sesji (Uchwała Nr 753/2025)."
+    },
+    {
+      "id": "gpw-cal-2026-04-06-b329b4",
+      "date": "2026-04-06",
+      "title": "GPW: dzień bez sesji — Poniedziałek Wielkanocny",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 753/2025."
+    },
+    {
       "id": "rpp-2026-04-08",
       "date": "2026-04-08",
       "title": "Posiedzenie decyzyjne RPP",
@@ -13282,6 +13600,46 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2026-r-,2,173.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/04-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-04-16-bbaf416a",
+      "date": "2026-04-16",
+      "title": "Produkt krajowy brutto: zaktualizowany szacunek według kwartałów za lata 2024–2025",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/produkt-krajowy-brutto-zaktualizowany-szacunek-wedlug-kwartalow-za-lata-20242025,8,17.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/04-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-04-21-53ba3a06",
+      "date": "2026-04-21",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w marcu 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-marcu-2026-r-,3,172.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/04-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-04-24-02157ac6",
+      "date": "2026-04-24",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu marca 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-marca-2026-r-,2,164.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/04-2026.html"
     },
     {
@@ -13320,7 +13678,20 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2026-r-,21,40.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/04-2026.html"
+    },
+    {
+      "id": "gpw-cal-2026-05-01-edeeb5",
+      "date": "2026-05-01",
+      "title": "GPW: dzień bez sesji — Święto Pracy",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 753/2025."
     },
     {
       "id": "rpp-2026-05-05",
@@ -13335,6 +13706,19 @@
       "end_date": "2026-05-06"
     },
     {
+      "id": "gus-macro-2026-05-14-a80f8193",
+      "date": "2026-05-14",
+      "title": "Szybki szacunek produktu krajowego brutto za 1 kwartał 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/szybki-szacunek-produktu-krajowego-brutto-za-1-kwartal-2026-r-,1,53.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/05-2026.html"
+    },
+    {
       "id": "gus-cpi-2026-05-15-eb9bd5ac",
       "date": "2026-05-15",
       "title": "Wskaźniki cen towarów i usług konsumpcyjnych w kwietniu 2026 r.",
@@ -13344,6 +13728,33 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2026-r-,2,174.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/05-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-05-21-c65dd5e7",
+      "date": "2026-05-21",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w kwietniu 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-kwietniu-2026-r-,3,174.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/05-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-05-26-5d21f822",
+      "date": "2026-05-26",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu kwietnia 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-kwietnia-2026-r-,2,165.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/05-2026.html"
     },
     {
@@ -13356,6 +13767,7 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2026-r-,21,41.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/05-2026.html"
     },
     {
@@ -13371,6 +13783,44 @@
       "end_date": "2026-06-02"
     },
     {
+      "id": "gus-macro-2026-06-01-ef676627",
+      "date": "2026-06-01",
+      "title": "Wstępny szacunek produktu krajowego brutto w 1 kwartale 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/wstepny-szacunek-produktu-krajowego-brutto-w-1-kwartale-2026-r-,3,95.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/06-2026.html"
+    },
+    {
+      "id": "gpw-cal-2026-06-04-01d70c",
+      "date": "2026-06-04",
+      "title": "GPW: dzień bez sesji — Boże Ciało",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 753/2025."
+    },
+    {
+      "id": "ecb-2026-06-11",
+      "date": "2026-06-11",
+      "title": "Decyzja EBC ws. stóp procentowych (+ projekcje makro)",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2026-06-10–2026-06-11); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
       "id": "gus-cpi-2026-06-15-2b713cd2",
       "date": "2026-06-15",
       "title": "Wskaźniki cen towarów i usług konsumpcyjnych w maju 2026 r.",
@@ -13380,6 +13830,7 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2026-r-,2,175.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/06-2026.html"
     },
     {
@@ -13394,6 +13845,58 @@
       "source_status": "online",
       "end_date": "2026-06-17",
       "note": "June 16-17* Statement: PDF | HTML Implementation Note Press Conference Projection Materials PDF | HTML Minutes: PDF | HTML (Released July 08, 2026)"
+    },
+    {
+      "id": "gpw-witching-2026-06-19",
+      "date": "2026-06-19",
+      "title": "Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 Q2 (M)",
+      "category": "Wygasanie / Trzy Wiedźmy",
+      "importance": "Wysoka",
+      "source": "GPW · regulamin pochodnych (3. piątek kwartału)",
+      "source_url": "https://www.gpw.pl/instrumenty-pochodne",
+      "origin": "gpw_derivatives",
+      "source_status": "deterministic",
+      "time": "16:00",
+      "note": "Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00)."
+    },
+    {
+      "id": "gus-macro-2026-06-22-c16b5192",
+      "date": "2026-06-22",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w maju 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-maju-2026-r-,3,173.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/06-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-06-24-39d4044b",
+      "date": "2026-06-24",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu maja 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-maja-2026-r-,2,166.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/06-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-06-25-7f2569c8",
+      "date": "2026-06-25",
+      "title": "Bezrobocie rejestrowane 1 kwartał 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobocie-rejestrowane-1-kwartal-2026-r-,3,66.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/06-2026.html"
     },
     {
       "id": "filing-54eb6d079c4a6b87",
@@ -14913,6 +15416,7 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2026-r-,21,42.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/06-2026.html"
     },
     {
@@ -15184,6 +15688,33 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2026-r-,2,176.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/07-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-07-20-42a72754",
+      "date": "2026-07-20",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w czerwcu 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-czerwcu-2026-r-,3,175.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/07-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-07-23-8ecb2be5",
+      "date": "2026-07-23",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu czerwca 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-czerwca-2026-r-,2,167.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/07-2026.html"
     },
     {
@@ -15222,7 +15753,21 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2026-r-,21,43.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/07-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-08-13-92a0f108",
+      "date": "2026-08-13",
+      "title": "Szybki szacunek produktu krajowego brutto za 2 kwartał 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/szybki-szacunek-produktu-krajowego-brutto-za-2-kwartal-2026-r-,1,54.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/08-2026.html"
     },
     {
       "id": "gus-cpi-2026-08-13-93b4c4a9",
@@ -15234,6 +15779,33 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2026-r-,2,177.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/08-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-08-20-c02aafa3",
+      "date": "2026-08-20",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w lipcu 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-lipcu-2026-r-,3,176.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/08-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-08-25-acc7b7d8",
+      "date": "2026-08-25",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu lipca 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-lipca-2026-r-,2,168.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/08-2026.html"
     },
     {
@@ -15257,6 +15829,20 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2026-r-,21,44.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/08-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-08-31-d3d31d3d",
+      "date": "2026-08-31",
+      "title": "Wstępny szacunek produktu krajowego brutto w 2 kwartale 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/wstepny-szacunek-produktu-krajowego-brutto-w-2-kwartale-2026-r-,3,96.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/08-2026.html"
     },
     {
@@ -15270,6 +15856,19 @@
       "origin": "official",
       "source_status": "verified_fallback",
       "end_date": "2026-09-09"
+    },
+    {
+      "id": "ecb-2026-09-10",
+      "date": "2026-09-10",
+      "title": "Decyzja EBC ws. stóp procentowych (+ projekcje makro)",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2026-09-09–2026-09-10); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
     },
     {
       "id": "fomc-2026-09-15",
@@ -15294,6 +15893,59 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2026-r-,2,178.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/09-2026.html"
+    },
+    {
+      "id": "gpw-witching-2026-09-18",
+      "date": "2026-09-18",
+      "title": "Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 Q3 (U)",
+      "category": "Wygasanie / Trzy Wiedźmy",
+      "importance": "Wysoka",
+      "source": "GPW · regulamin pochodnych (3. piątek kwartału)",
+      "source_url": "https://www.gpw.pl/instrumenty-pochodne",
+      "origin": "gpw_derivatives",
+      "source_status": "deterministic",
+      "time": "16:00",
+      "note": "Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00)."
+    },
+    {
+      "id": "gus-macro-2026-09-21-92aa53e9",
+      "date": "2026-09-21",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w sierpniu 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-sierpniu-2026-r-,3,177.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/09-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-09-23-deeba6b1",
+      "date": "2026-09-23",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu sierpnia 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-sierpnia-2026-r-,2,169.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/09-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-09-24-90fb1793",
+      "date": "2026-09-24",
+      "title": "Bezrobocie rejestrowane 1-2 kwartał 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobocie-rejestrowane-1-2-kwartal-2026-r-,3,67.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/09-2026.html"
     },
     {
@@ -16064,6 +16716,19 @@
       "note": "Data z lokalnego fundamentals_pit; nie jest prognozą przyszłej publikacji."
     },
     {
+      "id": "gus-macro-2026-09-30-21435c36",
+      "date": "2026-09-30",
+      "title": "Produkt krajowy brutto i wartość dodana brutto w przekroju regionów w 2024 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/rachunki-regionalne/produkt-krajowy-brutto-i-wartosc-dodana-brutto-w-przekroju-regionow-w-2024-r-,7,9.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/09-2026.html"
+    },
+    {
       "id": "filing-2a7dbe7575897184",
       "date": "2026-09-30",
       "title": "QRS · raport Q 2026/Q3",
@@ -16190,6 +16855,7 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2026-r-,21,45.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/09-2026.html"
     },
     {
@@ -16335,6 +17001,19 @@
       "end_date": "2026-10-07"
     },
     {
+      "id": "gus-macro-2026-10-06-4ab28b31",
+      "date": "2026-10-06",
+      "title": "Produkt krajowy brutto: zaktualizowany szacunek za 2025 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/roczne-rachunki-narodowe/produkt-krajowy-brutto-zaktualizowany-szacunek-za-2025-r-,19,1.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/10-2026.html"
+    },
+    {
       "id": "gus-cpi-2026-10-14-abdfc73f",
       "date": "2026-10-14",
       "title": "Wskaźniki cen towarów i usług konsumpcyjnych we wrześniu 2026 r.",
@@ -16344,6 +17023,46 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2026-r-,2,179.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/10-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-10-16-5d1a6b0f",
+      "date": "2026-10-16",
+      "title": "Produkt krajowy brutto: zaktualizowany szacunek według kwartałów 2025-2026",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/produkt-krajowy-brutto-zaktualizowany-szacunek-wedlug-kwartalow-2025-2026,8,18.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/10-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-10-20-2bc9a94e",
+      "date": "2026-10-20",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw we wrześniu 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-we-wrzesniu-2026-r-,3,178.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/10-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-10-23-be27b18d",
+      "date": "2026-10-23",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu września 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-wrzesnia-2026-r-,2,170.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/10-2026.html"
     },
     {
@@ -16360,6 +17079,19 @@
       "note": "October 27-28 Statement: PDF | HTML Implementation Note Press Conference Minutes: PDF | HTML (Released November 18, 2026)"
     },
     {
+      "id": "ecb-2026-10-29",
+      "date": "2026-10-29",
+      "title": "Decyzja EBC ws. stóp procentowych",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2026-10-28–2026-10-29); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
       "id": "gus-cpi-2026-10-30-a639cba0",
       "date": "2026-10-30",
       "title": "Szybki szacunek wskaźnika cen towarów i usług konsumpcyjnych w październiku 2026 r.",
@@ -16369,6 +17101,7 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2026-r-,21,46.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/10-2026.html"
     },
     {
@@ -16384,6 +17117,31 @@
       "end_date": "2026-11-04"
     },
     {
+      "id": "gpw-cal-2026-11-11-0d0d61",
+      "date": "2026-11-11",
+      "title": "GPW: dzień bez sesji — Święto Niepodległości",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 753/2025."
+    },
+    {
+      "id": "gus-macro-2026-11-13-bf6c0788",
+      "date": "2026-11-13",
+      "title": "Szybki szacunek produktu krajowego brutto za 3 kwartał 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/szybki-szacunek-produktu-krajowego-brutto-za-3-kwartal-2026-r-,1,55.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/11-2026.html"
+    },
+    {
       "id": "gus-cpi-2026-11-13-dae5218c",
       "date": "2026-11-13",
       "title": "Wskaźniki cen towarów i usług konsumpcyjnych w październiku 2026 r.",
@@ -16393,6 +17151,33 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2026-r-,2,180.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/11-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-11-23-d08da375",
+      "date": "2026-11-23",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w październiku 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-pazdzierniku-2026-r-,3,179.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/11-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-11-25-23bb73cb",
+      "date": "2026-11-25",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu października 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-pazdziernika-2026-r-,2,171.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/11-2026.html"
     },
     {
@@ -16405,6 +17190,20 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/szybki-szacunek-wskaznika-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2026-r-,21,47.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/11-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-11-30-01eedd38",
+      "date": "2026-11-30",
+      "title": "Wstępny szacunek produktu krajowego brutto w 3 kwartale 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rachunki-narodowe/kwartalne-rachunki-narodowe/wstepny-szacunek-produktu-krajowego-brutto-w-3-kwartale-2026-r-,3,97.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/11-2026.html"
     },
     {
@@ -16442,6 +17241,7 @@
       "source_url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2026-r-,2,181.html",
       "origin": "official",
       "source_status": "online",
+      "time": "10:00",
       "calendar_url": "https://stat.gov.pl/kalendarium/12-2026.html"
     },
     {
@@ -17149,6 +17949,19 @@
       "source_status": "local_bundle",
       "ticker": "DVL",
       "note": "Data z lokalnego fundamentals_pit; nie jest prognozą przyszłej publikacji."
+    },
+    {
+      "id": "ecb-2026-12-17",
+      "date": "2026-12-17",
+      "title": "Decyzja EBC ws. stóp procentowych (+ projekcje makro)",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2026-12-16–2026-12-17); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
     },
     {
       "id": "filing-108c98dc0bcaea96",
@@ -18347,6 +19160,155 @@
       "note": "Data z lokalnego fundamentals_pit; nie jest prognozą przyszłej publikacji."
     },
     {
+      "id": "gpw-witching-2026-12-18",
+      "date": "2026-12-18",
+      "title": "Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 Q4 (Z)",
+      "category": "Wygasanie / Trzy Wiedźmy",
+      "importance": "Wysoka",
+      "source": "GPW · regulamin pochodnych (3. piątek kwartału)",
+      "source_url": "https://www.gpw.pl/instrumenty-pochodne",
+      "origin": "gpw_derivatives",
+      "source_status": "deterministic",
+      "time": "16:00",
+      "note": "Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00)."
+    },
+    {
+      "id": "gus-macro-2026-12-21-6afffa47",
+      "date": "2026-12-21",
+      "title": "Bezrobocie rejestrowane 1-3 kwartał 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobocie-rejestrowane-1-3-kwartal-2026-r-,3,68.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/12-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-12-21-8324efc0",
+      "date": "2026-12-21",
+      "title": "Produkt krajowy brutto w regionie śląskim w 2024 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Wysoka",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://katowice.stat.gov.pl/opracowania-biezace/opracowania-sygnalne/rachunki-regionalne/produkt-krajowy-brutto-w-regionie-slaskim-w-2024-r-,1,22.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/12-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-12-21-e7dfebea",
+      "date": "2026-12-21",
+      "title": "Przeciętne zatrudnienie i wynagrodzenie w sektorze przedsiębiorstw w listopadzie 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/pracujacy-zatrudnieni-wynagrodzenia-koszty-pracy/przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw-w-listopadzie-2026-r-,3,180.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/12-2026.html"
+    },
+    {
+      "id": "gus-macro-2026-12-23-72bb3df3",
+      "date": "2026-12-23",
+      "title": "Bezrobotni zarejestrowani i stopa bezrobocia. Stan w końcu listopada 2026 r.",
+      "category": "Odczyt CPI / Makro",
+      "importance": "Średnia",
+      "source": "GUS · kalendarium publikacji",
+      "source_url": "https://stat.gov.pl/obszary-tematyczne/rynek-pracy/bezrobocie-rejestrowane/bezrobotni-zarejestrowani-i-stopa-bezrobocia-stan-w-koncu-listopada-2026-r-,2,172.html",
+      "origin": "official",
+      "source_status": "online",
+      "time": "10:00",
+      "calendar_url": "https://stat.gov.pl/kalendarium/12-2026.html"
+    },
+    {
+      "id": "gpw-cal-2026-12-24-ef98cd",
+      "date": "2026-12-24",
+      "title": "GPW: dzień bez sesji — Wigilia Bożego Narodzenia",
+      "category": "Dni bez sesji GPW",
+      "importance": "Wysoka",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Brak sesji na GPW (Wall Street handluje skróconą sesją do 19:00 CET)."
+    },
+    {
+      "id": "gpw-cal-2026-12-25-3db02c",
+      "date": "2026-12-25",
+      "title": "GPW: dzień bez sesji — Boże Narodzenie",
+      "category": "Dni bez sesji GPW",
+      "importance": "Wysoka",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 753/2025."
+    },
+    {
+      "id": "gpw-cal-2026-12-28-b0dcef",
+      "date": "2026-12-28",
+      "title": "GPW: ostatnia sesja do rozliczenia PIT-38 za 2026 (cykl D+2)",
+      "category": "Dni bez sesji GPW",
+      "importance": "Wysoka",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Transakcje kasowe z 28.12 rozliczą się 30.12 (jeszcze w 2026 r.); handel 29–30.12 wchodzi już do PIT za 2027 r."
+    },
+    {
+      "id": "gpw-cal-2026-12-30-4ec693",
+      "date": "2026-12-30",
+      "title": "GPW: ostatnia sesja giełdowa 2026 r.",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Po sesji GPW anuluje niezrealizowane zlecenia; rozliczenie kasowe D+2 już w styczniu 2027."
+    },
+    {
+      "id": "gpw-cal-2026-12-31-391104",
+      "date": "2026-12-31",
+      "title": "GPW: dzień bez sesji — Sylwester",
+      "category": "Dni bez sesji GPW",
+      "importance": "Wysoka",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Dodatkowy dzień bez sesji (Uchwała Nr 753/2025)."
+    },
+    {
+      "id": "gpw-cal-2027-01-01-c7a9da",
+      "date": "2027-01-01",
+      "title": "GPW: dzień bez sesji — Nowy Rok",
+      "category": "Dni bez sesji GPW",
+      "importance": "Wysoka",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 754/2025."
+    },
+    {
+      "id": "gpw-cal-2027-01-06-005127",
+      "date": "2027-01-06",
+      "title": "GPW: dzień bez sesji — Święto Trzech Króli",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 754/2025."
+    },
+    {
       "id": "rpp-2027-01-12",
       "date": "2027-01-12",
       "title": "Posiedzenie decyzyjne RPP",
@@ -18384,6 +19346,19 @@
       "end_date": "2027-02-03"
     },
     {
+      "id": "ecb-2027-02-04",
+      "date": "2027-02-04",
+      "title": "Decyzja EBC ws. stóp procentowych",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2027-02-03–2027-02-04); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
       "id": "rpp-2027-03-02",
       "date": "2027-03-02",
       "title": "Posiedzenie decyzyjne RPP",
@@ -18407,6 +19382,56 @@
       "source_status": "online",
       "end_date": "2027-03-17",
       "note": "March 16-17*"
+    },
+    {
+      "id": "ecb-2027-03-18",
+      "date": "2027-03-18",
+      "title": "Decyzja EBC ws. stóp procentowych (+ projekcje makro)",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2027-03-17–2027-03-18); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
+      "id": "gpw-witching-2027-03-19",
+      "date": "2027-03-19",
+      "title": "Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 Q1 (H)",
+      "category": "Wygasanie / Trzy Wiedźmy",
+      "importance": "Wysoka",
+      "source": "GPW · regulamin pochodnych (3. piątek kwartału)",
+      "source_url": "https://www.gpw.pl/instrumenty-pochodne",
+      "origin": "gpw_derivatives",
+      "source_status": "deterministic",
+      "time": "16:00",
+      "note": "Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00)."
+    },
+    {
+      "id": "gpw-cal-2027-03-26-eaed43",
+      "date": "2027-03-26",
+      "title": "GPW: dzień bez sesji — Wielki Piątek",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Dodatkowy dzień bez sesji (Uchwała Nr 754/2025)."
+    },
+    {
+      "id": "gpw-cal-2027-03-29-b329b4",
+      "date": "2027-03-29",
+      "title": "GPW: dzień bez sesji — Poniedziałek Wielkanocny",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 754/2025."
     },
     {
       "id": "rpp-2027-04-06",
@@ -18434,6 +19459,31 @@
       "note": "April 27-28"
     },
     {
+      "id": "ecb-2027-04-29",
+      "date": "2027-04-29",
+      "title": "Decyzja EBC ws. stóp procentowych",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2027-04-28–2027-04-29); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
+      "id": "gpw-cal-2027-05-03-a67531",
+      "date": "2027-05-03",
+      "title": "GPW: dzień bez sesji — Święto Konstytucji 3 Maja",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 754/2025."
+    },
+    {
       "id": "rpp-2027-05-05",
       "date": "2027-05-05",
       "title": "Posiedzenie decyzyjne RPP",
@@ -18444,6 +19494,18 @@
       "origin": "official",
       "source_status": "verified_fallback",
       "end_date": "2027-05-06"
+    },
+    {
+      "id": "gpw-cal-2027-05-27-01d70c",
+      "date": "2027-05-27",
+      "title": "GPW: dzień bez sesji — Boże Ciało",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 754/2025."
     },
     {
       "id": "rpp-2027-06-01",
@@ -18471,6 +19533,32 @@
       "note": "June 8-9*"
     },
     {
+      "id": "ecb-2027-06-10",
+      "date": "2027-06-10",
+      "title": "Decyzja EBC ws. stóp procentowych (+ projekcje makro)",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2027-06-09–2027-06-10); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
+      "id": "gpw-witching-2027-06-18",
+      "date": "2027-06-18",
+      "title": "Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 Q2 (M)",
+      "category": "Wygasanie / Trzy Wiedźmy",
+      "importance": "Wysoka",
+      "source": "GPW · regulamin pochodnych (3. piątek kwartału)",
+      "source_url": "https://www.gpw.pl/instrumenty-pochodne",
+      "origin": "gpw_derivatives",
+      "source_status": "deterministic",
+      "time": "16:00",
+      "note": "Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00)."
+    },
+    {
       "id": "rpp-2027-07-06",
       "date": "2027-07-06",
       "title": "Posiedzenie decyzyjne RPP",
@@ -18481,6 +19569,19 @@
       "origin": "official",
       "source_status": "verified_fallback",
       "end_date": "2027-07-07"
+    },
+    {
+      "id": "ecb-2027-07-22",
+      "date": "2027-07-22",
+      "title": "Decyzja EBC ws. stóp procentowych",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2027-07-21–2027-07-22); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
     },
     {
       "id": "fomc-2027-07-27",
@@ -18519,6 +19620,19 @@
       "end_date": "2027-09-08"
     },
     {
+      "id": "ecb-2027-09-09",
+      "date": "2027-09-09",
+      "title": "Decyzja EBC ws. stóp procentowych (+ projekcje makro)",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2027-09-08–2027-09-09); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
       "id": "fomc-2027-09-14",
       "date": "2027-09-14",
       "title": "Posiedzenie FOMC",
@@ -18530,6 +19644,19 @@
       "source_status": "online",
       "end_date": "2027-09-15",
       "note": "September 14-15*"
+    },
+    {
+      "id": "gpw-witching-2027-09-17",
+      "date": "2027-09-17",
+      "title": "Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 Q3 (U)",
+      "category": "Wygasanie / Trzy Wiedźmy",
+      "importance": "Wysoka",
+      "source": "GPW · regulamin pochodnych (3. piątek kwartału)",
+      "source_url": "https://www.gpw.pl/instrumenty-pochodne",
+      "origin": "gpw_derivatives",
+      "source_status": "deterministic",
+      "time": "16:00",
+      "note": "Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00)."
     },
     {
       "id": "rpp-2027-10-05",
@@ -18557,6 +19684,31 @@
       "note": "October 26-27 Monetary Policy Strategy Meeting"
     },
     {
+      "id": "ecb-2027-10-28",
+      "date": "2027-10-28",
+      "title": "Decyzja EBC ws. stóp procentowych",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2027-10-27–2027-10-28); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
+      "id": "gpw-cal-2027-11-01-601fed",
+      "date": "2027-11-01",
+      "title": "GPW: dzień bez sesji — Wszystkich Świętych",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 754/2025."
+    },
+    {
       "id": "rpp-2027-11-03",
       "date": "2027-11-03",
       "title": "Posiedzenie decyzyjne RPP",
@@ -18567,6 +19719,18 @@
       "origin": "official",
       "source_status": "verified_fallback",
       "end_date": "2027-11-04"
+    },
+    {
+      "id": "gpw-cal-2027-11-11-0d0d61",
+      "date": "2027-11-11",
+      "title": "GPW: dzień bez sesji — Święto Niepodległości",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 754/2025."
     },
     {
       "id": "fomc-2027-11-16",
@@ -18592,6 +19756,80 @@
       "origin": "official",
       "source_status": "verified_fallback",
       "end_date": "2027-12-08"
+    },
+    {
+      "id": "ecb-2027-12-16",
+      "date": "2027-12-16",
+      "title": "Decyzja EBC ws. stóp procentowych (+ projekcje makro)",
+      "category": "Decyzja RPP / Fed",
+      "importance": "Wysoka",
+      "source": "EBC · oficjalny harmonogram Rady Prezesów",
+      "source_url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html",
+      "origin": "ecb",
+      "source_status": "verified_schedule",
+      "time": "14:15",
+      "note": "Dwudniowe posiedzenie Rady Prezesów EBC (2027-12-15–2027-12-16); publikacja decyzji o 14:15 CET, konferencja 14:45 CET."
+    },
+    {
+      "id": "gpw-witching-2027-12-17",
+      "date": "2027-12-17",
+      "title": "Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 Q4 (Z)",
+      "category": "Wygasanie / Trzy Wiedźmy",
+      "importance": "Wysoka",
+      "source": "GPW · regulamin pochodnych (3. piątek kwartału)",
+      "source_url": "https://www.gpw.pl/instrumenty-pochodne",
+      "origin": "gpw_derivatives",
+      "source_status": "deterministic",
+      "time": "16:00",
+      "note": "Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00)."
+    },
+    {
+      "id": "gpw-cal-2027-12-24-ef98cd",
+      "date": "2027-12-24",
+      "title": "GPW: dzień bez sesji — Wigilia Bożego Narodzenia",
+      "category": "Dni bez sesji GPW",
+      "importance": "Wysoka",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Uchwała Zarządu GPW Nr 754/2025."
+    },
+    {
+      "id": "gpw-cal-2027-12-28-417c17",
+      "date": "2027-12-28",
+      "title": "GPW: ostatnia sesja do rozliczenia PIT-38 za 2027 (cykl D+2)",
+      "category": "Dni bez sesji GPW",
+      "importance": "Wysoka",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Ostatni dzień rozliczenia transakcji kasowych w roku podatkowym 2027."
+    },
+    {
+      "id": "gpw-cal-2027-12-30-ae46ae",
+      "date": "2027-12-30",
+      "title": "GPW: ostatnia sesja giełdowa 2027 r.",
+      "category": "Dni bez sesji GPW",
+      "importance": "Średnia",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Ostatni dzień handlu w 2027 r."
+    },
+    {
+      "id": "gpw-cal-2027-12-31-391104",
+      "date": "2027-12-31",
+      "title": "GPW: dzień bez sesji — Sylwester",
+      "category": "Dni bez sesji GPW",
+      "importance": "Wysoka",
+      "source": "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+      "source_url": "https://www.gpw.pl/dni-bez-sesji",
+      "origin": "gpw_schedule",
+      "source_status": "verified_schedule",
+      "note": "Dodatkowy dzień bez sesji (Uchwała Nr 754/2025)."
     }
   ]
 }

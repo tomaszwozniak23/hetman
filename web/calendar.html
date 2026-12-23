@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=43" />
+  <link rel="stylesheet" href="assets/styles.css?v=46" />
 </head>
 <body class="app-revealed terminal-body">
   <header class="cmd-bar">
@@ -18,6 +18,7 @@
     <div class="calendar-heading"><div><p class="calendar-eyebrow">HETMAN / MARKET SCHEDULE</p><h1>Harmonogram rynkowy</h1><p>Oficjalne kalendarze, daty z lokalnych danych i własne wpisy. Bez prognozowania terminów.</p></div><button id="calendar-add" class="cal-primary" type="button">+ Dodaj wydarzenie</button></div>
     <div id="calendar-status" class="calendar-status" role="status" aria-live="polite">Ładowanie źródeł…</div>
     <nav class="cal-main-tabs" aria-label="Źródło kalendarza"><button type="button" class="is-active" data-calendar-tab="local">Kalendarz Hetman</button><button type="button" data-calendar-tab="tradingview">Kalendarz ekonomiczny · TradingView Live ↗</button></nav>
+        <section id="cal-hero-countdown" class="cal-hero-grid" aria-label="Odliczanie do kluczowych wydarzeń"></section>
     <section id="calendar-local">
       <div class="calendar-grid">
         <div class="calendar-main">
@@ -25,7 +26,7 @@
           <div class="cal-toolbar">
             <label>Szukaj<input id="cal-search" type="search" placeholder="Spółka, ticker, wydarzenie…" /></label>
             <label>Ważność<select id="cal-importance"><option value="">Wszystkie</option><option>Wysoka</option><option>Średnia</option><option>Niska</option></select></label>
-            <label>Zakres<select id="cal-range"><option value="all" selected>Wszystkie</option><option value="upcoming">Nadchodzące</option><option value="month">Ten miesiąc</option><option value="history">Historia</option></select></label>
+            <label>Zakres<select id="cal-range"><option value="upcoming" selected>Nadchodzące (od dziś)</option><option value="week">Najbliższe 7 dni</option><option value="next30">Najbliższe 30 dni</option><option value="month">Ten miesiąc</option><option value="all">Wszystkie (z archiwum)</option><option value="history">Historia</option></select></label>
             <label class="cal-check"><input id="cal-portfolio" type="checkbox" /> Tylko mój portfel i ulubione</label>
           </div>
           <div id="cal-symbol-filter" class="cal-symbol-filter" hidden><span id="cal-symbol-label"></span><button id="cal-symbol-clear" type="button">Wyczyść ticker ×</button></div>
@@ -68,6 +69,6 @@
     </form>
   </dialog>
   <script type="module" src="js/site_nav.js?v=15"></script>
-  <script type="module" src="js/calendar.js?v=5"></script>
+  <script type="module" src="js/calendar.js?v=6"></script>
 </body>
 </html>

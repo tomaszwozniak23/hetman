@@ -93,3 +93,21 @@ def test_local_event_import_excludes_future_filing_dates_and_keeps_espi_source(t
     assert len(espi) == 1
     assert espi[0]["date"] == "2025-06-02"
     assert espi[0]["source_url"] == "https://example.test/raport"
+
+def test_ecb_gpw_holidays_and_triple_witching() -> None:
+    from modules.macro_calendar.fetch_calendar import (
+        ecb_events,
+        gpw_holiday_events,
+        triple_witching_events,
+    )
+    ecb, _ = ecb_events({2027})
+    assert len(ecb) == 8
+    assert ecb[0]["date"] == "2027-02-04"
+    assert ecb[-1]["date"] == "2027-12-16"
+
+    hols, _ = gpw_holiday_events({2026, 2027})
+    dates = {e["date"] for e in hols}
+    assert {"2026-12-24", "2026-12-28", "2026-12-31", "2027-01-01", "2027-03-26"}.issubset(dates)
+
+    witch, _ = triple_witching_events({2027})
+    assert [e["date"] for e in witch] == ["2027-03-19", "2027-06-18", "2027-09-17", "2027-12-17"]

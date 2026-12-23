@@ -1,9 +1,36 @@
 import { portfolioStore } from "./portfolio_store.js";
 
 const STORAGE_KEY = "hetman.calendar.v1";
-const CATEGORIES = ["Wyniki spółki", "Dywidenda", "Walne / WZA", "Decyzja RPP / Fed", "Odczyt CPI / Makro", "Wykup obligacji", "Własne"];
+const CATEGORIES = ["Decyzja RPP / Fed", "Odczyt CPI / Makro", "Wygasanie / Trzy Wiedźmy", "Dni bez sesji GPW", "Wyniki spółki", "Dywidenda", "Walne / WZA", "Wykup obligacji", "Własne"];
 const LEVELS = ["Wysoka", "Średnia", "Niska"];
 const REMINDERS = ["none", "planned", "done"];
+const CATEGORY_TONES = {
+  "Decyzja RPP / Fed": "cat-bank",
+  "Odczyt CPI / Makro": "cat-macro",
+  "Wygasanie / Trzy Wiedźmy": "cat-witch",
+  "Dni bez sesji GPW": "cat-gpw",
+  "Wyniki spółki": "cat-earnings",
+  "Dywidenda": "cat-div",
+  "Walne / WZA": "cat-wza",
+  "Wykup obligacji": "cat-bond",
+  "Wiadomości / ESPI": "cat-espi",
+  "Własne": "cat-user",
+};
+const catTone = (category) => CATEGORY_TONES[category] || "cat-user";
+const addDaysIso = (baseIso, days) => {
+  const d = new Date(`${baseIso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+};
+const formatCountdown = (targetMs, nowMs) => {
+  const diff = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  const d = Math.floor(diff / 86400);
+  const h = Math.floor((diff % 86400) / 3600);
+  const m = Math.floor((diff % 3600) / 60);
+  const s = diff % 60;
+  const pad = (v) => String(v).padStart(2, "0");
+  return d > 0 ? `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s` : `${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+};
 const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -112,31 +139,165 @@ function initCalendar() {
         && (!state.category || event.category === state.category)
         && (!importance || event.importance === importance)
         && (!$("#cal-portfolio").checked || tickerList.some((ticker) => state.tracked.has(ticker)))
-        && (range === "all" || (range === "upcoming" && event.date >= today) || (range === "history" && event.date < today) || (range === "month" && event.date.startsWith(month)));
+        && (range === "all" || (range === "upcoming" && event.date >= today) || (range === "week" && event.date >= today && event.date <= addDaysIso(today, 7)) || (range === "next30" && event.date >= today && event.date <= addDaysIso(today, 30)) || (range === "history" && event.date < today) || (range === "month" && event.date.startsWith(month)));
     }).sort((a, b) => a.date.localeCompare(b.date) || (a.time || "").localeCompare(b.time || "") || a.title.localeCompare(b.title, "pl"));
   };
+  let heroTimer = null;
+
+  const eventTargetMs = (event) => {
+    const timePart = event.time && /^\d{2}:\d{2}$/.test(event.time) ? `${event.time}:00` : "09:00:00";
+    return Date.parse(`${event.date}T${timePart}`);
+  };
+
+  function renderHeroCountdown() {
+    const host = $("#cal-hero-countdown");
+    if (!host) return;
+    const today = localDate();
+    const nowMs = Date.now();
+    const allUpcoming = [...state.user, ...state.auto]
+      .filter((e) => !e.completed && e.date >= today)
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "23:59").localeCompare(b.time || "23:59"));
+
+    const nextHigh = allUpcoming.find((e) => e.importance === "Wysoka") || allUpcoming[0];
+    const nextBank = allUpcoming.find((e) => e.category === "Decyzja RPP / Fed");
+    const nextWitch = allUpcoming.find((e) => e.category === "Wygasanie / Trzy Wiedźmy");
+    const nextGpw = allUpcoming.find((e) => e.category === "Dni bez sesji GPW");
+
+    const daysLabel = (ev) => {
+      if (!ev) return "—";
+      const d = Math.round((Date.parse(`${ev.date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+      if (d <= 0) return "DZIŚ";
+      if (d === 1) return "JUTRO";
+      return `za ${d} dni`;
+    };
+
+    const card = (eyebrow, ev, cls, live = false) => {
+      if (!ev) {
+        return `<article class="cal-hero-card ${cls}">
+          <span class="cal-hero-eyebrow">${eyebrow}</span>
+          <strong class="cal-hero-timer">—</strong>
+          <p class="cal-hero-title">Brak zaplanowanych wpisów</p>
+        </article>`;
+      }
+      const timerTxt = live ? formatCountdown(eventTargetMs(ev), nowMs) : daysLabel(ev);
+      return `<article class="cal-hero-card ${cls} ${catTone(ev.category)}" data-hero-date="${escapeHtml(ev.date)}">
+        <div class="cal-hero-top">
+          <span class="cal-hero-eyebrow">${eyebrow}</span>
+          <span class="cal-hero-date">${escapeHtml(ev.date)}${ev.time ? ` · ${escapeHtml(ev.time)}` : ""}</span>
+        </div>
+        <strong class="cal-hero-timer" ${live ? `data-countdown-ms="${eventTargetMs(ev)}"` : ""}>${escapeHtml(timerTxt)}</strong>
+        <p class="cal-hero-title">${escapeHtml(ev.title)}</p>
+        <small class="cal-hero-meta">${escapeHtml(ev.category)}${ev.importance ? ` · ${escapeHtml(ev.importance)}` : ""}</small>
+      </article>`;
+    };
+
+    host.innerHTML = [
+      card("NAJBLIŻSZY KLUCZOWY TERMIN", nextHigh, "is-primary", true),
+      card("BANKI CENTRALNE · RPP / FED / EBC", nextBank, "", false),
+      card("GPW · TRZY WIEDŹMY (FW20 / OW20)", nextWitch, "", false),
+      card("GPW · SESJE I ROZLICZENIA D+2", nextGpw, "", false),
+    ].join("");
+
+    if (heroTimer) clearInterval(heroTimer);
+    const liveEl = host.querySelector("[data-countdown-ms]");
+    if (liveEl) {
+      const targetMs = Number(liveEl.dataset.countdownMs);
+      heroTimer = setInterval(() => {
+        if (!document.body.contains(liveEl)) { clearInterval(heroTimer); return; }
+        liveEl.textContent = formatCountdown(targetMs, Date.now());
+      }, 1000);
+    }
+  }
+
   const eventHtml = (event) => {
     const source = sourceUrl(event.url);
-    const actions = event.origin === "user" ? `<button type="button" data-edit="${escapeHtml(event.id)}">Edytuj</button><button type="button" data-complete="${escapeHtml(event.id)}">${event.completed ? "Przywróć" : "Zrealizowane"}</button><button type="button" data-delete="${escapeHtml(event.id)}">Usuń</button>` : "";
-    const provenance = event.source_status ? ` · ${event.source_status === "online" ? "źródło online" : event.source_status === "verified_fallback" ? "zweryfikowana tabela" : event.source_status === "local_bundle" ? "pakiet lokalny" : escapeHtml(event.source_status)}` : "";
-    return `<article class="cal-event ${event.completed ? "is-completed" : ""}"><div class="cal-event-date">${escapeHtml(event.date)}${event.end_date ? `<br>do ${escapeHtml(event.end_date)}` : ""}${event.time ? `<br>${escapeHtml(event.time)}` : ""}</div><div><div class="cal-event-title">${escapeHtml(event.title)}</div><div class="cal-event-meta">${escapeHtml(event.category)} · ${escapeHtml(event.importance || "Ważność nieokreślona")} · ${escapeHtml(event.source)}${provenance}${event.ticker ? ` · ${escapeHtml(event.ticker)}` : ""}${event.origin === "user" && event.reminder !== "none" ? ` · ${event.reminder === "done" ? "Przypomniano" : "Do przypomnienia"}` : ""}${source ? ` · <a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">Źródło ↗</a>` : ""}</div>${event.note ? `<div class="cal-event-meta">${escapeHtml(event.note)}</div>` : ""}</div><div class="cal-event-actions"><button type="button" data-ics="${escapeHtml(event.id)}">.ics</button>${actions}</div></article>`;
+    const tickerList = event.tickers || (event.ticker ? [event.ticker] : []);
+    const inPortfolio = tickerList.some((tk) => state.tracked.has(tk));
+    const tone = catTone(event.category);
+    const actions = event.origin === "user"
+      ? `<button type="button" data-edit="${escapeHtml(event.id)}">Edytuj</button><button type="button" data-complete="${escapeHtml(event.id)}">${event.completed ? "Przywróć" : "Zrobione"}</button><button type="button" data-delete="${escapeHtml(event.id)}">Usuń</button>`
+      : "";
+    const impBadge = event.importance
+      ? `<span class="cal-imp imp-${event.importance === "Wysoka" ? "high" : event.importance === "Średnia" ? "med" : "low"}">${escapeHtml(event.importance)}</span>`
+      : "";
+    const portBadge = inPortfolio ? '<span class="cal-port-badge">PORTFEL</span>' : "";
+    const tickerTag = event.ticker ? `<span class="cal-ticker-pill">${escapeHtml(event.ticker)}</span>` : "";
+    const provenance = event.source_status
+      ? ` · ${event.source_status === "online" ? "online" : event.source_status === "verified_schedule" || event.source_status === "verified_fallback" ? "oficjalny harmonogram" : event.source_status === "deterministic" ? "regulamin GPW" : "pakiet lokalny"}`
+      : "";
+    return `<article class="cal-event ${tone} ${event.completed ? "is-completed" : ""} ${inPortfolio ? "is-portfolio" : ""}">
+      <div class="cal-event-date">
+        <strong>${escapeHtml(event.date)}</strong>
+        ${event.time ? `<span>${escapeHtml(event.time)}</span>` : "<span>cały dzień</span>"}
+      </div>
+      <div class="cal-event-body">
+        <div class="cal-event-meta">
+          <span class="cal-cat-pill ${tone}">${escapeHtml(event.category)}</span>
+          ${impBadge}${tickerTag}${portBadge}
+        </div>
+        <h3>${source ? `<a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(event.title)}</a>` : escapeHtml(event.title)}</h3>
+        ${event.note ? `<p class="cal-event-note">${escapeHtml(event.note)}</p>` : ""}
+        <small class="cal-event-source">${escapeHtml(event.source || "")}${provenance}</small>
+      </div>
+      <div class="cal-event-actions">
+        ${actions}
+        <button type="button" data-ics="${escapeHtml(event.id)}" title="Pobierz do kalendarza (.ics)">.ics</button>
+      </div>
+    </article>`;
   };
+
   function render() {
+    renderHeroCountdown();
     const events = filtered();
+
+    // Policz ile wydarzen przypada na kazda kategorie w biezacym zakresie/wyszukiwaniu (bez filtra kategorii)
+    const savedCat = state.category;
+    state.category = "";
+    const poolForCounts = filtered();
+    state.category = savedCat;
+    const catCounts = new Map();
+    poolForCounts.forEach((ev) => catCounts.set(ev.category, (catCounts.get(ev.category) || 0) + 1));
+
     $("#cal-month-title").textContent = state.month.toLocaleDateString("pl-PL", { month: "long", year: "numeric" });
     document.querySelectorAll("[data-cal-view]").forEach((button) => button.classList.toggle("is-active", button.dataset.calView === state.view));
     $("#cal-month-nav").hidden = state.view !== "month" && $("#cal-range").value !== "month";
-    $("#cal-categories").innerHTML = ["", ...CATEGORIES, "Wiadomości / ESPI"].map((category) => `<button type="button" data-category="${escapeHtml(category)}" class="${state.category === category ? "is-active" : ""}">${escapeHtml(category || "Wszystkie")}</button>`).join("");
+
+    const allCats = ["", ...CATEGORIES, "Wiadomości / ESPI"];
+    $("#cal-categories").innerHTML = allCats.map((category) => {
+      const cnt = category ? (catCounts.get(category) || 0) : poolForCounts.length;
+      const active = state.category === category;
+      const tone = category ? catTone(category) : "";
+      return `<button type="button" class="${active ? "is-active" : ""} ${tone}" data-category="${escapeHtml(category)}">${escapeHtml(category || "Wszystkie")} <span class="cal-cat-count">${cnt}</span></button>`;
+    }).join("");
+
     if (state.view === "month") {
       const first = new Date(state.month.getFullYear(), state.month.getMonth(), 1);
       const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
+      // W siatce miesiaca pokazujemy wydarzenia z tego miesiaca z pominieciem ograniczenia "upcoming", zeby kalendarz nie byl pusty przy cofaniu miesiecy
+      const monthEvents = [...state.user, ...state.auto].filter((ev) => {
+        const tickerList = ev.tickers || (ev.ticker ? [ev.ticker] : []);
+        const imp = $("#cal-importance").value;
+        return (!state.symbol || tickerList.includes(state.symbol))
+          && (ev.origin !== "filing" || state.tracked.has(ev.ticker) || ev.ticker === state.symbol)
+          && (!state.category || ev.category === state.category)
+          && (!imp || ev.importance === imp)
+          && (!$("#cal-portfolio").checked || tickerList.some((tk) => state.tracked.has(tk)));
+      });
       const groups = new Map();
-      events.forEach((event) => { if (!groups.has(event.date)) groups.set(event.date, []); groups.get(event.date).push(event); });
+      monthEvents.forEach((event) => { if (!groups.has(event.date)) groups.set(event.date, []); groups.get(event.date).push(event); });
+
       let html = `<div class="cal-month">${["PN", "WT", "ŚR", "CZ", "PT", "SB", "ND"].map((day) => `<div class="cal-weekday">${day}</div>`).join("")}`;
+      const todayIso = localDate();
       for (let i = 0; i < 42; i += 1) {
         const day = new Date(start); day.setDate(start.getDate() + i);
         const date = localDate(day), daily = groups.get(date) || [];
-        html += `<div class="cal-day ${day.getMonth() !== first.getMonth() ? "is-outside" : ""} ${date === localDate() ? "is-today" : ""}"><span class="cal-day-number">${day.getDate()}</span>${daily.slice(0, 3).map((event) => `<button type="button" class="cal-day-event" data-day="${date}">${escapeHtml(event.title)}</button>`).join("")}${daily.length > 3 ? `<span class="cal-more">+${daily.length - 3} więcej</span>` : ""}</div>`;
+        const isHoliday = daily.some((e) => e.category === "Dni bez sesji GPW" && e.title.includes("dzień bez sesji"));
+        const chips = daily.slice(0, 3).map((ev) => `<button type="button" class="cal-day-pill ${catTone(ev.category)}" data-day="${date}" title="${escapeHtml(ev.title)}">${escapeHtml(ev.title)}</button>`).join("");
+        const more = daily.length > 3 ? `<button type="button" class="cal-day-more" data-day="${date}">+${daily.length - 3} więcej</button>` : "";
+        html += `<div class="cal-day ${day.getMonth() !== first.getMonth() ? "is-outside" : ""} ${date === todayIso ? "is-today" : ""} ${isHoliday ? "is-holiday" : ""}">
+          <div class="cal-day-head"><span>${day.getDate()}</span>${isHoliday ? '<small class="cal-closed-dot" title="Dzień bez sesji GPW">GPW OFF</small>' : ""}</div>
+          <div class="cal-day-items">${chips}${more}</div>
+        </div>`;
       }
       $("#cal-content").innerHTML = html + "</div>";
       $("#cal-agenda").hidden = false;
@@ -145,17 +306,30 @@ function initCalendar() {
         ? `<div class="cal-list">${events.map(eventHtml).join("")}</div>`
         : '<div class="cal-empty">Brak wydarzeń dla wybranych filtrów.</div>';
     } else {
-      $("#cal-content").innerHTML = events.length ? `<div class="cal-${state.view}">${events.map(eventHtml).join("")}</div>` : '<div class="cal-empty">Brak wydarzeń dla wybranych filtrów.</div>';
+      $("#cal-content").innerHTML = events.length
+        ? `<div class="cal-${state.view}">${events.map(eventHtml).join("")}</div>`
+        : '<div class="cal-empty">Brak wydarzeń dla wybranych filtrów.</div>';
       $("#cal-agenda").hidden = true;
     }
-    const start = new Date(`${localDate()}T12:00:00`), end = new Date(start), overdue = new Date(start);
-    end.setDate(end.getDate() + 30); overdue.setDate(overdue.getDate() - 30);
-    const upcoming = [...state.user, ...state.auto].filter((event) => !event.completed && event.date >= localDate(overdue) && event.date <= localDate(end) && (event.origin === "user" || (event.category === "Wykup obligacji" && state.portfolio.has(event.ticker)))).sort((a,b) => a.date.localeCompare(b.date));
-    $("#cal-upcoming").innerHTML = upcoming.length ? upcoming.slice(0, 12).map((event) => {
-      const days = Math.round((Date.parse(`${event.date}T00:00:00Z`) - Date.parse(`${localDate(start)}T00:00:00Z`)) / 86400000);
-      return `<div class="cal-upcoming-item"><strong>${escapeHtml(event.title)}</strong><small>${escapeHtml(event.date)} · ${days === 0 ? "dziś" : days < 0 ? `minęło ${-days} dni` : `za ${days} dni`} · ${escapeHtml(event.source)}</small></div>`;
+
+    const todayIso = localDate();
+    const end30 = addDaysIso(todayIso, 30);
+    const upcoming = [...state.user, ...state.auto]
+      .filter((event) => !event.completed && event.date >= todayIso && event.date <= end30
+        && (event.origin !== "filing" || state.tracked.has(event.ticker)))
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.time || "23:59").localeCompare(b.time || "23:59"));
+
+    $("#cal-upcoming").innerHTML = upcoming.length ? upcoming.slice(0, 14).map((event) => {
+      const days = Math.round((Date.parse(`${event.date}T00:00:00Z`) - Date.parse(`${todayIso}T00:00:00Z`)) / 86400000);
+      const when = days === 0 ? "DZIŚ" : days === 1 ? "JUTRO" : `za ${days} dni`;
+      return `<div class="cal-upcoming-item ${catTone(event.category)}">
+        <div class="cal-up-top"><span>${escapeHtml(event.date)}${event.time ? ` · ${escapeHtml(event.time)}` : ""}</span><b>${when}</b></div>
+        <strong>${escapeHtml(event.title)}</strong>
+        <small>${escapeHtml(event.category)}</small>
+      </div>`;
     }).join("") : '<div class="cal-empty">Brak wpisów na najbliższe 30 dni.</div>';
   }
+
   function edit(event) {
     $("#cal-dialog-title").textContent = event ? "Edytuj wydarzenie" : "Dodaj wydarzenie";
     $("#cal-form").reset();

@@ -269,13 +269,20 @@ def gus_events(session: requests.Session, year: int) -> tuple[list[dict], dict[s
         html, status = fetch_html(session, url, attempts=3)
         if html:
             rows = parse_gus_calendar_html(html, year, month, url)
+            macro_rows = parse_gus_macro_html(html, year, month, url)
             events.extend(
                 _event(f"gus-cpi-{row['date']}-{hashlib.sha256(row['title'].encode('utf-8')).hexdigest()[:8]}",
                        row["date"], row["title"], "Odczyt CPI / Makro", "GUS · kalendarium publikacji",
-                       row["source_url"], status="online", calendar_url=row["calendar_url"])
+                       row["source_url"], importance="Wysoka", status="online", time="10:00", calendar_url=row["calendar_url"])
                 for row in rows
             )
-            statuses[f"GUS {month:02d}/{year}"] = f"online; {len(rows)} CPI publication(s)"
+            events.extend(
+                _event(f"gus-macro-{row['date']}-{hashlib.sha256(row['title'].encode('utf-8')).hexdigest()[:8]}",
+                       row["date"], row["title"], "Odczyt CPI / Makro", "GUS · kalendarium publikacji",
+                       row["source_url"], importance=row["importance"], status="online", time="10:00", calendar_url=row["calendar_url"])
+                for row in macro_rows
+            )
+            statuses[f"GUS {month:02d}/{year}"] = f"online; {len(rows)} CPI + {len(macro_rows)} macro"
         else:
             statuses[f"GUS {month:02d}/{year}"] = status
     return events, statuses
@@ -357,6 +364,186 @@ def collect_filing_events(root: Path, companies: list[dict], today: dt.date) -> 
     return events
 
 
+
+# === HETMAN EXTENDED CALENDAR SOURCES (ECB, GPW, WITCHING, GUS MACRO) ===
+ECB_URL = "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+GPW_HOLIDAYS_URL = "https://www.gpw.pl/dni-bez-sesji"
+
+# Oficjalne terminy decyzji Rady Prezesow EBC (dzien 2 - decyzja o 14:15 CET; projekcje w III, VI, IX, XII)
+VERIFIED_ECB_MEETINGS: dict[int, list[tuple[str, str, bool]]] = {
+    2026: [
+        ("2026-03-18", "2026-03-19", True),
+        ("2026-06-10", "2026-06-11", True),
+        ("2026-09-09", "2026-09-10", True),
+        ("2026-10-28", "2026-10-29", False),
+        ("2026-12-16", "2026-12-17", True),
+    ],
+    2027: [
+        ("2027-02-03", "2027-02-04", False),
+        ("2027-03-17", "2027-03-18", True),
+        ("2027-04-28", "2027-04-29", False),
+        ("2027-06-09", "2027-06-10", True),
+        ("2027-07-21", "2027-07-22", False),
+        ("2027-09-08", "2027-09-09", True),
+        ("2027-10-27", "2027-10-28", False),
+        ("2027-12-15", "2027-12-16", True),
+    ],
+}
+
+# Oficjalne dni bez sesji na GPW (Uchwaly Zarzadu GPW Nr 753/2025 i Nr 754/2025) + kluczowe daty rozliczeniowe PIT-38
+VERIFIED_GPW_HOLIDAYS: dict[int, list[tuple[str, str, str, str]]] = {
+    2026: [
+        ("2026-01-01", "GPW: dzień bez sesji — Nowy Rok", "Średnia", "Uchwała Zarządu GPW Nr 753/2025."),
+        ("2026-01-06", "GPW: dzień bez sesji — Święto Trzech Króli", "Średnia", "Uchwała Zarządu GPW Nr 753/2025."),
+        ("2026-04-03", "GPW: dzień bez sesji — Wielki Piątek", "Średnia", "Dodatkowy dzień bez sesji (Uchwała Nr 753/2025)."),
+        ("2026-04-06", "GPW: dzień bez sesji — Poniedziałek Wielkanocny", "Średnia", "Uchwała Zarządu GPW Nr 753/2025."),
+        ("2026-05-01", "GPW: dzień bez sesji — Święto Pracy", "Średnia", "Uchwała Zarządu GPW Nr 753/2025."),
+        ("2026-06-04", "GPW: dzień bez sesji — Boże Ciało", "Średnia", "Uchwała Zarządu GPW Nr 753/2025."),
+        ("2026-11-11", "GPW: dzień bez sesji — Święto Niepodległości", "Średnia", "Uchwała Zarządu GPW Nr 753/2025."),
+        ("2026-12-24", "GPW: dzień bez sesji — Wigilia Bożego Narodzenia", "Wysoka", "Brak sesji na GPW (Wall Street handluje skróconą sesją do 19:00 CET)."),
+        ("2026-12-25", "GPW: dzień bez sesji — Boże Narodzenie", "Wysoka", "Uchwała Zarządu GPW Nr 753/2025."),
+        ("2026-12-28", "GPW: ostatnia sesja do rozliczenia PIT-38 za 2026 (cykl D+2)", "Wysoka", "Transakcje kasowe z 28.12 rozliczą się 30.12 (jeszcze w 2026 r.); handel 29–30.12 wchodzi już do PIT za 2027 r."),
+        ("2026-12-30", "GPW: ostatnia sesja giełdowa 2026 r.", "Średnia", "Po sesji GPW anuluje niezrealizowane zlecenia; rozliczenie kasowe D+2 już w styczniu 2027."),
+        ("2026-12-31", "GPW: dzień bez sesji — Sylwester", "Wysoka", "Dodatkowy dzień bez sesji (Uchwała Nr 753/2025)."),
+    ],
+    2027: [
+        ("2027-01-01", "GPW: dzień bez sesji — Nowy Rok", "Wysoka", "Uchwała Zarządu GPW Nr 754/2025."),
+        ("2027-01-06", "GPW: dzień bez sesji — Święto Trzech Króli", "Średnia", "Uchwała Zarządu GPW Nr 754/2025."),
+        ("2027-03-26", "GPW: dzień bez sesji — Wielki Piątek", "Średnia", "Dodatkowy dzień bez sesji (Uchwała Nr 754/2025)."),
+        ("2027-03-29", "GPW: dzień bez sesji — Poniedziałek Wielkanocny", "Średnia", "Uchwała Zarządu GPW Nr 754/2025."),
+        ("2027-05-03", "GPW: dzień bez sesji — Święto Konstytucji 3 Maja", "Średnia", "Uchwała Zarządu GPW Nr 754/2025."),
+        ("2027-05-27", "GPW: dzień bez sesji — Boże Ciało", "Średnia", "Uchwała Zarządu GPW Nr 754/2025."),
+        ("2027-11-01", "GPW: dzień bez sesji — Wszystkich Świętych", "Średnia", "Uchwała Zarządu GPW Nr 754/2025."),
+        ("2027-11-11", "GPW: dzień bez sesji — Święto Niepodległości", "Średnia", "Uchwała Zarządu GPW Nr 754/2025."),
+        ("2027-12-24", "GPW: dzień bez sesji — Wigilia Bożego Narodzenia", "Wysoka", "Uchwała Zarządu GPW Nr 754/2025."),
+        ("2027-12-28", "GPW: ostatnia sesja do rozliczenia PIT-38 za 2027 (cykl D+2)", "Wysoka", "Ostatni dzień rozliczenia transakcji kasowych w roku podatkowym 2027."),
+        ("2027-12-30", "GPW: ostatnia sesja giełdowa 2027 r.", "Średnia", "Ostatni dzień handlu w 2027 r."),
+        ("2027-12-31", "GPW: dzień bez sesji — Sylwester", "Wysoka", "Dodatkowy dzień bez sesji (Uchwała Nr 754/2025)."),
+    ],
+}
+
+
+def ecb_events(years: set[int]) -> tuple[list[dict], str]:
+    events: list[dict] = []
+    for y in sorted(years):
+        for start_iso, decision_iso, has_proj in VERIFIED_ECB_MEETINGS.get(y, []):
+            suffix = " (+ projekcje makro)" if has_proj else ""
+            events.append(_event(
+                f"ecb-{decision_iso}",
+                decision_iso,
+                f"Decyzja EBC ws. stóp procentowych{suffix}",
+                "Decyzja RPP / Fed",
+                "EBC · oficjalny harmonogram Rady Prezesów",
+                ECB_URL,
+                importance="Wysoka",
+                origin="ecb",
+                status="verified_schedule",
+                time="14:15",
+                note=f"Dwudniowe posiedzenie Rady Prezesów EBC ({start_iso}–{decision_iso}); publikacja decyzji o 14:15 CET, konferencja 14:45 CET.",
+            ))
+    return events, f"zweryfikowany harmonogram EBC: {len(events)} posiedzeń ({', '.join(map(str, sorted(years)))})"
+
+
+def gpw_holiday_events(years: set[int]) -> tuple[list[dict], str]:
+    events: list[dict] = []
+    for y in sorted(years):
+        for day_iso, title, imp, note in VERIFIED_GPW_HOLIDAYS.get(y, []):
+            events.append(_event(
+                f"gpw-cal-{day_iso}-{hashlib.sha256(title.encode('utf-8')).hexdigest()[:6]}",
+                day_iso,
+                title,
+                "Dni bez sesji GPW",
+                "GPW · uchwały Zarządu (dni bez sesji i rozliczenia D+2)",
+                GPW_HOLIDAYS_URL,
+                importance=imp,
+                origin="gpw_schedule",
+                status="verified_schedule",
+                note=note,
+            ))
+    return events, f"uchwały Zarządu GPW: {len(events)} terminów ({', '.join(map(str, sorted(years)))})"
+
+
+def third_friday(year: int, month: int) -> dt.date:
+    first = dt.date(year, month, 1)
+    offset = (4 - first.weekday()) % 7  # 4 = piatek
+    return first + dt.timedelta(days=offset + 14)
+
+
+def triple_witching_events(years: set[int]) -> tuple[list[dict], str]:
+    events: list[dict] = []
+    q_labels = {3: "Q1 (H)", 6: "Q2 (M)", 9: "Q3 (U)", 12: "Q4 (Z)"}
+    holiday_set = {day_iso for y in years for day_iso, title, _, _ in VERIFIED_GPW_HOLIDAYS.get(y, []) if "dzień bez sesji" in title}
+    for y in sorted(years):
+        for month, q_lbl in q_labels.items():
+            d = third_friday(y, month)
+            while d.isoformat() in holiday_set or d.weekday() >= 5:
+                d -= dt.timedelta(days=1)
+            events.append(_event(
+                f"gpw-witching-{d.isoformat()}",
+                d.isoformat(),
+                f"Trzy Wiedźmy GPW · wygasanie serii FW20 / OW20 {q_lbl}",
+                "Wygasanie / Trzy Wiedźmy",
+                "GPW · regulamin pochodnych (3. piątek kwartału)",
+                "https://www.gpw.pl/instrumenty-pochodne",
+                importance="Wysoka",
+                origin="gpw_derivatives",
+                status="deterministic",
+                time="16:00",
+                note="Kwartalne wygasanie kontraktów terminowych i opcji na WIG20/mWIG40 — podwyższone obroty i zmienność w ostatniej godzinie sesji (godzina cudów 16:00–17:00).",
+            ))
+    return events, f"wyliczone deterministycznie: {len(events)} wygaśnięć FW20/OW20"
+
+
+def parse_gus_macro_html(html: str, year: int, month: int, page_url: str) -> list[dict]:
+    """Wyciaga dodatkowe kluczowe publikacje makro z kalendarium GUS (PKB, produkcja, detal, bezrobocie)."""
+    soup = BeautifulSoup(html, "html.parser")
+    macro_rules = [
+        (re.compile(r"produkt-krajowy-brutto|szybki-szacunek-produktu-krajowego-brutto|wstepny-szacunek-produktu-krajowego", re.I), "Wysoka"),
+        (re.compile(r"dynamika-produkcji-przemyslowej", re.I), "Wysoka"),
+        (re.compile(r"dynamika-sprzedazy-detalicznej", re.I), "Średnia"),
+        (re.compile(r"przecietne-zatrudnienie-i-wynagrodzenie-w-sektorze-przedsiebiorstw", re.I), "Średnia"),
+        (re.compile(r"bezrobocie-rejestrowane|stopa-bezrobocia", re.I), "Średnia"),
+    ]
+    out: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for card in soup.select("div.news"):
+        link = card.select_one("h3.title a")
+        day_node = card.select_one(".events-popup-date-day")
+        if not link or not day_node:
+            continue
+        title = link.get_text(" ", strip=True)
+        href = urljoin(page_url, link.get("href", ""))
+        low_blob = f"{href} {title}".lower().replace("ł", "l")
+        if any(bad in low_blob for bad in ("wojewodz", "w-latach", "w latach", "wyrownan", "od-20", "od 20", "powiat", "gmin")):
+            continue
+        matched_imp = None
+        for pat, imp in macro_rules:
+            if pat.search(href.lower()):
+                matched_imp = imp
+                break
+        if not matched_imp:
+            continue
+        day_match = re.search(r"\b(\d{1,2})\b", day_node.get_text(" ", strip=True))
+        if not day_match:
+            continue
+        try:
+            date = dt.date(year, month, int(day_match.group(1)))
+        except ValueError:
+            continue
+        k = (date.isoformat(), title)
+        if k in seen:
+            continue
+        seen.add(k)
+        out.append({
+            "date": date.isoformat(),
+            "title": title,
+            "importance": matched_imp,
+            "source_url": href,
+            "calendar_url": page_url,
+        })
+    return out
+
+
 def build_bundle(root: Path = ROOT, year: int | None = None, today: dt.date | None = None,
                  session: requests.Session | None = None) -> dict:
     current_day = today or dt.date.today()
@@ -366,16 +553,27 @@ def build_bundle(root: Path = ROOT, year: int | None = None, today: dt.date | No
 
     rpp, rpp_status = rpp_events(http, schedule_years)
     fomc, fomc_status = fomc_events(http, schedule_years)
-    gus, gus_status = gus_events(http, calendar_year)
+    ecb, ecb_status = ecb_events(schedule_years)
+    gpw_hols, gpw_hols_status = gpw_holiday_events(schedule_years)
+    witching, witching_status = triple_witching_events(schedule_years)
+    gus: list[dict] = []
+    gus_status: dict[str, str] = {}
+    for g_year in sorted(schedule_years):
+        g_ev, g_st = gus_events(http, g_year)
+        gus.extend(g_ev)
+        gus_status.update(g_st)
     news = read_json(root / "web" / "data" / "news_bundle.json", {})
     stocks = read_json(root / "web" / "data" / "stocks_bundle.json", {})
     espi = collect_espi_events(news, current_day)
     filings = collect_filing_events(root, stocks.get("companies", []), current_day)
-    events = rpp + fomc + gus + espi + filings
+    events = rpp + fomc + ecb + gpw_hols + witching + gus + espi + filings
     events.sort(key=lambda item: (item["date"], item.get("title", ""), item["id"]))
     source_status = {
         "rpp": rpp_status,
         "fomc": fomc_status,
+        "ecb": ecb_status,
+        "gpw_holidays": gpw_hols_status,
+        "gpw_witching": witching_status,
         **gus_status,
         "espi": f"local news bundle; {len(espi)} historical events",
         "filing_date": f"local stocks bundle; {len(filings)} historical filing dates",
@@ -391,6 +589,9 @@ def build_bundle(root: Path = ROOT, year: int | None = None, today: dt.date | No
         "sources": [
             {"id": "rpp", "name": "NBP · Harmonogram posiedzeń RPP", "url": RPP_URL, "status": rpp_status},
             {"id": "fomc", "name": "Federal Reserve · FOMC calendar", "url": FOMC_URL, "status": fomc_status},
+            {"id": "ecb", "name": "EBC · Harmonogram Rady Prezesów", "url": ECB_URL, "status": ecb_status},
+            {"id": "gpw_holidays", "name": "GPW · Dni bez sesji i rozliczenia PIT-38", "url": GPW_HOLIDAYS_URL, "status": gpw_hols_status},
+            {"id": "gpw_witching", "name": "GPW · Trzy Wiedźmy (FW20/OW20)", "url": "https://www.gpw.pl/instrumenty-pochodne", "status": witching_status},
             {"id": "gus", "name": "GUS · kalendarium publikacji", "url": "https://stat.gov.pl/kalendarium/", "status": gus_status},
             {"id": "espi", "name": "Lokalny pakiet ESPI", "url": "", "status": source_status["espi"]},
             {"id": "filing_date", "name": "Lokalne fundamentals_pit", "url": "", "status": source_status["filing_date"]},
