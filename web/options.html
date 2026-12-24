@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=47" />
+  <link rel="stylesheet" href="assets/styles.css?v=48" />
 </head>
 <body class="app-revealed terminal-body">
   <header class="cmd-bar">
@@ -74,6 +74,7 @@
       <button type="button" role="tab" data-opt-tab="strategy">02 Konstruktor Strategii</button>
       <button type="button" role="tab" data-opt-tab="heatmap">03 Mapa P&amp;L (Spot × Czas)</button>
       <button type="button" role="tab" data-opt-tab="chain">04 Łańcuch OW20 &amp; Uśmiech IV</button>
+      <button type="button" role="tab" data-opt-tab="quant">05 Quant Lab · SABR, Heston &amp; Egzotyki</button>
     </nav>
 
     <!-- TAB 1: WYCENA BSM, GREKI I SOLVER IV -->
@@ -276,10 +277,120 @@
         <div id="opt-smile-chart" class="opt-chart"></div>
       </article>
     </section>
+
+    <!-- TAB 5: QUANT LAB — SABR, HESTON MC, EGZOTYKI I CRR AMERICAN -->
+    <section id="opt-tab-quant" class="opt-tab-panel" hidden>
+      <!-- Blok A: Model SABR (Hagan 2002) + Opcja Amerykanska CRR -->
+      <div class="opt-split-2">
+        <article class="opt-card">
+          <div class="opt-card-top">
+            <div>
+              <h3>Model SABR (Hagan 2002) · Powierzchnia Zmienności</h3>
+              <small class="text-muted">Analityczna kalibracja uśmiechu i skośności IV (30D / 90D / 180D) — port ze standardu <code>tf-quant-finance</code>.</small>
+            </div>
+            <span class="opt-mono-muted" id="q-sabr-atm-badge">σ_SABR(K) = —</span>
+          </div>
+          <div class="opt-quant-sliders">
+            <label><span>Backbone β</span><input id="q-sabr-beta" type="range" min="0" max="1" step="0.05" value="0.50" /><b id="q-sabr-beta-v">0.50</b></label>
+            <label><span>Korelacja ρ (Skew)</span><input id="q-sabr-rho" type="range" min="-0.90" max="0.50" step="0.05" value="-0.45" /><b id="q-sabr-rho-v">-0.45</b></label>
+            <label><span>Vol-of-Vol ν (Smile)</span><input id="q-sabr-nu" type="range" min="0.05" max="1.20" step="0.05" value="0.45" /><b id="q-sabr-nu-v">0.45</b></label>
+          </div>
+          <div id="q-sabr-chart" class="opt-chart"></div>
+        </article>
+
+        <article class="opt-card">
+          <div class="opt-card-top">
+            <div>
+              <h3>Opcja Amerykańska (Drzewo CRR · N=160) vs BSM</h3>
+              <small class="text-muted">Wycena z prawem wcześniejszego wykonania. Premia rośnie dla ITM Put przy dodatnich stopach NBP oraz Call przy wysokiej dywidendzie.</small>
+            </div>
+            <span class="opt-mono-muted">Early Exercise Premium</span>
+          </div>
+          <div id="q-crr-grid" class="opt-crr-grid"></div>
+          <div class="opt-crr-note" id="q-crr-note"></div>
+        </article>
+      </div>
+
+      <!-- Blok B: Heston Stochastic Volatility vs GBM + Monte Carlo dla Egzotyków -->
+      <article class="opt-card" style="margin-top:14px;">
+        <div class="opt-card-top">
+          <div>
+            <h3>Silnik Monte Carlo · Heston Stochastic Volatility vs GBM &amp; Opcje Egzotyczne</h3>
+            <small class="text-muted">Dyskretyzacja Hestona (Full Truncation Euler) + redukcja wariancji <b>Antithetic Variates</b> &amp; <b>Common Random Numbers</b>.</small>
+          </div>
+          <div class="opt-mc-actions">
+            <span id="q-feller-badge" class="opt-mono-muted">Feller: —</span>
+            <button type="button" class="opt-btn-primary" id="q-mc-run">Przelicz symulację MC</button>
+          </div>
+        </div>
+
+        <div class="opt-mc-bar">
+          <label class="opt-field">
+            <span>Typ instrumentu</span>
+            <select id="q-exotic-type">
+              <option value="european">Europejska (benchmark BSM)</option>
+              <option value="asian" selected>Azjatycka (średnia arytm. ceny)</option>
+              <option value="barrier_uo">Barierowa Up-and-Out (Knock-Out)</option>
+              <option value="barrier_do">Barierowa Down-and-Out (Knock-Out)</option>
+              <option value="digital">Binarna / Digital (Cash-or-Nothing)</option>
+            </select>
+          </label>
+          <label class="opt-field">
+            <span>Strona</span>
+            <select id="q-opt-side">
+              <option value="call">Call</option>
+              <option value="put">Put</option>
+            </select>
+          </label>
+          <label class="opt-field">
+            <span>Bariera H (dla Barrier)</span>
+            <input id="q-barrier" type="number" step="5" value="2750" />
+          </label>
+          <label class="opt-field">
+            <span>Liczba ścieżek (N)</span>
+            <select id="q-mc-paths">
+              <option value="2000">2 000</option>
+              <option value="4000" selected>4 000</option>
+              <option value="8000">8 000</option>
+              <option value="12000">12 000</option>
+            </select>
+          </label>
+          <label class="opt-field">
+            <span>Heston κ (powrót)</span>
+            <input id="q-h-kappa" type="number" step="0.2" min="0.1" max="10" value="2.2" />
+          </label>
+          <label class="opt-field">
+            <span>Heston ξ (vol-of-vol)</span>
+            <input id="q-h-xi" type="number" step="0.05" min="0" max="2" value="0.45" />
+          </label>
+          <label class="opt-field">
+            <span>Heston ρ (spot–vol)</span>
+            <input id="q-h-rho" type="number" step="0.05" min="-0.95" max="0.95" value="-0.65" />
+          </label>
+          <label class="opt-field opt-check-field">
+            <span>Redukcja wariancji</span>
+            <div class="opt-check-inline"><input id="q-antithetic" type="checkbox" checked /> Antithetic</div>
+          </label>
+        </div>
+
+        <div class="opt-kpi-strip" id="q-mc-kpis" style="margin-top:12px;"></div>
+
+        <div class="opt-split-2" style="margin-top:14px;">
+          <div>
+            <h4 class="opt-subhead">Rozkład kursu końcowego S_T · Heston (grube ogony) vs GBM</h4>
+            <div id="q-dist-chart" class="opt-chart"></div>
+          </div>
+          <div>
+            <h4 class="opt-subhead">Zbieżność błędu MCSE · Standard PRNG vs Antithetic Variates</h4>
+            <div id="q-conv-chart" class="opt-chart"></div>
+          </div>
+        </div>
+      </article>
+    </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script type="module" src="js/site_nav.js?v=15"></script>
-  <script type="module" src="js/options.js?v=1"></script>
+  <script type="module" src="js/options.js?v=2"></script>
 </body>
 </html>

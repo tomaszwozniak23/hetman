@@ -6,6 +6,7 @@ import {
   impliedVolatility,
   smileVolatility,
 } from "./options_math.js?v=1";
+import { americanCrrPrice, sabrAlphaFromAtm, sabrImpliedVol, simulateExoticMc } from "./quant_models.js?v=1";
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -33,6 +34,10 @@ const state = {
   ivShockPct: 0,
   skew: -0.18,
   curvature: 0.24,
+  sabrBeta: 0.5,
+  sabrRho: -0.45,
+  sabrNu: 0.45,
+  barrierTouched: false,
   legs: [],
   charts: new Map(),
 };
@@ -567,17 +572,197 @@ function renderChainTab() {
   }, true);
 }
 
+
+// ============================================================
+// RENDER TAB 5: QUANT LAB — SABR, CRR AMERICAN, HESTON & EGZOTYKI
+// ============================================================
+function renderQuantTab() {
+  const S = state.spot;
+  const K = state.strike;
+  const T = state.dte / 365;
+  const r = state.ratePct / 100;
+  const q = state.divPct / 100;
+  const atmVol = state.ivPct / 100;
+
+  // 1. Model SABR (Hagan 2002) dla 30D / 90D / 180D
+  const step = strikeStep(S);
+  const center = roundStrike(S);
+  const strikes = [];
+  for (let i = -6; i <= 6; i += 1) {
+    const k = Number((center + i * step).toFixed(2));
+    if (k > 0) strikes.push(k);
+  }
+  const sabrCurve = (days) => {
+    const tY = days / 365;
+    const F = S * Math.exp((r - q) * tY);
+    const alpha = sabrAlphaFromAtm(atmVol, F, state.sabrBeta);
+    return strikes.map((k) => Number((sabrImpliedVol({
+      forward: F, strike: k, years: tY, alpha,
+      beta: state.sabrBeta, rho: state.sabrRho, nu: state.sabrNu,
+    }) * 100).toFixed(2)));
+  };
+
+  const Fnow = S * Math.exp((r - q) * T);
+  const alphaNow = sabrAlphaFromAtm(atmVol, Fnow, state.sabrBeta);
+  const sabrAtK = sabrImpliedVol({
+    forward: Fnow, strike: K, years: T, alpha: alphaNow,
+    beta: state.sabrBeta, rho: state.sabrRho, nu: state.sabrNu,
+  });
+  $("#q-sabr-atm-badge").textContent = `α=${fmt(alphaNow, 3)} · σ_SABR(K=${fmt(K, S >= 100 ? 0 : 2)}) = ${fmt(sabrAtK * 100, 2)}%`;
+
+  const sabrChart = getChart("q-sabr-chart");
+  sabrChart?.setOption({
+    backgroundColor: "transparent",
+    animation: false,
+    tooltip: { trigger: "axis", valueFormatter: (v) => `${v}%` },
+    legend: { textStyle: { color: "#94a3b8" }, top: 0 },
+    grid: { left: 52, right: 18, top: 32, bottom: 28 },
+    xAxis: { type: "category", data: strikes.map((k) => fmt(k, S >= 100 ? 0 : 2)), axisLabel: { color: "#8b949e" } },
+    yAxis: { type: "value", axisLabel: { color: "#8b949e", formatter: "{value}%" }, splitLine: { lineStyle: { color: "rgba(255,255,255,0.05)" } } },
+    series: [
+      { name: "SABR 30D", type: "line", smooth: true, data: sabrCurve(30), lineStyle: { color: "#38bdf8", width: 2.3 } },
+      { name: "SABR 90D", type: "line", smooth: true, data: sabrCurve(90), lineStyle: { color: "#00c087", width: 2 } },
+      { name: "SABR 180D", type: "line", smooth: true, data: sabrCurve(180), lineStyle: { color: "#a78bfa", width: 2, type: "dashed" } },
+    ],
+  }, true);
+
+  // 2. Opcje Amerykanskie CRR (Call & Put) vs Europejskie BSM
+  const amCall = americanCrrPrice({ spot: S, strike: K, years: T, rate: r, dividend: q, vol: atmVol, type: "call", steps: 160 });
+  const amPut = americanCrrPrice({ spot: S, strike: K, years: T, rate: r, dividend: q, vol: atmVol, type: "put", steps: 160 });
+  const unit = state.selectedKey === "OW20" ? "pkt" : "zł";
+
+  $("#q-crr-grid").innerHTML = `
+    <div class="opt-crr-card is-call">
+      <span class="opt-tag tag-call">AMERICAN CALL (CRR)</span>
+      <strong>${fmt(amCall.american, 3)} ${unit}</strong>
+      <div class="opt-parity-row"><span>Europejski BSM</span><strong>${fmt(amCall.europeanBsm, 3)}</strong></div>
+      <div class="opt-parity-row"><span>Premia wcz. wyk.</span><strong class="pos">+${fmt(amCall.earlyExercisePremium, 4)}</strong></div>
+      <div class="opt-parity-row"><span>Kontrakt (×${state.multiplier})</span><strong>${fmtPln(amCall.american * state.multiplier)}</strong></div>
+    </div>
+    <div class="opt-crr-card is-put">
+      <span class="opt-tag tag-put">AMERICAN PUT (CRR)</span>
+      <strong>${fmt(amPut.american, 3)} ${unit}</strong>
+      <div class="opt-parity-row"><span>Europejski BSM</span><strong>${fmt(amPut.europeanBsm, 3)}</strong></div>
+      <div class="opt-parity-row"><span>Premia wcz. wyk.</span><strong class="pos">+${fmt(amPut.earlyExercisePremium, 4)}</strong></div>
+      <div class="opt-parity-row"><span>Kontrakt (×${state.multiplier})</span><strong>${fmtPln(amPut.american * state.multiplier)}</strong></div>
+    </div>`;
+
+  const putRatio = amPut.europeanBsm > 1e-4 ? (amPut.earlyExercisePremium / amPut.europeanBsm) * 100 : 0;
+  $("#q-crr-note").innerHTML = `<b>Wniosek ilościowy:</b> ${q <= 0.0001
+    ? "Bez dywidendy (q = 0%) wcześniejsze wykonanie amerykańskiego Call nigdy nie jest optymalne (premia ≈ 0). "
+    : `Przy dywidendzie q = ${fmt(state.divPct, 1)}% amerykański Call zyskuje premię za wcześniejsze wykonanie przed dniem dywidendy. `
+  }Dla amerykańskiego Puta przy stopie r = ${fmt(state.ratePct, 2)}% premia za wcześniejsze wykonanie wynosi <b>+${fmt(putRatio, 2)}%</b> ceny europejskiej.`;
+
+  // 3. Ustaw sensowna domyslna bariere przy zmianie spotu
+  const exoticType = $("#q-exotic-type").value;
+  const barInput = $("#q-barrier");
+  if (!state.barrierTouched) {
+    barInput.value = roundStrike(exoticType === "barrier_do" ? S * 0.85 : S * 1.15);
+  }
+  barInput.disabled = !exoticType.startsWith("barrier_");
+
+  runMonteCarloLab();
+}
+
+function runMonteCarloLab() {
+  const S = state.spot;
+  const K = state.strike;
+  const T = state.dte / 365;
+  const r = state.ratePct / 100;
+  const q = state.divPct / 100;
+  const vol = state.ivPct / 100;
+
+  const exotic = $("#q-exotic-type").value;
+  const side = $("#q-opt-side").value;
+  const barrier = Number($("#q-barrier").value) || S * 1.15;
+  const nPaths = Number($("#q-mc-paths").value) || 4000;
+  const kappa = Number($("#q-h-kappa").value) || 2.0;
+  const xi = Number($("#q-h-xi").value);
+  const rho = Number($("#q-h-rho").value);
+  const antithetic = $("#q-antithetic").checked;
+
+  const res = simulateExoticMc({
+    spot: S,
+    strike: K,
+    years: T,
+    rate: r,
+    dividend: q,
+    vol,
+    type: side,
+    exotic,
+    barrier,
+    nPaths,
+    nSteps: Math.min(90, Math.max(24, state.dte)),
+    antithetic,
+    seed: 42,
+    heston: { kappa, theta: vol * vol, xi, rho, v0: vol * vol },
+  });
+
+  const fellerEl = $("#q-feller-badge");
+  const fTxt = Number.isFinite(res.heston.fellerRatio) ? fmt(res.heston.fellerRatio, 2) : "∞";
+  fellerEl.innerHTML = res.heston.fellerOk
+    ? `<span class="pos">Feller 2κθ/ξ² = ${fTxt} (OK ✓)</span>`
+    : `<span style="color:#f59e0b;">Feller 2κθ/ξ² = ${fTxt} (&lt;1 · Full Truncation)</span>`;
+
+  const unit = exotic === "digital" ? "zł/1" : (state.selectedKey === "OW20" ? "pkt" : "zł");
+  const diffHeston = res.heston.price - res.gbm.price;
+  const refTxt = res.analyticalRef != null
+    ? `${fmt(res.analyticalRef, 3)} ${unit} (błąd: ${fmt(Math.abs(res.gbm.price - res.analyticalRef), 3)})`
+    : "Brak prostego BSM (tylko MC)";
+
+  $("#q-mc-kpis").innerHTML = `
+    <div class="opt-kpi"><span>MC · GBM (stała σ)</span><strong>${fmt(res.gbm.price, 3)} ${unit}</strong></div>
+    <div class="opt-kpi"><span>MC · Heston (stoch. vol)</span><strong style="color:#38bdf8;">${fmt(res.heston.price, 3)} ${unit}</strong></div>
+    <div class="opt-kpi"><span>Różnica Heston − GBM</span><strong class="${diffHeston >= 0 ? "pos" : "neg"}">${diffHeston >= 0 ? "+" : ""}${fmt(diffHeston, 3)} ${unit}</strong></div>
+    <div class="opt-kpi"><span>MCSE · Redukcja (VRF)</span><strong>±${fmt(res.heston.mcse, 3)} · ${fmt(res.gbm.vrf, 1)}×</strong></div>
+    <div class="opt-kpi"><span>Referencja analityczna</span><strong>${refTxt}</strong></div>`;
+
+  // Wykres A: Rozklad S_T (Heston vs GBM)
+  const distChart = getChart("q-dist-chart");
+  distChart?.setOption({
+    backgroundColor: "transparent",
+    animation: false,
+    tooltip: { trigger: "axis", valueFormatter: (v) => `${v}%` },
+    legend: { textStyle: { color: "#94a3b8" }, top: 0 },
+    grid: { left: 48, right: 16, top: 32, bottom: 28 },
+    xAxis: { type: "category", data: res.distribution.labels, axisLabel: { color: "#8b949e" } },
+    yAxis: { type: "value", axisLabel: { color: "#8b949e", formatter: "{value}%" }, splitLine: { lineStyle: { color: "rgba(255,255,255,0.05)" } } },
+    series: [
+      { name: "GBM (lognormalny)", type: "line", smooth: true, data: res.distribution.gbmPct, showSymbol: false, lineStyle: { color: "#94a3b8", width: 2, type: "dashed" } },
+      { name: "Heston (skew + ogony)", type: "line", smooth: true, data: res.distribution.hestonPct, showSymbol: false, lineStyle: { color: "#38bdf8", width: 2.3 }, areaStyle: { color: "rgba(56,189,248,0.14)" } },
+    ],
+  }, true);
+
+  // Wykres B: Zbieznosc MCSE (Standard PRNG vs Antithetic Variates)
+  const convChart = getChart("q-conv-chart");
+  const pts = res.gbm.checkpoints;
+  convChart?.setOption({
+    backgroundColor: "transparent",
+    animation: false,
+    tooltip: { trigger: "axis", valueFormatter: (v) => `±${fmt(v, 4)}` },
+    legend: { textStyle: { color: "#94a3b8" }, top: 0 },
+    grid: { left: 56, right: 16, top: 32, bottom: 28 },
+    xAxis: { type: "category", data: pts.map((p) => `${p.nPaths}`), axisLabel: { color: "#8b949e" } },
+    yAxis: { type: "value", axisLabel: { color: "#8b949e" }, splitLine: { lineStyle: { color: "rgba(255,255,255,0.05)" } } },
+    series: [
+      { name: "Standard PRNG (MCSE)", type: "line", data: pts.map((p) => Number(p.mcseRaw.toFixed(4))), lineStyle: { color: "#f59e0b", width: 2, type: "dashed" } },
+      { name: "Antithetic Variates (MCSE)", type: "line", data: pts.map((p) => Number(p.mcseAntithetic.toFixed(4))), lineStyle: { color: "#00c087", width: 2.4 } },
+    ],
+  }, true);
+}
+
 function renderAll() {
   if (state.activeTab === "pricer") renderPricerTab();
   else if (state.activeTab === "strategy") renderStrategyTab();
   else if (state.activeTab === "heatmap") renderHeatmapTab();
   else if (state.activeTab === "chain") renderChainTab();
+  else if (state.activeTab === "quant") renderQuantTab();
 }
 
 function setActiveTab(tabId) {
   state.activeTab = tabId;
   document.querySelectorAll("[data-opt-tab]").forEach((b) => b.classList.toggle("is-active", b.dataset.optTab === tabId));
-  ["pricer", "strategy", "heatmap", "chain"].forEach((id) => {
+  ["pricer", "strategy", "heatmap", "chain", "quant"].forEach((id) => {
     const el = document.getElementById(`opt-tab-${id}`);
     if (el) el.hidden = id !== tabId;
   });
@@ -595,6 +780,7 @@ async function selectUnderlying(key) {
   state.multiplier = item.multiplier;
   state.hv20 = null;
   state.hv60 = null;
+  state.barrierTouched = false;
 
   // Wylicz realne HV20 / HV60 z lokalnej historii OHLCV jezeli dostepna
   try {
@@ -854,6 +1040,28 @@ async function init() {
   window.addEventListener("resize", () => {
     state.charts.forEach((c) => { try { c.resize(); } catch { /* ignore */ } });
   });
+
+  // Quant Lab (SABR + Heston + Egzotyki MC)
+  ["#q-sabr-beta", "#q-sabr-rho", "#q-sabr-nu"].forEach((sel) => {
+    $(sel)?.addEventListener("input", () => {
+      state.sabrBeta = Number($("#q-sabr-beta").value);
+      state.sabrRho = Number($("#q-sabr-rho").value);
+      state.sabrNu = Number($("#q-sabr-nu").value);
+      $("#q-sabr-beta-v").textContent = fmt(state.sabrBeta, 2);
+      $("#q-sabr-rho-v").textContent = fmt(state.sabrRho, 2);
+      $("#q-sabr-nu-v").textContent = fmt(state.sabrNu, 2);
+      renderQuantTab();
+    });
+  });
+  $("#q-barrier")?.addEventListener("input", () => { state.barrierTouched = true; });
+  $("#q-exotic-type")?.addEventListener("change", () => {
+    state.barrierTouched = false;
+    renderQuantTab();
+  });
+  ["#q-opt-side", "#q-mc-paths", "#q-antithetic"].forEach((sel) => {
+    $(sel)?.addEventListener("change", () => runMonteCarloLab());
+  });
+  $("#q-mc-run")?.addEventListener("click", () => runMonteCarloLab());
 
   // Sprawdz parametr ?symbol= w URL
   const reqSym = new URLSearchParams(location.search).get("symbol")?.toUpperCase();

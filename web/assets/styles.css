@@ -5289,3 +5289,80 @@ body.chart-terminal-body { height: 100vh; height: 100dvh; min-height: 0; overflo
   .opt-split-2 { grid-template-columns: minmax(0, 1fr); }
   .opt-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* === HETMAN QUANT LAB (SABR, CRR, HESTON MC) === */
+.opt-quant-sliders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.opt-quant-sliders label {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  background: #07090e;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 5px;
+  font-size: 11px;
+  color: #94a3b8;
+}
+.opt-quant-sliders b { font-family: "JetBrains Mono", monospace; color: #38bdf8; font-size: 12px; }
+
+.opt-crr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 6px;
+}
+.opt-crr-card {
+  padding: 13px 14px;
+  background: #07090e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  display: grid;
+  gap: 8px;
+}
+.opt-crr-card.is-call { border-top: 2px solid #00c087; }
+.opt-crr-card.is-put { border-top: 2px solid #f23645; }
+.opt-crr-card > strong { font-family: "JetBrains Mono", monospace; font-size: 1.45rem; color: #f8fafc; }
+.opt-crr-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(56, 189, 248, 0.06);
+  border-left: 2px solid #38bdf8;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.opt-mc-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.opt-mc-bar {
+  display: grid;
+  grid-template-columns: 1.8fr 0.8fr 1fr 0.9fr repeat(3, 0.85fr) 0.95fr;
+  gap: 10px;
+  margin-top: 8px;
+}
+.opt-check-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #07090e;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+.opt-subhead {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+@media (max-width: 1100px) {
+  .opt-mc-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .opt-quant-sliders, .opt-crr-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -55,3 +55,49 @@ const hv = historicalVolatility(Array.from({{ length: 30 }}, (_, i) => 100 * Mat
 assert.ok(hv > 0.1 && hv < 1.0, "HV out of sane range");
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, check=True)
+
+def test_sabr_crr_american_heston_and_exotics_mc() -> None:
+    quant_models = (ROOT / "web" / "js" / "quant_models.js").as_uri()
+    script = f"""
+import assert from "node:assert/strict";
+import {{ bsmOption }} from "{OPTIONS_MATH}";
+import {{ sabrAlphaFromAtm, sabrImpliedVol, americanCrrPrice, simulateExoticMc }} from "{quant_models}";
+
+// 1. SABR (Hagan 2002): granica beta=1, nu=0 daje dokladnie alpha; ujemne rho daje skew (OTM Put IV > OTM Call IV)
+const flat = sabrImpliedVol({{ forward: 100, strike: 110, years: 1, alpha: 0.25, beta: 1.0, rho: 0.0, nu: 0.0 }});
+assert.ok(Math.abs(flat - 0.25) < 1e-6, "SABR flat limit failed");
+
+const a = sabrAlphaFromAtm(0.22, 2400, 0.5);
+const ivPutOtm = sabrImpliedVol({{ forward: 2400, strike: 2100, years: 0.25, alpha: a, beta: 0.5, rho: -0.5, nu: 0.5 }});
+const ivAtm    = sabrImpliedVol({{ forward: 2400, strike: 2400, years: 0.25, alpha: a, beta: 0.5, rho: -0.5, nu: 0.5 }});
+const ivCallOtm = sabrImpliedVol({{ forward: 2400, strike: 2700, years: 0.25, alpha: a, beta: 0.5, rho: -0.5, nu: 0.5 }});
+assert.ok(ivPutOtm > ivAtm && ivPutOtm > ivCallOtm, "SABR negative rho should produce equity skew");
+
+// 2. Opcja Amerykanska CRR vs Europejski BSM
+const amPut = americanCrrPrice({{ spot: 100, strike: 120, years: 1, rate: 0.05, dividend: 0, vol: 0.2, type: "put", steps: 160 }});
+assert.ok(amPut.earlyExercisePremium > 0.5, "Deep ITM American Put should have clear early exercise premium");
+const amCallNoDiv = americanCrrPrice({{ spot: 100, strike: 100, years: 1, rate: 0.05, dividend: 0, vol: 0.2, type: "call", steps: 160 }});
+assert.ok(amCallNoDiv.earlyExercisePremium < 0.05, "Non-dividend American Call should match European BSM");
+
+// 3. Zbieznosc Monte Carlo (Europejski Call vs BSM) + Heston z xi=0 redukuje sie do BSM + redukcja wariancji Antithetic
+const bsmRef = bsmOption({{ spot: 100, strike: 100, years: 1, rate: 0.05, dividend: 0, vol: 0.2, type: "call" }}).price;
+const mcEuro = simulateExoticMc({{
+  spot: 100, strike: 100, years: 1, rate: 0.05, dividend: 0, vol: 0.2,
+  type: "call", exotic: "european", nPaths: 8000, nSteps: 40, antithetic: true, seed: 42,
+  heston: {{ kappa: 2.0, theta: 0.04, xi: 0.0, rho: -0.5, v0: 0.04 }},
+}});
+assert.ok(Math.abs(mcEuro.gbm.price - bsmRef) < 0.25, "GBM MC should match analytical BSM");
+assert.ok(Math.abs(mcEuro.heston.price - bsmRef) < 0.25, "Heston with xi=0 should collapse to BSM");
+assert.ok(mcEuro.gbm.mcse < mcEuro.gbm.rawMcse, "Antithetic variates must reduce MCSE");
+
+// 4. Relacje bez arbitrazu: Azjatycka < Europejska, Barierowa Up-and-Out < Europejska, Digital ~ e^(-rT) N(d2)
+const mcAsian = simulateExoticMc({{ spot: 100, strike: 100, years: 1, rate: 0.05, vol: 0.2, type: "call", exotic: "asian", nPaths: 4000, nSteps: 50, seed: 42 }});
+assert.ok(mcAsian.gbm.price > 0 && mcAsian.gbm.price < bsmRef, "Asian Call must be cheaper than European Call");
+
+const mcBarrier = simulateExoticMc({{ spot: 100, strike: 100, years: 1, rate: 0.05, vol: 0.2, type: "call", exotic: "barrier_uo", barrier: 120, nPaths: 4000, nSteps: 60, seed: 42 }});
+assert.ok(mcBarrier.gbm.price >= 0 && mcBarrier.gbm.price < bsmRef * 0.6, "Up-and-out Call must be strictly cheaper than Vanilla");
+
+const mcDigital = simulateExoticMc({{ spot: 100, strike: 100, years: 1, rate: 0.05, vol: 0.2, type: "call", exotic: "digital", nPaths: 6000, nSteps: 30, seed: 42 }});
+assert.ok(Math.abs(mcDigital.gbm.price - mcDigital.analyticalRef) < 0.03, "Digital Call MC should match analytical e^-rT N(d2)");
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, check=True)
