@@ -33,3 +33,22 @@ def test_no_hardcoded_c_hetmanlite_paths_in_python_sources() -> None:
             if "C:\\HetmanLite" in txt or "C:/HetmanLite" in txt:
                 offenders.append(str(pyf.relative_to(REPO_ROOT)))
     assert not offenders, f"Hardcoded C:\\HetmanLite found in: {offenders}"
+
+
+def test_bundled_sample_database_is_readable() -> None:
+    import sqlite3
+
+    sample_db = SAMPLE_LITE_DIR / "data" / "hetman_gpw.db"
+    sample_espi = SAMPLE_LITE_DIR / "data_cache" / "espi_feed_ALL.json"
+    assert sample_db.is_file(), "Missing bundled sample SQLite database"
+    assert sample_espi.is_file(), "Missing bundled sample ESPI JSON feed"
+
+    with sqlite3.connect(f"{sample_db.resolve().as_uri()}?mode=ro", uri=True) as con:
+        tables = {
+            row[0]
+            for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        }
+        assert "eod_prices" in tables
+        assert "universe_140" in tables
+        row_count = con.execute("SELECT COUNT(*) FROM eod_prices").fetchone()[0]
+        assert row_count > 0

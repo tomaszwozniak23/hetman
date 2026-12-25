@@ -1,0 +1,16 @@
+[
+  {
+    "ticker": "XTB",
+    "published_at": "2026-11-15T08:00:00Z",
+    "title": "Sample ESPI current report for local development",
+    "category": "ESPI",
+    "url": "https://example.invalid/espi/sample-1"
+  },
+  {
+    "ticker": "PKO",
+    "published_at": "2026-11-14T16:30:00Z",
+    "title": "Sample quarterly financial highlights",
+    "category": "ESPI",
+    "url": "https://example.invalid/espi/sample-2"
+  }
+]
