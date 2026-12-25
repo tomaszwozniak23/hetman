@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HETMAN · Watchlista Okazji GPW</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=28" />
+</head>
+<body class="terminal-page stocks-page watchlist-page">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Akcje GPW</span>
+    </div>
+    <nav class="cmd-tabs" role="tablist" aria-label="Moduły akcji GPW">
+      <button class="cmd-tab is-active" data-tab="scanner" role="tab" aria-selected="true">01 Skaner GPW</button>
+      <button class="cmd-tab" data-tab="company" role="tab" aria-selected="false">02 Karta spółki</button>
+      <button class="cmd-tab" data-tab="calculator" role="tab" aria-selected="false">03 Kalkulator &amp; DCF</button>
+      <button class="cmd-tab" data-tab="cycle" role="tab" aria-selected="false">04 Cykl &amp; audyt</button>
+    </nav>
+    <div class="cmd-right">
+      <a href="portfolio.html" class="cmd-util">Portfel</a>
+      <button class="cmd-util q-btn" type="button" aria-label="Źródła i ograniczenia" data-title="Źródła i ograniczenia" data-desc="Dane lokalne z bazy HetmanLite, rejestru KNF i audytu backtestu PIT. Materiał edukacyjny, nie stanowi rekomendacji inwestycyjnej."><svg class="q-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1 .9-1.7 1.2-1.7 2.8"/><path d="M12 17h.01"/></svg></button>
+      <a href="index.html" class="cmd-util">HETMAN <svg class="cmd-arrow-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></a>
+    </div>
+  </header>
+
+  <main class="wl-shell">
+    <header class="wl-header">
+      <div>
+        <span class="stocks-eyebrow">SYSTEM WYBORU SPÓŁEK GPW · 140 SPÓŁEK + FV PRO</span>
+        <h1>Watchlista Okazji Hetman</h1>
+        <p id="wl-horizon-note" class="text-muted"></p>
+      </div>
+      <div class="wl-header-meta">
+        <span id="wl-as-of" class="wl-pill-meta"></span>
+        <span class="wl-pill-edu">Narzędzie badawcze · nie stanowi rekomendacji</span>
+      </div>
+    </header>
+
+    <section class="wl-controls-bar">
+      <div class="wl-control-group" role="tablist" aria-label="Horyzont transakcyjny">
+        <button type="button" class="wl-tab" data-wl-horizon="day">Day Trading (Radar EOD)</button>
+        <button type="button" class="wl-tab is-active" data-wl-horizon="swing">Swing (3–20 sesji)</button>
+        <button type="button" class="wl-tab" data-wl-horizon="longterm">Long Term (1–5 lat)</button>
+      </div>
+      <div class="wl-control-group" role="group" aria-label="Kierunek">
+        <button type="button" class="wl-dir-btn is-long is-active" data-wl-direction="LONG">LONG</button>
+        <button type="button" class="wl-dir-btn is-short" data-wl-direction="SHORT">SHORT</button>
+      </div>
+      <div class="wl-sizing-box">
+        <label>Kapitał (zł) <input id="wl-capital" type="number" min="1000" step="1000" value="50000" /></label>
+        <label>Ryzyko (%) <input id="wl-risk-pct" type="number" min="0.1" max="10" step="0.1" value="1.0" /></label>
+        <label>Indeks
+          <select id="wl-index-filter">
+            <option value="ALL">Cała GPW (140)</option>
+            <option value="WIG20">WIG20</option>
+            <option value="mWIG40">mWIG40</option>
+            <option value="sWIG80">sWIG80</option>
+          </select>
+        </label>
+        <input id="wl-search" type="search" placeholder="Szukaj ticker / sektor…" />
+        <label class="wl-check"><input id="wl-show-filtered" type="checkbox" /> Pokaż odfiltrowane</label>
+      </div>
+    </section>
+
+    <section class="wl-regimes-grid" id="wl-regimes" aria-label="Filtr rynku (indeksy GPW)"></section>
+
+    <section class="wl-kpis">
+      <div class="wl-kpi"><span>Kandydaci (≥ 75 pkt)</span><strong id="wl-kpi-candidates">—</strong></div>
+      <div class="wl-kpi"><span>Obserwacja (60–74 pkt)</span><strong id="wl-kpi-watch">—</strong></div>
+      <div class="wl-kpi"><span>Przeszły filtr płynności/ATR</span><strong id="wl-kpi-passed">—</strong></div>
+      <div class="wl-kpi"><span>Uniwersum GPW</span><strong id="wl-kpi-universe">—</strong></div>
+    </section>
+
+    <section id="wl-hero-card" class="wl-hero-card"></section>
+
+    <section class="wl-workspace">
+      <div class="wl-table-wrap">
+        <table class="term-table wl-table">
+          <thead>
+            <tr>
+              <th>Spółka</th>
+              <th class="num">Wynik</th>
+              <th>Werdykt</th>
+              <th class="num">Kurs / 1D</th>
+              <th class="num">FV Pro / Potencjał</th>
+              <th class="num">Obrót 20D / ATR%</th>
+              <th class="num">RSI / RVOL</th>
+              <th class="num">Stop / Cel (R:R)</th>
+              <th class="num">Pozycja</th>
+            </tr>
+          </thead>
+          <tbody id="wl-table-body"></tbody>
+        </table>
+        <div id="wl-empty" class="stocks-empty hidden">Brak spółek spełniających wybrane kryteria.</div>
+      </div>
+
+      <aside id="wl-detail-panel" class="wl-detail-panel" aria-label="Szczegóły scoringu spółki"></aside>
+    </section>
+  </main>
+
+  <script type="module" src="js/site_nav.js?v=16"></script>
+  <script type="module" src="js/watchlist.js?v=1"></script>
+</body>
+</html>

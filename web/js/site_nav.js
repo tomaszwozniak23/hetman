@@ -2,6 +2,7 @@ import { mountCommandPalette } from "./command_palette.js?v=3";
 
 const analysisRoutes = [
   { href: "stocks.html", title: "Akcje", description: "Skaner GPW, karty spółek, DCF" },
+  { href: "watchlist.html", title: "Watchlista Okazji", description: "Ranking Day / Swing / Long Term · Long & Short · FV Pro" },
   { href: "etf.html", title: "ETF", description: "Skaner GPW, Beta ETF, USA & Global" },
   { href: "portfolio.html", title: "Backtesting", description: "Portfel, Max Sharpe, WIG20/mWIG40/sWIG80" },
   { href: "options.html", title: "Opcje", description: "Wycena Black-Scholes, Greki, profile wypłat i strategie" },
