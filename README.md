@@ -9,12 +9,12 @@
 </p>
 
 <p align="center">
-  <img src="[https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)" alt="Python" />
-  <img src="[https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black](https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)" alt="JavaScript" />
-  <img src="[https://img.shields.io/badge/ECharts-5-AA344D?style=for-the-badge&logo=apacheecharts&logoColor=white](https://img.shields.io/badge/ECharts-5-AA344D?style=for-the-badge&logo=apacheecharts&logoColor=white)" alt="ECharts 5" />
-  <img src="[https://img.shields.io/badge/Lightweight%20Charts-v5-2962FF?style=for-the-badge](https://img.shields.io/badge/Lightweight%20Charts-v5-2962FF?style=for-the-badge)" alt="Lightweight Charts v5" />
-  <img src="[https://img.shields.io/badge/FINOS%20Perspective-DataGrid-10B981?style=for-the-badge](https://img.shields.io/badge/FINOS%20Perspective-DataGrid-10B981?style=for-the-badge)" alt="FINOS Perspective" />
-  <img src="[https://img.shields.io/badge/Testy%20pytest-20%20modu%C5%82%C3%B3w-00C087?style=for-the-badge](https://img.shields.io/badge/Testy%20pytest-20%20modu%C5%82%C3%B3w-00C087?style=for-the-badge)" alt="Testy" />
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/JavaScript-ES%20Modules-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/ECharts-5-AA344D?style=for-the-badge&logo=apacheecharts&logoColor=white" alt="ECharts 5" />
+  <img src="https://img.shields.io/badge/Lightweight%20Charts-v5-2962FF?style=for-the-badge" alt="Lightweight Charts v5" />
+  <img src="https://img.shields.io/badge/FINOS%20Perspective-DataGrid-10B981?style=for-the-badge" alt="FINOS Perspective" />
+  <img src="https://img.shields.io/badge/Testy%20pytest-20%20modu%C5%82%C3%B3w-00C087?style=for-the-badge" alt="Testy" />
 </p>
 
 <p align="center">
@@ -27,6 +27,38 @@
 </p>
 
 ---
+
+## Flagship Modules & Visual Preview
+
+> **Focus:** While Hetman includes a full GPW research workspace, the core quantitative engineering lives in two flagship engines: **Derivatives & Quant Lab** (Black-Scholes-Merton, Hagan SABR, CRR American trees, Heston SV vs GBM Monte Carlo with Antithetic Variates) and the **Portfolio & Strategy Backtesting Engine**.
+
+![Hetman Terminal Overview](docs/screenshots/intro-page.png)
+
+### 1. Derivatives & Quant Lab (`web/options.html` · `web/js/quant_models.js`)
+* Analytical **Hagan (2002) SABR** implied volatility surface (30D / 90D / 180D skew & smile calibration).
+* **CRR Binomial Tree** (`N = 160`) American option pricer with Early Exercise Premium vs European BSM.
+* **Heston Stochastic Volatility vs GBM Monte Carlo** for European, Asian, Knock-Out Barrier, and Digital options with **Antithetic Variates**, live MCSE/VRF convergence diagnostics, and Feller condition checks.
+
+![Derivatives and Quant Lab](docs/screenshots/option.png)
+
+### 2. Backtesting Engine (`web/js/backtest*.js` · `modules/portfolio/`)
+* Deterministic historical strategy simulation, drawdown profiling, and fee-aware portfolio optimization verified by automated unit and parity tests.
+
+![Backtesting Engine](docs/screenshots/backtesting.png)
+
+<details>
+<summary><b>Additional Workspace Modules (Charts, Stock Scanner, Macro, Courses & Forum)</b></summary>
+
+| Module | Preview |
+| :--- | :--- |
+| **Interactive Charts & Indicators** | ![Charts](docs/screenshots/chart.png) |
+| **GPW Equity Scanner** | ![Stock Scanner](docs/screenshots/stock-analyze-scanner.png) |
+| **Company Valuation Dossier** | ![Stock Profile](docs/screenshots/stock-analyze-profile.png) |
+| **Macro & Cycle Clock** | ![Macro Lab](docs/screenshots/macro.png) |
+| **Education & Courses** | ![Courses](docs/screenshots/courses.png) |
+| **Research Forum** | ![Forum](docs/screenshots/forum.png) |
+
+</details>
 
 ## Dlaczego powstał HETMAN?
 
@@ -279,7 +311,7 @@ hetman/
 ### 1. Klonowanie i instalacja środowiska (Windows PowerShell)
 
 ```powershell
-git clone [https://github.com/tomaszwozniak23/hetman.git](https://github.com/tomaszwozniak23/hetman.git)
+git clone https://github.com/tomaszwozniak23/hetman.git
 cd hetman
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1

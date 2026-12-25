@@ -23,7 +23,13 @@ from typing import Any
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_STOCKS_BUNDLE = PROJECT_ROOT / "web" / "data" / "stocks_bundle.json"
 DEFAULT_OUTPUT = PROJECT_ROOT / "web" / "data" / "news_bundle.json"
-DEFAULT_ESPI = Path(r"C:\HetmanLite\data_cache\espi_feed_ALL.json")
+try:
+    from modules.config import get_espi_feed_path, get_hetman_lite_dir
+except ModuleNotFoundError:
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from modules.config import get_espi_feed_path, get_hetman_lite_dir
+DEFAULT_ESPI = get_espi_feed_path()
 REQUEST_DELAY_SECONDS = 3.0
 REQUEST_TIMEOUT_SECONDS = 15
 USER_AGENT = "HETMAN public GPW news reader/1.0"

@@ -20,7 +20,13 @@ from modules.stocks.export_stocks_bundle import _readonly_uri
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SOURCE = Path(r"C:\HetmanLite")
+try:
+    from modules.config import get_espi_feed_path, get_hetman_lite_dir
+except ModuleNotFoundError:
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from modules.config import get_espi_feed_path, get_hetman_lite_dir
+DEFAULT_SOURCE = get_hetman_lite_dir()
 EOD_FIELDS = ("trade_date", "open", "high", "low", "close", "volume", "turnover_pln")
 METADATA_FIELDS = (
     "issuer",

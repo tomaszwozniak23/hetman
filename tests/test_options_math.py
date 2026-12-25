@@ -86,8 +86,10 @@ const mcEuro = simulateExoticMc({{
   type: "call", exotic: "european", nPaths: 8000, nSteps: 40, antithetic: true, seed: 42,
   heston: {{ kappa: 2.0, theta: 0.04, xi: 0.0, rho: -0.5, v0: 0.04 }},
 }});
-assert.ok(Math.abs(mcEuro.gbm.price - bsmRef) < 0.25, "GBM MC should match analytical BSM");
-assert.ok(Math.abs(mcEuro.heston.price - bsmRef) < 0.25, "Heston with xi=0 should collapse to BSM");
+const gbmDiff = Math.abs(mcEuro.gbm.price - bsmRef);
+assert.ok(gbmDiff <= 3 * mcEuro.gbm.mcse, "GBM MC diff " + gbmDiff.toFixed(4) + " > 3*MCSE (" + (3 * mcEuro.gbm.mcse).toFixed(4) + ")");
+const hestonDiff = Math.abs(mcEuro.heston.price - bsmRef);
+assert.ok(hestonDiff <= 3 * mcEuro.heston.mcse, "Heston xi=0 diff " + hestonDiff.toFixed(4) + " > 3*MCSE (" + (3 * mcEuro.heston.mcse).toFixed(4) + ")");
 assert.ok(mcEuro.gbm.mcse < mcEuro.gbm.rawMcse, "Antithetic variates must reduce MCSE");
 
 // 4. Relacje bez arbitrazu: Azjatycka < Europejska, Barierowa Up-and-Out < Europejska, Digital ~ e^(-rT) N(d2)
@@ -98,6 +100,7 @@ const mcBarrier = simulateExoticMc({{ spot: 100, strike: 100, years: 1, rate: 0.
 assert.ok(mcBarrier.gbm.price >= 0 && mcBarrier.gbm.price < bsmRef * 0.6, "Up-and-out Call must be strictly cheaper than Vanilla");
 
 const mcDigital = simulateExoticMc({{ spot: 100, strike: 100, years: 1, rate: 0.05, vol: 0.2, type: "call", exotic: "digital", nPaths: 6000, nSteps: 30, seed: 42 }});
-assert.ok(Math.abs(mcDigital.gbm.price - mcDigital.analyticalRef) < 0.03, "Digital Call MC should match analytical e^-rT N(d2)");
+const digDiff = Math.abs(mcDigital.gbm.price - mcDigital.analyticalRef);
+assert.ok(digDiff <= 3 * mcDigital.gbm.mcse, "Digital MC diff " + digDiff.toFixed(4) + " > 3*MCSE (" + (3 * mcDigital.gbm.mcse).toFixed(4) + ")");
 """
     subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT, check=True)

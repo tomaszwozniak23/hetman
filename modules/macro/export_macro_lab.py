@@ -15,7 +15,13 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LITE = Path(r"C:\HetmanLite")
+try:
+    from modules.config import get_espi_feed_path, get_hetman_lite_dir
+except ModuleNotFoundError:
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from modules.config import get_espi_feed_path, get_hetman_lite_dir
+LITE = get_hetman_lite_dir()
 FRED = {
     "DFF": ("Fed Funds", True), "DGS2": ("USA 2Y", True),
     "DGS5": ("USA 5Y", True), "DGS10": ("USA 10Y", True),

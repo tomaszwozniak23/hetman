@@ -13,7 +13,9 @@ import pytest
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-REFERENCE_ROOT = Path(r"C:\HetmanLite")
+from modules.config import get_hetman_lite_dir
+
+REFERENCE_ROOT = get_hetman_lite_dir()
 REFERENCE_ENGINE = REFERENCE_ROOT / "core" / "portfolio_engine.py"
 NODE = shutil.which("node")
 

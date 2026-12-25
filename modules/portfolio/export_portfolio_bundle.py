@@ -17,7 +17,13 @@ from modules.etfs.export_etf_bundle import build_etf_bundle, _source_connection
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SOURCE = Path(r"C:\HetmanLite")
+try:
+    from modules.config import get_espi_feed_path, get_hetman_lite_dir
+except ModuleNotFoundError:
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    from modules.config import get_espi_feed_path, get_hetman_lite_dir
+DEFAULT_SOURCE = get_hetman_lite_dir()
 BENCHMARKS = ("WIG20", "mWIG40", "sWIG80", "WIG")
 ETF_HISTORY_YEARS = 10
 

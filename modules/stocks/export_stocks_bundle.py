@@ -1185,7 +1185,8 @@ def export_stocks_bundle(
     sync_yfinance: bool = False,
     sync_tickers: list[str] | None = None,
 ) -> Path:
-    lite_root = Path(hetman_lite_dir or os.environ.get("HETMAN_LITE_DIR", r"C:\HetmanLite"))
+    from modules.config import get_hetman_lite_dir
+    lite_root = get_hetman_lite_dir(hetman_lite_dir)
     repo_root = Path(project_dir) if project_dir is not None else Path(__file__).resolve().parents[2]
     fallback_cache_path = repo_root / "data" / "eod_fallback_cache.json"
     if sync_yfinance or sync_tickers:
