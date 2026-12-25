@@ -1,4 +1,4 @@
-"""Straznik jakosci danych obligacyjnych (Quality Gate) â€” HETMAN Terminal."""
+"""Straznik jakosci danych obligacyjnych (Quality Gate) — HETMAN Terminal."""
 
 from __future__ import annotations
 

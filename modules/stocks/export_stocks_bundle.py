@@ -823,6 +823,22 @@ def _load_local_engine(source_root: Path):
         sys.dont_write_bytecode = previous_bytecode
 
 
+def _enforce_3y_order(horizon: dict[str, Any]) -> dict[str, Any]:
+    out = dict(horizon)
+    b0, b1, b2 = out.get("fv_3y_bear"), out.get("fv_3y_base"), out.get("fv_3y_bull")
+    if b0 is not None and b1 is not None and b2 is not None:
+        vals = (float(b0), float(b1), float(b2))
+        if max(vals) <= 0.05:
+            out["fv_3y_bear"] = out["fv_3y_base"] = out["fv_3y_bull"] = out["fv_3y_weighted"] = 0.0
+        elif not (vals[0] <= vals[1] <= vals[2]):
+            lo, mid, hi = sorted(max(0.0, v) for v in vals)
+            out["fv_3y_bear"] = round(lo, 2)
+            out["fv_3y_base"] = round(mid, 2)
+            out["fv_3y_bull"] = round(hi, 2)
+            out["fv_3y_weighted"] = round(0.25 * lo + 0.50 * mid + 0.25 * hi, 2)
+    return out
+
+
 def _model_macro(connection: sqlite3.Connection) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key in ("GDP_YOY", "NBP_RATE", "UNEMP_RATE", "HAMILTON_Z", "HAMILTON_MOM3M"):
@@ -851,7 +867,7 @@ def _model_valuation(payload: dict[str, Any]) -> dict[str, Any]:
         "rev_dcf_implied_g_pct": pro["reverse_dcf_implied_g_pct"],
         "rev_dcf_pro_g_pct": pro["reverse_dcf_pro_g_pct"],
         "rev_dcf_spread_pp": pro["reverse_dcf_spread_pp"],
-        **{key: horizon[key] for key in ("fv_3y_bear", "fv_3y_base", "fv_3y_bull", "fv_3y_weighted", "div_3y_cum", "cagr_3y_pct", "rr_3y")},
+        **{key: _enforce_3y_order(horizon)[key] for key in ("fv_3y_bear", "fv_3y_base", "fv_3y_bull", "fv_3y_weighted", "div_3y_cum", "cagr_3y_pct", "rr_3y")},
         "mos_low": horizon["mos_entry_low"], "mos_high": horizon["mos_entry_high"],
         "tech_gate_status": gates["overall_status"], "rating": payload["rating"],
         "payload_json": payload,

@@ -105,7 +105,7 @@ def evaluate_liquidity(
     turnover_30d_pln: float,
     reference_date: date | None = None,
 ) -> LiquidityAssessment:
-    """Twardy filtr plynnosci Catalysta â€” chroni przed wycena po martwym kursie."""
+    """Twardy filtr plynnosci Catalysta — chroni przed wycena po martwym kursie."""
     ref = reference_date or date.today()
 
     if not last_trade_date or turnover_30d_pln <= 0.0:
@@ -114,7 +114,7 @@ def evaluate_liquidity(
             days_since_trade=None,
             turnover_30d_pln=max(0.0, turnover_30d_pln),
             is_stale_price=True,
-            warning="Brak aktualnych transakcji â€” kurs moze byc nieaktualny, ostroznie ze zleceniem PKC.",
+            warning="Brak aktualnych transakcji — kurs moze byc nieaktualny, ostroznie ze zleceniem PKC.",
         )
 
     trade_dt = date.fromisoformat(last_trade_date)
@@ -148,7 +148,7 @@ def evaluate_liquidity(
         days_since_trade=days_since,
         turnover_30d_pln=turnover_30d_pln,
         is_stale_price=False,
-        warning="Umiarkowana plynnosc â€” przed transakcja sprawdz arkusz ofert (spread kupno/sprzedaz).",
+        warning="Umiarkowana plynnosc — przed transakcja sprawdz arkusz ofert (spread kupno/sprzedaz).",
     )
 
 

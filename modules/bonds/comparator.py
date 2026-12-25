@@ -1,4 +1,4 @@
-"""Silnik analizy porownawczej obligacji (bok w bok) â€” HETMAN Terminal."""
+"""Silnik analizy porownawczej obligacji (bok w bok) — HETMAN Terminal."""
 
 from __future__ import annotations
 
@@ -156,7 +156,7 @@ def run_side_by_side_comparison(
 
         summary_rows.append(
             {
-                "Instrument": f"{analysis.ticker} â€” {analysis.issuer}",
+                "Instrument": f"{analysis.ticker} — {analysis.issuer}",
                 "Segment": analysis.segment,
                 "Klasa_Bankowa": analysis.bank_tier,
                 "Oprocentowanie_Biezace_Pct": round(analysis.current_coupon_pct, 2),

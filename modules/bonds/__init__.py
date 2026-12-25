@@ -1,4 +1,4 @@
-"""Modul analizy i wyceny obligacji â€” HETMAN Terminal."""
+"""Modul analizy i wyceny obligacji — HETMAN Terminal."""
 
 from .catalog import BANK_DEBT_HIERARCHY, BOND_TYPES_CATALOG
 from .catalyst import (

@@ -151,3 +151,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 });
+
+// Clean image fallback without inline onerror attributes
+document.querySelectorAll("img[data-hide-on-error]").forEach((img) => {
+  const hide = () => {
+    const mode = img.getAttribute("data-hide-on-error");
+    const target = mode === "parent" ? img.parentElement : img;
+    if (target) target.style.display = "none";
+  };
+  img.addEventListener("error", hide, { once: true });
+  if (img.complete && img.naturalWidth === 0) hide();
+});

@@ -228,7 +228,7 @@ BOND_TYPES_CATALOG: tuple[BondEducationEntry, ...] = (
         category="Instrument projektowy (art. 24-29 Ustawy o obligacjach)",
         market_availability_pl="Rzadkie w detalu (spółki komunalne, wodociągi, transport)",
         plain_explanation=(
-            "Spłata odsetek i kapitału pochodzi z przychodów konkretnego przedsiÄ™wzięcia infrastrukturalnego. "
+            "Spłata odsetek i kapitału pochodzi z przychodów konkretnego przedsięwzięcia infrastrukturalnego. "
             "Obligatariusze mają pierwszeństwo zaspokojenia ze środków na wydzielonym rachunku projektu."
         ),
         formula_label="DSCR = Przepływy operacyjne projektu / (Odsetki + Raty kapitałowe)",

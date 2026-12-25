@@ -1,4 +1,4 @@
-"""Silnik matematyczny wyceny i analizy obligacji â€” HETMAN Terminal.
+"""Silnik matematyczny wyceny i analizy obligacji — HETMAN Terminal.
 
 Wszystkie obliczenia opieraja sie na jawnych, weryfikowalnych wzorach:
 - polskie obligacje detaliczne MF (kapitalizacja vs wyplata, podloga deflacyjna,
@@ -470,7 +470,7 @@ def calculate_ytm(
     )
 
     if f_low * f_high > 0:
-        raise ValueError("Nie udalo sie znalezc YTM w rozsÄ…dnym zakresie [-95%, 500%].")
+        raise ValueError("Nie udalo sie znalezc YTM w rozsądnym zakresie [-95%, 500%].")
 
     for _ in range(120):
         mid = 0.5 * (low + high)

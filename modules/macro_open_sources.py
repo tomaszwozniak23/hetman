@@ -1,4 +1,4 @@
-"""
+r"""
 HETMAN — Otwarte źródła makro, surowców, frachtu, UE (Eurostat/EBC) i geopolityki (GPR).
 Uruchom bezpośrednio: .\.venv\Scripts\python.exe modules\macro_open_sources.py
 Albo podepnij w swoim głównym eksporterze:
