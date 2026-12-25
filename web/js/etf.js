@@ -123,7 +123,7 @@ let chartRange = "3Y";
 let heatSizeKey = "mcap_mln";
 let heatPeriodKey = "perf_1d_pct";
 const overlays = new Set();
-const indicatorPanels = new Set();
+const indicatorPanels = new Set(["rsi"]);
 const selectedBenchmarks = new Set();
 let portfolioReady = false;
 let statusTimer;
@@ -887,8 +887,8 @@ function renderCompany(detail) {
     profileItem("Polityka wypłat", meta.distribution),
     profileItem("Opłata za zarządzanie i administrację", finite(meta.mgmt_fee_pct) ? pct(meta.mgmt_fee_pct) : null),
     profileItem("Źródło TER", meta.ter_source_url ? `Emitent · ${meta.metadata_as_of || "data nieznana"}` : null, meta.ter_source_url),
-    profileItem("Waluta / hedge PLN", meta.currency == null ? null : `${meta.currency} · ${meta.pln_hedged == null ? "—" : meta.pln_hedged ? "zabezpieczony" : "bez zabezpieczenia"}`),
-    profileItem("IKE / IKZE", meta.ike_ikze_eligible == null ? null : meta.ike_ikze_eligible ? "Dostępny w bazie" : "Niepotwierdzony"),
+    profileItem("Waluta / hedge PLN", meta.fx_note || (meta.currency == null ? null : `${meta.currency} · ${meta.pln_hedged == null ? "—" : meta.pln_hedged ? "PLN-Hedged" : "bez hedge"}`)),
+    profileItem("IKE / IKZE", meta.ike_ikze_eligible == null ? null : meta.ike_ikze_eligible ? "Dostępny (IKE / IKZE)" : "Niepotwierdzony"),
     profileItem("Karta funduszu", meta.factsheet_url ? "Otwórz dokument" : null, meta.factsheet_url),
   ].join("");
   document.getElementById("etf-company-select").value = item.ticker;
@@ -901,8 +901,9 @@ function renderCompany(detail) {
 async function openEtf(ticker) {
   try {
     const detail = await loadDetail(ticker);
-    renderCompany(detail);
     setTab("company");
+    renderCompany(detail);
+    requestAnimationFrame(() => resizeCharts());
   } catch (error) {
     status(error.message, true);
   }

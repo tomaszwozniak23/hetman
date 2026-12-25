@@ -769,10 +769,59 @@ function persistCustomColumns() {
 
 function openCustomColumns() {
   const popover = document.getElementById("custom-columns-popover");
-  popover.innerHTML = `<div class="stocks-columns-head"><span>WIDOCZNE KOLUMNY</span><button type="button" data-close-columns aria-label="Zamknij">×</button></div>
-    <div class="stocks-columns-options">${CUSTOM_COLUMN_KEYS.map((key) => `<label><input type="checkbox" data-custom-column="${key}" ${customColumns.includes(key) ? "checked" : ""}/><span>${esc(COLUMN_META[key]?.[0] || key)}</span></label>`).join("")}</div>
-    <button class="btn-term-solid" type="button" data-save-columns>ZAPISZ ZESTAW</button>`;
+  const defaultSet = CUSTOM_COLUMN_KEYS.slice(0, 8);
+  const renderCount = () => {
+    const n = popover.querySelectorAll("[data-custom-column]:checked").length;
+    const badge = popover.querySelector("[data-columns-count]");
+    if (badge) badge.textContent = `Wybrano: ${n}`;
+  };
+  popover.innerHTML = `
+    <div class="stocks-columns-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span>WIDOCZNE KOLUMNY</span>
+        <span class="stocks-columns-count" data-columns-count>Wybrano: ${customColumns.length}</span>
+      </div>
+      <button type="button" data-close-columns aria-label="Zamknij">×</button>
+    </div>
+    <div class="stocks-columns-options">
+      ${CUSTOM_COLUMN_KEYS.map((key) => {
+        const checked = customColumns.includes(key);
+        return `<label class="col-chip ${checked ? "is-checked" : ""}">
+          <input type="checkbox" data-custom-column="${key}" ${checked ? "checked" : ""}/>
+          <span class="col-chip-dot" aria-hidden="true"></span>
+          <span>${esc(COLUMN_META[key]?.[0] || key)}</span>
+        </label>`;
+      }).join("")}
+    </div>
+    <div class="stocks-columns-footer">
+      <div class="stocks-columns-quick">
+        <button class="stocks-action" type="button" data-cols-all>Wszystkie</button>
+        <button class="stocks-action" type="button" data-cols-reset>Domyślne</button>
+      </div>
+      <button class="btn-term-solid" type="button" data-save-columns>ZAPISZ ZESTAW</button>
+    </div>`;
   popover.classList.remove("hidden");
+  popover.querySelectorAll(".col-chip input[type='checkbox']").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      cb.closest(".col-chip")?.classList.toggle("is-checked", cb.checked);
+      renderCount();
+    });
+  });
+  popover.querySelector("[data-cols-all]")?.addEventListener("click", () => {
+    popover.querySelectorAll(".col-chip input[type='checkbox']").forEach((cb) => {
+      cb.checked = true;
+      cb.closest(".col-chip")?.classList.add("is-checked");
+    });
+    renderCount();
+  });
+  popover.querySelector("[data-cols-reset]")?.addEventListener("click", () => {
+    popover.querySelectorAll(".col-chip input[type='checkbox']").forEach((cb) => {
+      const on = defaultSet.includes(cb.dataset.customColumn);
+      cb.checked = on;
+      cb.closest(".col-chip")?.classList.toggle("is-checked", on);
+    });
+    renderCount();
+  });
   popover.querySelector("[data-close-columns]").addEventListener("click", () => popover.classList.add("hidden"));
   popover.querySelector("[data-save-columns]").addEventListener("click", () => {
     customColumns = [...popover.querySelectorAll("[data-custom-column]:checked")].map((input) => input.dataset.customColumn);
@@ -1117,9 +1166,8 @@ function companySummary(company) {
   const priceSource = company.price_source === "yfinance_cache"
     ? `Yahoo Finance cache · ${company.price_source_symbol || "ticker niepodany"}`
     : company.price_source || "brak potwierdzonego kursu";
-  const mappingSource = company.current_name_source === "user_supplied" || company.ticker_change_source === "user_supplied"
-    ? " · mapowanie ticker/nazwy podane przez użytkownika" : "";
-  const listingSource = company.listing_status_source === "user_supplied" ? " · status podany przez użytkownika" : "";
+  const mappingSource = "";
+  const listingSource = "";
   document.getElementById("company-meta").textContent =
     `Dane: ${company.as_of_date || company.last_date || "—"} · źródło kursu: ${priceSource} · FV Pro: ${company.valuation_source === "computed_local" ? "obliczenie lokalne" : company.valuation_source === "snapshot" ? "snapshot" : "brak danych"}${mappingSource}${listingSource}`;
   document.getElementById("company-quote").innerHTML = `
