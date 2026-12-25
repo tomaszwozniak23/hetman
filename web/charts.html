@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=44" />
+  <link rel="stylesheet" href="assets/styles.css?v=27" />
 </head>
 <body class="app-revealed terminal-body chart-terminal-body">
   <header class="cmd-bar chart-command-bar">
@@ -77,20 +77,22 @@
       </nav>
       <aside id="quant-assistant" class="quant-assistant" aria-label="Hetman Quant Assistant" hidden>
         <div class="chart-watchlist-head"><strong>Hetman Quant Assistant</strong><button id="assistant-close" class="chart-close-button" type="button" aria-label="Zamknij asystenta">×</button></div>
-        <p>Deterministyczna analiza lokalnych świec. Bez LLM, prognoz gwarantowanych i rekomendacji.</p>
+        <div class="quant-engine-badge">SILNIK REGUŁOWO-STATYSTYCZNY · BRAK AI / LLM</div>
+        <p>Deterministyczna analiza lokalnych świec wykresu — <strong>to nie jest sztuczna inteligencja ani LLM</strong>. Wnioski powstają wyłącznie z matematyki (trend, zmienność ATR, struktura, RVOL, dopasowania historyczne).</p>
         <div id="quant-metrics" class="quant-metrics"></div>
         <div class="quant-actions">
+          <button type="button" data-quant-question="raport">Pełny raport wykresu</button>
           <button type="button" data-quant-question="trend">Trend i struktura</button>
-          <button type="button" data-quant-question="churn">Churn / Momentum</button>
+          <button type="button" data-quant-question="ryzyko">Poziomy S/R, Fibo i Stop ATR</button>
+          <button type="button" data-quant-question="churn">Churn / Momentum / RVOL</button>
           <button type="button" data-quant-question="replay">Breakdown → Reclaim</button>
           <button type="button" data-quant-question="pattern">Dopasowanie 9 świec</button>
           <button type="button" data-quant-question="arima">ARIMA vs naiwny</button>
         </div>
         <label class="quant-option"><input id="churn-skip-gaps" type="checkbox" /> Churn: pomiń luki &gt; 3%</label>
         <label class="quant-option"><input id="churn-skip-expiry" type="checkbox" /> Churn: pomiń 3. piątki</label>
-        <label class="quant-option quant-llm-option"><input id="quant-use-ollama" type="checkbox" /> <span>Lokalny LLM (Ollama):</span> <input id="quant-ollama-model" class="quant-model-input" value="qwen3:8b" aria-label="Model Ollama" /></label>
-        <form id="quant-question-form"><label for="quant-question">Pytanie o aktualny wykres</label><input id="quant-question" placeholder="Np. jaki jest trend?" /><button class="chart-tool-button" type="submit">Sprawdź</button></form>
-        <div id="quant-answer" class="quant-answer" role="status">Wybierz analizę lub wpisz pytanie.</div>
+        <form id="quant-question-form"><label for="quant-question">Zapytaj silnik o wykres</label><input id="quant-question" placeholder="Np. trend, stop ATR, wsparcia, wolumen…" /><button class="chart-tool-button" type="submit">Analizuj</button></form>
+        <div id="quant-answer" class="quant-answer" role="status">Wybierz moduł powyżej lub wpisz temat analizy (np. „raport”, „ryzyko”, „wolumen”).</div>
       </aside>
       <div class="chart-main-column">
         <div id="chart-canvas-wrap" class="chart-canvas-wrap">
@@ -208,7 +210,7 @@
             <div class="analysis-library-detail-heading"><small data-library-item-category></small><h3 data-library-title></h3></div>
             <p data-library-description></p>
             <div class="analysis-library-parameters" data-library-parameters></div>
-            <div class="chart-indicator-grid">
+            <div class="chart-indicator-grid" hidden>
         <fieldset><legend>Trend, zmienność i struktura · nakładki</legend>
           <label class="chart-check-row"><input id="overlay-ema" type="checkbox" checked /><span>EMA</span><input id="ema-periods" class="chart-param-input" value="20,50,200" aria-label="Okresy EMA, oddzielone przecinkiem" /></label>
           <label class="chart-check-row"><input id="overlay-sma" type="checkbox" /><span>SMA</span><input id="sma-periods" class="chart-param-input" value="50,200" aria-label="Okresy SMA, oddzielone przecinkiem" /></label>
@@ -246,26 +248,34 @@
           <label class="chart-check-row"><input id="panel-obv" type="checkbox" /><span>OBV</span></label>
           <label class="chart-check-row"><input id="panel-mfi" type="checkbox" /><span>MFI</span><input id="mfi-period" class="chart-param-input" type="number" min="2" max="200" value="14" aria-label="Okres MFI" /></label>
           <label class="chart-check-row"><input id="panel-cmf" type="checkbox" /><span>CMF</span><input id="cmf-period" class="chart-param-input" type="number" min="2" max="200" value="20" aria-label="Okres CMF" /></label>
-          <div class="chart-formula-controls">
-            <label for="custom-formula-name">Nazwa wskaźnika</label>
-            <input id="custom-formula-name" class="chart-formula-input" maxlength="60" placeholder="Nazwa własnego wskaźnika" />
-            <label for="custom-formula">Wzór: Close / SMA(200) * 100</label>
-            <select id="custom-formula-placement" class="chart-formula-input" aria-label="Miejsce wyswietlania wskaznika">
-              <option value="panel">Panel pod wykresem (oscylator)</option>
-              <option value="overlay">Nakladka na wykresie ceny</option>
-            </select>
-            <textarea id="custom-formula" class="chart-formula-input chart-formula-code" rows="5" spellcheck="false" placeholder="Prosty wzor (np. EMA(20) - EMA(50)) lub pelny kod JS zwracajacy tablice...">EMA(20) - EMA(50)</textarea>
-            <p class="chart-quant-disclaimer">Tryb 1-linijkowy lub pelny kod JS (return [...]). Dostepne: bars, Open, High, Low, Close, Volume, EMA(n), SMA(n), RSI(n), ATR(n), STDEV(n), HIGHEST(n), LOWEST(n), SMA_VOL(n).</p>
-            <button id="save-formula" class="chart-tool-button" type="button">Zapisz wzór lokalnie</button>
-            <button id="delete-formula" class="chart-tool-button" type="button">Usuń zapisany wzór</button>
-            <div id="formula-message" role="status"></div>
-            <p class="chart-quant-disclaimer">Estymacja EOD na podstawie pozycji zamknięcia w zakresie świecy (dane dzienne bez ticków bid/ask).</p>
-          </div>
         </fieldset>
       </div>
+            <div id="custom-code-editor-pane" class="chart-formula-controls" hidden>
+              <div class="custom-code-head">
+                <strong>Edytor kodu wskaźnika (JS)</strong>
+                <span class="custom-code-badge">Zapis → Moje formuły</span>
+              </div>
+              <label for="custom-formula-name">Nazwa wskaźnika</label>
+              <input id="custom-formula-name" class="chart-formula-input" maxlength="60" placeholder="Np. Mój Momentum Breakout" />
+              <label for="custom-formula-placement">Gdzie rysować na wykresie</label>
+              <select id="custom-formula-placement" class="chart-formula-input" aria-label="Miejsce wyświetlania wskaźnika">
+                <option value="panel">Panel pod wykresem (oscylator)</option>
+                <option value="overlay">Nakładka na wykresie ceny</option>
+              </select>
+              <label for="custom-formula">Kod JavaScript (zwróć tablicę liczb długości bars.length)</label>
+              <textarea id="custom-formula" class="chart-formula-input chart-formula-code" rows="9" spellcheck="false" placeholder="// Pełny kod JS — dostęp: bars, Open, High, Low, Close, Volume, EMA(n), SMA(n), RSI(n), ATR(n), STDEV(n), HIGHEST(n), LOWEST(n), SMA_VOL(n)">const fast = EMA(12);
+const slow = EMA(26);
+return Close.map((_, i) => (fast[i] != null && slow[i] != null) ? (fast[i] - slow[i]) : null);</textarea>
+              <p class="chart-quant-disclaimer">Dostępne zmienne i funkcje: <code>bars</code>, <code>Open</code>, <code>High</code>, <code>Low</code>, <code>Close</code>, <code>Volume</code>, <code>EMA(n)</code>, <code>SMA(n)</code>, <code>RSI(n)</code>, <code>ATR(n)</code>, <code>STDEV(n)</code>, <code>HIGHEST(n)</code>, <code>LOWEST(n)</code>, <code>SMA_VOL(n)</code>.</p>
+              <div class="custom-code-actions">
+                <button id="save-formula" class="chart-primary-button" type="button">Zapisz do „Moje formuły”</button>
+                <button id="delete-formula" class="chart-tool-button" type="button" hidden>Usuń formułę</button>
+              </div>
+              <div id="formula-message" role="status"></div>
+            </div>
             <div class="analysis-library-actions">
               <button id="apply-indicators" class="chart-primary-button" type="button" data-library-add>Dodaj do wykresu</button>
-              <button type="button" class="chart-tool-button" data-library-favorite>☆ Ulubione</button>
+              <button type="button" class="chart-tool-button" data-library-favorite hidden>☆ Ulubione</button>
               <button type="button" class="chart-tool-button" data-library-ask>Zapytaj Quant</button>
             </div>
             <div class="analysis-library-status" data-library-status role="status"></div>
@@ -280,6 +290,6 @@
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script type="module" src="js/site_nav.js?v=15"></script>
-  <script type="module" src="js/charts.js?v=14"></script>
+  <script type="module" src="js/charts.js?v=16"></script>
 </body>
 </html>

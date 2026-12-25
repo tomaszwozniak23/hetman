@@ -1,5 +1,5 @@
 import { portfolioStore } from "./portfolio_store.js";
-import { mountAnalysisLibrary } from "./analysis_library.js?v=2";
+import { mountAnalysisLibrary } from "./analysis_library.js?v=3";
 import { INDICATOR_CATALOG, INDICATOR_FAMILIES } from "./indicators_catalog.js?v=2";
 import { calculateIndicator } from "./chart_indicators.js?v=2";
 import {
@@ -1010,6 +1010,11 @@ function loadCustomFormulas() {
   return [];
 }
 
+const DEFAULT_CUSTOM_CODE = `// Przykładowy własny wskaźnik (kod JS)
+const fast = EMA(12);
+const slow = EMA(26);
+return Close.map((_, i) => (fast[i] != null && slow[i] != null) ? (fast[i] - slow[i]) : null);`;
+
 function buildBaseCatalogItems() {
   const catItems = (Array.isArray(INDICATOR_CATALOG) ? INDICATOR_CATALOG : []).map((entry) => ({
     ...entry,
@@ -1023,12 +1028,13 @@ function buildBaseCatalogItems() {
   }));
   const formulaEditor = {
     id: "custom-formula",
-    title: "Własny skrypt / formuła",
+    title: "Nowy skrypt wskaźnika (JS)",
     category: "Moje formuły",
     kind: "formula",
-    description: "Wpisz prosty wzór (np. EMA(20) - EMA(50)) albo wieloliniowy skrypt JS z dostępem do Close, High, Low, Open, Volume, SMA, EMA, RSI, ATR, STDEV, HIGHEST, LOWEST.",
+    preview: "code",
+    description: "Napisz własny wskaźnik w JavaScript i zapisz go w bibliotece „Moje formuły”.",
     parameters: [],
-    aliases: ["skrypt", "formula", "pine", "js"],
+    aliases: ["skrypt", "formula", "kod", "js"],
   };
   return [...catItems, formulaEditor];
 }
@@ -1054,6 +1060,14 @@ function updateFormulaCatalog() {
   chartLibrary?.refresh();
 }
 
+function syncCodeEditorVisibility(item) {
+  const pane = $("#custom-code-editor-pane");
+  const delBtn = $("#delete-formula");
+  const isCode = Boolean(item && (item.id === "custom-formula" || item.kind === "formula"));
+  if (pane) pane.hidden = !isCode;
+  if (delBtn) delBtn.hidden = !Boolean(item?.isSavedFormula);
+}
+
 function mountChartLibrary() {
   const root = $("#chart-analysis-library");
   if (!root || typeof mountAnalysisLibrary !== "function") return;
@@ -1063,15 +1077,33 @@ function mountChartLibrary() {
     favoriteStorageKey: "hetman.charts.library.favorites.v1",
     defaultCategory: INDICATOR_FAMILIES?.[0]?.label || CHART_CATALOG_ITEMS[0]?.category || "",
     formulaLabel: "Moje formuły",
+    hiddenSpecial: ["favorites", "discover", "presets"],
+    showFavorites: false,
+    footerAction: {
+      label: "+ Nowy wskaźnik (kod JS)",
+      onClick: () => {
+        chartLibrary?.select("custom-formula");
+        const nEl = $("#custom-formula-name");
+        const fEl = $("#custom-formula");
+        const pEl = $("#custom-formula-placement");
+        const msg = $("#formula-message");
+        if (nEl) { nEl.value = ""; nEl.focus(); }
+        if (fEl) fEl.value = DEFAULT_CUSTOM_CODE;
+        if (pEl) pEl.value = "panel";
+        if (msg) msg.textContent = "";
+        syncCodeEditorVisibility({ id: "custom-formula", kind: "formula", isSavedFormula: false });
+      },
+    },
     onSelect: (item) => {
+      syncCodeEditorVisibility(item);
       if (!item) return;
-      if (item.formula) {
+      if (item.formula || item.id === "custom-formula") {
         const fEl = $("#custom-formula");
         const nEl = $("#custom-formula-name");
         const pEl = $("#custom-formula-placement");
-        if (fEl) fEl.value = item.formula;
+        if (fEl) fEl.value = item.formula || DEFAULT_CUSTOM_CODE;
         if (nEl) nEl.value = item.isSavedFormula ? item.title : "";
-        if (pEl && item.placement) pEl.value = item.placement;
+        if (pEl) pEl.value = item.placement || "panel";
       }
     },
     onAdd: (item, values) => {
@@ -1842,28 +1874,167 @@ function renderQuantEvents() {
 function quantResponse(question) {
   const q = String(question || "").toLowerCase();
   const bars = state.displayBars || [];
-  if (!state.selected || !bars.length) return "Wybierz najpierw instrument z danymi OHLCV.";
-  const closes = bars.map((b) => b.close);
+  if (!state.selected || bars.length < 20) {
+    return "Wybierz instrument z co najmniej 20 świecami OHLCV, aby uruchomić analizę deterministyczną.";
+  }
+
+  const ticker = state.selected.ticker;
+  const closes = bars.map((b) => Number(b.close));
+  const volumes = bars.map((b) => Number(b.volume || 0));
   const last = bars[bars.length - 1];
-  const r14 = [...rsi(closes, 14)].reverse().find(isFiniteNumber);
-  const e20 = [...ema(closes, 20)].reverse().find(isFiniteNumber);
-  const e50 = [...ema(closes, 50)].reverse().find(isFiniteNumber);
-  const e200 = [...ema(closes, 200)].reverse().find(isFiniteNumber);
-  const trend = e20 && e50 && last.close > e20 && e20 > e50 ? "wzrostowy" : e20 && e50 && last.close < e20 && e20 < e50 ? "spadkowy" : "mieszany / konsolidacja";
-  const parts = [
-    `${state.selected.ticker}: kurs ${formatPrice(last.close)}, trend krótkoterminowy (EMA20/50): ${trend}.`,
-    isFiniteNumber(r14) ? `RSI(14) = ${formatNumber(r14, 1)}${r14 > 70 ? " (wykupienie)" : r14 < 30 ? " (wyprzedanie)" : " (strefa neutralna)"}.` : "",
-    isFiniteNumber(e200) ? `Odchylenie od EMA200: ${formatSignedPct(((last.close / e200) - 1) * 100)}.` : "",
-  ].filter(Boolean);
-  if (q.includes("fibo") || q.includes("wsparc") || q.includes("opór")) {
-    const fib = computeAutoFiboBounds();
-    if (fib) {
-      const f382 = fib.anchorUp ? fib.high - (fib.high - fib.low) * 0.382 : fib.low + (fib.high - fib.low) * 0.382;
-      const f618 = fib.anchorUp ? fib.high - (fib.high - fib.low) * 0.618 : fib.low + (fib.high - fib.low) * 0.618;
-      parts.push(`Strefa Fibo 38,2%–61,8% w widocznym zakresie: ${formatPrice(f618)} – ${formatPrice(f382)}.`);
+  const lastClose = Number(last.close);
+
+  const lastValid = (arr) => (Array.isArray(arr) ? [...arr].reverse().find(isFiniteNumber) : null);
+  const e20 = lastValid(ema(closes, 20));
+  const e50 = lastValid(ema(closes, 50));
+  const s200 = lastValid(sma(closes, 200));
+  const r14 = lastValid(rsi(closes, 14));
+  const atr14 = lastValid(atr(bars, 14));
+  const atrPct = isFiniteNumber(atr14) && lastClose > 0 ? (atr14 / lastClose) * 100 : null;
+
+  const recentVols = volumes.slice(-21, -1).filter((v) => v > 0);
+  const avgVol20 = recentVols.length ? recentVols.reduce((a, b) => a + b, 0) / recentVols.length : null;
+  const rvol = avgVol20 && last.volume > 0 ? last.volume / avgVol20 : null;
+
+  const ret20 = closes.length > 20 ? ((lastClose / closes[closes.length - 21]) - 1) * 100 : null;
+  const ret63 = closes.length > 63 ? ((lastClose / closes[closes.length - 64]) - 1) * 100 : null;
+
+  let adxVal = null;
+  try {
+    const adxOut = adx(bars, 14);
+    adxVal = lastValid(adxOut?.adx || adxOut);
+  } catch { /* ignore */ }
+
+  let stDir = null;
+  try {
+    const stOut = supertrend(bars, 10, 3);
+    const dirs = stOut?.direction || stOut?.dir || [];
+    stDir = dirs.length ? dirs[dirs.length - 1] : null;
+  } catch { /* ignore */ }
+
+  let srLevels = { supports: [], resistances: [] };
+  try {
+    const sr = findSupportResistance(bars) || {};
+    srLevels = {
+      supports: (sr.supports || sr.support || []).filter(isFiniteNumber).slice(-2),
+      resistances: (sr.resistances || sr.resistance || []).filter(isFiniteNumber).slice(0, 2),
+    };
+  } catch { /* ignore */ }
+
+  const regime = isFiniteNumber(e20) && isFiniteNumber(e50)
+    ? (lastClose > e20 && e20 > e50 && (!isFiniteNumber(s200) || lastClose > s200)
+      ? "silny trend wzrostowy (kurs > EMA20 > EMA50)"
+      : lastClose < e20 && e20 < e50 && (!isFiniteNumber(s200) || lastClose < s200)
+        ? "silny trend spadkowy (kurs < EMA20 < EMA50)"
+        : "konsolidacja / układ przejściowy")
+    : "brak pełnych średnich";
+
+  const rsiDesc = isFiniteNumber(r14)
+    ? `${formatNumber(r14, 1)} (${r14 >= 70 ? "strefa wykupienia" : r14 >= 55 ? "zdrowy impet wzrostowy" : r14 <= 30 ? "strefa wyprzedania" : "strefa neutralna"})`
+    : "—";
+
+  // 1. Churn / Momentum / Wolumen
+  if (q.includes("churn") || q.includes("momentum") || q.includes("wolumen") || q.includes("rvol")) {
+    const skipGaps = Boolean($("#churn-skip-gaps")?.checked);
+    const skipExpiry = Boolean($("#churn-skip-expiry")?.checked);
+    let churnNote = "brak danych wolumenowych do Wyckoff Churn.";
+    try {
+      const ch = wyckoffChurn(bars, { skipGaps, skipExpiry });
+      const hits = Array.isArray(ch?.events || ch) ? (ch.events || ch) : [];
+      const recent = hits.slice(-3).map((e) => e.time || e.date).filter(Boolean);
+      churnNote = hits.length
+        ? `wykryto ${hits.length} sesji Wyckoff Churn (wysoki wolumen przy wąskim korpusie); ostatnie: ${recent.join(", ") || "w historii"}.`
+        : "brak świeżych sygnałów Wyckoff Churn w aktualnym oknie.";
+    } catch { /* ignore */ }
+    return [
+      `[${ticker} · Momentum & Wolumen]`,
+      `RVOL (wolumen vs 20D): ${isFiniteNumber(rvol) ? `${formatNumber(rvol, 2)}×${rvol >= 1.5 ? " (podwyższona aktywność)" : " (w normie)"}` : "brak wolumenu"}.`,
+      `RSI(14): ${rsiDesc}. Zwrot 20D: ${formatSignedPct(ret20)}, 63D: ${formatSignedPct(ret63)}.`,
+      `Wyckoff Churn: ${churnNote}`,
+    ].join(" ");
+  }
+
+  // 2. Breakdown -> Reclaim
+  if (q.includes("replay") || q.includes("breakdown") || q.includes("reclaim")) {
+    try {
+      const rep = breakdownReplay(bars);
+      const events = rep?.events || rep?.reclaims || (Array.isArray(rep) ? rep : []);
+      if (!events.length) return `[${ticker} · Breakdown → Reclaim] Brak wyraźnych fałszywych wybić dołem z szybkim powrotem ponad wsparcie w widocznym zakresie.`;
+      const lastEv = events[events.length - 1];
+      return `[${ticker} · Breakdown → Reclaim] Zidentyfikowano ${events.length} zdarzeń w zakresie. Ostatnie: ${lastEv?.time || lastEv?.date || "niedawno"}${isFiniteNumber(lastEv?.return5d) ? `, zmiana +5 sesji: ${formatSignedPct(lastEv.return5d)}` : ""}.`;
+    } catch {
+      return `[${ticker} · Breakdown → Reclaim] Zbyt krótka historia do pełnego replayu struktury.`;
     }
   }
-  return parts.join(" ");
+
+  // 3. Dopasowanie 9 swiec
+  if (q.includes("pattern") || q.includes("dopasow") || q.includes("9 świec") || q.includes("analog")) {
+    try {
+      const pm = pricePatternMatch(bars);
+      const matches = pm?.matches || pm?.topMatches || [];
+      if (!matches.length) return `[${ticker} · Analogie 9 świec] Zbyt mało historii do wyszukania niepokrywających się analogii.`;
+      const avgFwd = isFiniteNumber(pm?.avgForwardReturn)
+        ? formatSignedPct(pm.avgForwardReturn)
+        : formatSignedPct(matches.reduce((s, m) => s + Number(m.forwardReturn || 0), 0) / matches.length);
+      return `[${ticker} · Analogie 9 świec] Znaleziono ${matches.length} najbliższe historyczne sekwencje (korelacja kształtu bez patrzenia w przyszłość). Średni ruch po 10 sesjach w analogiach: ${avgFwd}. Uwaga: podobieństwo historyczne nie jest gwarancją powtórzenia ruchu.`;
+    } catch {
+      return `[${ticker} · Analogie 9 świec] Niewystarczająca liczba świec do dopasowania wzorca.`;
+    }
+  }
+
+  // 4. ARIMA vs naiwny
+  if (q.includes("arima") || q.includes("naiwn")) {
+    try {
+      const fc = arimaForecast(bars);
+      const u = fc?.theilU ?? fc?.theil_u;
+      const dir = isFiniteNumber(fc?.nextReturnPct) ? formatSignedPct(fc.nextReturnPct) : "neutralny";
+      return `[${ticker} · ARIMA(1,1,0) vs model naiwny] Szacunek kroczący: ${dir}${isFiniteNumber(u) ? `, Theil U = ${formatNumber(u, 3)} (${u < 1 ? "lekka przewaga nad błądzeniem losowym w próbie" : "brak przewagi nad modelem naiwnym — rynek bliski błądzeniu losowemu"})` : ""}. Otwórz panel Analizy → ARIMA Fan, aby zobaczyć pełny stożek 80%/95%.`;
+    } catch {
+      return `[${ticker} · ARIMA] Za krótki szereg zamknięć do estymacji ARIMA(1,1,0).`;
+    }
+  }
+
+  // 5. Poziomy S/R, Fibo i Stop ATR
+  if (q.includes("ryzyk") || q.includes("stop") || q.includes("fibo") || q.includes("wsparc") || q.includes("opór") || q.includes("cel")) {
+    const stopDay = isFiniteNumber(atr14) ? lastClose - 1.5 * atr14 : null;
+    const stopSwing = isFiniteNumber(atr14) ? lastClose - 2.0 * atr14 : null;
+    const target2R = isFiniteNumber(atr14) ? lastClose + 4.0 * atr14 : null;
+    const fib = computeAutoFiboBounds();
+    const fibTxt = fib
+      ? (() => {
+        const f382 = fib.anchorUp ? fib.high - (fib.high - fib.low) * 0.382 : fib.low + (fib.high - fib.low) * 0.382;
+        const f618 = fib.anchorUp ? fib.high - (fib.high - fib.low) * 0.618 : fib.low + (fib.high - fib.low) * 0.618;
+        return `Fibo 38,2%–61,8%: ${formatPrice(Math.min(f382, f618))} – ${formatPrice(Math.max(f382, f618))}.`;
+      })()
+      : "";
+    const srTxt = (srLevels.supports.length || srLevels.resistances.length)
+      ? `Wsparcia: ${srLevels.supports.map((v) => formatPrice(v)).join(", ") || "—"} | Opory: ${srLevels.resistances.map((v) => formatPrice(v)).join(", ") || "—"}.`
+      : "";
+    return [
+      `[${ticker} · Zmienność & Plan Ryzyka (Long)]`,
+      `ATR(14) = ${formatPrice(atr14)} (${isFiniteNumber(atrPct) ? `${formatNumber(atrPct, 2)}%` : "—"} dziennie).`,
+      isFiniteNumber(stopSwing) ? `Stop 1,5×ATR (krótki): ${formatPrice(stopDay)} | Stop 2×ATR (swing): ${formatPrice(stopSwing)} | Cel 2R (dla 2×ATR): ${formatPrice(target2R)}.` : "",
+      srTxt,
+      fibTxt,
+    ].filter(Boolean).join(" ");
+  }
+
+  // 6. Domyslny pelny raport wykresu / trend i struktura
+  const stLabel = stDir === 1 ? "zielony (wzrostowy)" : stDir === -1 ? "czerwony (spadkowy)" : "brak";
+  const sma200Txt = isFiniteNumber(s200)
+    ? `Odchylenie od SMA200: ${formatSignedPct(((lastClose / s200) - 1) * 100)}.`
+    : "";
+  const adxTxt = isFiniteNumber(adxVal)
+    ? `ADX(14) = ${formatNumber(adxVal, 1)} (${adxVal >= 25 ? "wyraźny trend" : adxVal >= 20 ? "rodzący się trend" : "brak silnego trendu"}).`
+    : "";
+  const activeNames = (state.computedIndicators || []).map(({ item }) => item.title).slice(0, 4).join(", ");
+  return [
+    `[${ticker} · Raport deterministyczny]`,
+    `Kurs: ${formatPrice(lastClose)} · Reżim: ${regime}.`,
+    `SuperTrend(10,3): ${stLabel}. ${adxTxt} ${sma200Txt}`,
+    `RSI(14): ${rsiDesc}. ATR%: ${isFiniteNumber(atrPct) ? `${formatNumber(atrPct, 2)}%` : "—"}. RVOL: ${isFiniteNumber(rvol) ? `${formatNumber(rvol, 2)}×` : "—"}.`,
+    activeNames ? `Aktywne wskaźniki: ${activeNames}.` : "",
+  ].filter(Boolean).join(" ");
 }
 
 function renderSensitivity() {
@@ -2229,32 +2400,12 @@ function bindEvents() {
     if (input) input.value = btn.dataset.quantQuestion || btn.textContent.trim();
     $("#quant-question-form")?.dispatchEvent(new Event("submit", { cancelable: true }));
   }));
-  $("#quant-question-form")?.addEventListener("submit", async (event) => {
+  $("#quant-question-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
-    const q = $("#quant-question")?.value?.trim();
+    const q = $("#quant-question")?.value?.trim() || "raport";
     const ans = $("#quant-answer");
-    if (!q || !ans) return;
-    ans.textContent = "Analizuję bieżący wykres…";
-    try {
-      const useOllama = Boolean($("#quant-use-ollama")?.checked);
-      if (useOllama) {
-        const model = $("#quant-ollama-model")?.value?.trim() || "qwen3:4b";
-        const activeSummary = (state.computedIndicators || []).map(({ item }) => item.title).join(", ");
-        const prompt = `${quantResponse(q)}\nAktywne wskaźniki: ${activeSummary || "brak"}.\nPytanie użytkownika: ${q}`;
-        const resp = await fetch("http://127.0.0.1:11434/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model, prompt, stream: false }),
-        });
-        if (!resp.ok) throw new Error(`Ollama HTTP ${resp.status}`);
-        const data = await resp.json();
-        ans.textContent = data.response || quantResponse(q);
-      } else {
-        ans.textContent = quantResponse(q);
-      }
-    } catch {
-      ans.textContent = quantResponse(q);
-    }
+    if (!ans) return;
+    ans.textContent = quantResponse(q);
   });
 
   // Panel analityczny i wrazliwosc

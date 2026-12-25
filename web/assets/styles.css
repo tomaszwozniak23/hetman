@@ -5513,3 +5513,80 @@ section#autor {
 .etf-price-chart {
   min-height: 410px !important;
 }
+
+/* === HETMAN PACK 2+3 CHARTS LIBRARY & QUANT ASSISTANT === */
+.analysis-library-nav {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+}
+.analysis-library-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.analysis-library-nav-footer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+.analysis-library-new-code-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px dashed rgba(56, 189, 248, 0.55);
+  background: rgba(41, 98, 255, 0.14);
+  color: #e6f1ff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.analysis-library-new-code-btn:hover {
+  background: rgba(41, 98, 255, 0.28);
+  border-color: #38bdf8;
+}
+.custom-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.custom-code-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.chart-formula-code {
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  background: #070a10 !important;
+  color: #dbeafe !important;
+}
+.custom-code-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.quant-engine-badge {
+  display: inline-block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-bottom: 8px;
+}
