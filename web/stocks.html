@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css?v=26" />
   <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer@2.10.1/dist/css/pro-dark.css" />
+  <link rel="stylesheet" href="css/ultra_studio.css" />
 </head>
 <body class="app-revealed terminal-body">
   <header class="cmd-bar">
@@ -402,6 +403,83 @@
         <div class="stocks-data-panel"><div class="pane-bar"><span class="pane-title">ZASTRZEŻENIA</span></div><div id="backtest-caveats" class="stocks-form"></div></div>
       </div>
     </section>
+  
+    <section id="ultra-valuation-lab" class="ultra-studio" aria-label="Reverse DCF i Valuation Football Field">
+      <div class="ultra-studio-header">
+        <div>
+          <h2 class="ultra-studio-title">Reverse DCF &amp; Valuation Football Field</h2>
+          <p class="ultra-studio-sub">Sprawdź, jakie tempo wzrostu FCF wycenia dzisiejszy kurs akcji oraz jak spółka wypada w 7 metodach wyceny (DCF, 3Y, FV Pro, P/E, EV/EBITDA, P/B vs sektor).</p>
+        </div>
+      </div>
+
+      <div class="ultra-panel">
+        <div class="ultra-controls-row">
+          <div class="ultra-field" style="min-width: 145px;">
+            <label for="val-ticker-filter">Szukaj spółki</label>
+            <input type="text" id="val-ticker-filter" placeholder="np. ALE, PKO, KGH…" />
+          </div>
+          <div class="ultra-field" style="min-width: 245px;">
+            <label for="val-ticker-select">Spółka GPW (140)</label>
+            <select id="val-ticker-select"></select>
+          </div>
+          <div class="ultra-field">
+            <label for="val-wacc">WACC (%)</label>
+            <input type="number" id="val-wacc" min="5" max="20" step="0.25" value="10.0" />
+          </div>
+          <div class="ultra-field">
+            <label for="val-term-g">Wzrost term. g∞ (%)</label>
+            <input type="number" id="val-term-g" min="0.5" max="6" step="0.25" value="2.5" />
+          </div>
+          <div class="ultra-field">
+            <label for="val-years">Horyzont (lata)</label>
+            <select id="val-years">
+              <option value="5" selected>5 lat</option>
+              <option value="7">7 lat</option>
+              <option value="10">10 lat</option>
+            </select>
+          </div>
+          <div class="ultra-field" style="min-width: 170px;">
+            <label for="val-cf-base">Baza przepływów</label>
+            <select id="val-cf-base">
+              <option value="auto" selected>Auto (FCF → Proxy)</option>
+              <option value="fcf_ttm">FCF TTM</option>
+              <option value="fcf_est">FCF Estymowany</option>
+              <option value="net_income">Zysk netto (Owner)</option>
+            </select>
+          </div>
+          <div class="ultra-field" style="min-width: 110px;">
+            <label for="val-midyear">Mid-Year DCF</label>
+            <input type="checkbox" id="val-midyear" checked style="width: 18px; height: 18px; margin-top: 6px;" />
+          </div>
+          <button type="button" id="val-run-btn" class="ultra-btn ultra-btn-primary">Przelicz wycenę</button>
+        </div>
+
+        <div id="val-status-bar" class="ultra-status-bar">Wczytywanie danych 140 spółek GPW…</div>
+        <div id="val-kpi-grid" class="ultra-kpi-grid"></div>
+
+        <div class="ultra-val-grid">
+          <div class="ultra-val-card">
+            <h3 class="ultra-val-card-title">Valuation Football Field (Porównanie modeli wyceny)</h3>
+            <div id="val-football-chart" class="ultra-echarts-host"></div>
+          </div>
+          <div class="ultra-val-card">
+            <h3 class="ultra-val-card-title">Krzywa Reverse DCF (Co dziś wycenia rynek?)</h3>
+            <div id="val-rdcf-curve-chart" class="ultra-echarts-host"></div>
+          </div>
+        </div>
+
+        <div class="ultra-val-card">
+          <h3 class="ultra-val-card-title">Macierz wrażliwości Reverse DCF — Implikowany CAGR FCF (%) dla pary (WACC, g∞)</h3>
+          <div class="ultra-table-wrap">
+            <table class="ultra-table ultra-sens-table">
+              <thead id="val-sens-head"></thead>
+              <tbody id="val-sens-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <dialog id="fv-help-dialog" class="fv-dialog" aria-labelledby="fv-help-title">
@@ -428,5 +506,6 @@
   <script type="module" src="https://cdn.jsdelivr.net/npm/@finos/perspective-viewer-d3fc@2.10.1/dist/cdn/perspective-viewer-d3fc.js"></script>
   <script type="module" src="js/site_nav.js?v=16"></script>
   <script type="module" src="js/stocks.js?v=16"></script>
+  <script type="module" src="js/stocks_valuation_lab.js"></script>
 </body>
 </html>

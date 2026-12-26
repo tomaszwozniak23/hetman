@@ -1,4 +1,6 @@
 import { portfolioStore } from "./portfolio_store.js";
+import { mountUltraChartStudio } from "./chart_strategy_replay.js";
+import { mountUltraMultiChartStudio } from "./chart_multichart_relative.js";
 import { mountAnalysisLibrary } from "./analysis_library.js?v=3";
 import { INDICATOR_CATALOG, INDICATOR_FAMILIES } from "./indicators_catalog.js?v=2";
 import { calculateIndicator } from "./chart_indicators.js?v=2";
@@ -2093,6 +2095,13 @@ function render3DProfiles() {
 }
 
 function refreshMainChart() {
+  try {
+    const _ultraDetail = { record: state.selected, bars: barsForIndicators(), interval: state.interval };
+    window.__hetmanLastChartData = _ultraDetail;
+    window.dispatchEvent(new CustomEvent("hetman:chart-data", { detail: _ultraDetail }));
+  } catch (_err) {
+    // Non-blocking sync
+  }
   if (!state.selected || !state.displayBars?.length) return;
   calculateActiveIndicators();
   renderActiveIndicators();
@@ -2545,6 +2554,12 @@ function bindEvents() {
 }
 
 async function initialize() {
+  window.__hetmanChartApi = {
+    getRecords: () => Object.values(state).find((v) => Array.isArray(v) && v.length > 5 && v[0] && (v[0].ticker || v[0].symbol || v[0].key)) || [],
+    loadBars: (rec) => loadBars(rec),
+  };
+  mountUltraChartStudio();
+  mountUltraMultiChartStudio();
   setLoading(true, "Wczytywanie danych…");
   try {
     if (!window.LightweightCharts) {

@@ -134,25 +134,29 @@ This project is built strictly for quantitative research, software engineering, 
 Released under the [MIT License](LICENSE).
 
 <!-- HETMAN_QA_START -->
-## Weryfikacja jakości i Torture Test Suite
+## Weryfikacja jakości, Next-Level QA i moduły Ultra Studio
 
-Stan na 2026-12-26: **wszystkie 109/109 testów automatycznych przechodzą (100% pass)**, w tym **4-modułowy Torture Test Suite (17/17)** weryfikujący cały stos od HTML/CSS i grafu ES Modules po inwarianty danych GPW oraz matematykę wyceny i wskaźników.
+Stan na 2026-12-26: **122 passed, 1 skipped, 0 failed** w pełnej suicie `pytest` (w tym **4-modułowy Torture Test Suite**, **5-filarowy Next-Level Suite z Playwrightem w Chromium** oraz dedykowane testy jednostkowe i E2E dla wszystkich 4 modułów **Ultra Studio**).
 
-| Moduł testowy | Testy | Co weryfikuje (tryb restrykcyjny) |
-| :--- | :---: | :--- |
-| tests/test_torture_html_and_wiring.py | 7/7 | Ścisły UTF-8 i brak mojibake w całym repo, domknięcie tagów HTML5 i unikalność id, istnienie wszystkich lokalnych href/src, audyt bezpieczeństwa (brak inline on*= i eval), balans klamer CSS, składnia node --check + pełny graf import/export ES Modules, brak martwych getElementById(). |
-| tests/test_torture_backend_and_data.py | 5/5 | Kompilacja AST Pythona i brak zaszytych ścieżek dyskowych, ścisły JSON RFC 8259 (zero NaN/Infinity), głębokie inwarianty 140 spółek GPW (ceny, RSI, ATR, wstęgi Bollingera, MoS, monotoniczność scenariuszy 3Y bear <= base <= bull, obecność plików detail_file), kompletność metadanych i historii OHLC 12 ETF-ów, PRAGMA integrity_check oraz reguły OHLC w SQLite. |
-| tests/test_torture_quant_math.py | 3/3 | Siatka 300+ kombinacji Black-Scholes-Merton (parytet Put-Call, granice braku arbitrażu Mertona, weryfikacja numeryczna wszystkich 5 Greków różnicami skończonymi, 40 round-tripów solvera IV, Iron Condor), SABR (dodatniość i skośność), drzewo CRR (American >= European i >= intrinsic w 24 wariantach), Monte Carlo egzotyków (determinizm ziarna, redukcja MCSE przez Antithetic Variates) oraz fuzzing 500 złośliwych przypadków w silniku Watchlisty Okazji (limity płynności 1% obrotu 20D, koncentracji 10% w Long Term, blokada Swing Long poniżej SMA200, monotoniczność FV Pro). |
-| tests/test_torture_indicators_and_stats.py | 2/2 | Inwarianty wskaźników technicznych na seriach skrajnych (płaska, czysty trend wzrostowy/spadkowy, losowa, zerowy wolumen, mikro-seria 5 świec), stress-test pełnego katalogu INDICATOR_CATALOG (100+ wywołań bez Infinity i wyjątków) oraz sanity-check modułów statystycznych i portfelowych. |
+### Moduły Ultra Studio (nowe funkcje analityczne)
+* **Bar Replay & Paper Trading (`charts.html`):** trening zagrań świeca po świecy z fizycznym odcięciem przyszłości (zero lookahead bias), sizingiem po ryzyku `%` i `ATR(14)`, konserwatywną realizacją `SL` przed `TP`, prowizją GPW (`0,19%`) i dziennikiem R-multiple.
+* **Strategy Tester (`charts.html`):** 5 wbudowanych strategii (`EMA Cross + SMA200`, `RSI Mean Reversion`, `Donchian Turtle`, `MACD Trend`, `SuperTrend + ADX`), realizacja na otwarciu kolejnej świecy, poślizg cenowy (`bps`), prowizja oraz wykres Plotly Equity Curve vs Buy & Hold + Drawdown.
+* **Multi-Chart 2x1 + Wykresy Relatywne i 3D (`charts.html`):** układ top-down `W1 + D1` lub zsynchronizowana para `A / B`, silnik siły względnej (`Ratio`, Z-Score spreadu, korelacja krocząca, beta, OU Half-Life) oraz 3-trybowa powierzchnia 3D Plotly.
+* **Reverse DCF & Valuation Football Field (`stocks.html`):** solver bisekcji liczący implikowany CAGR FCF wyceniany przez rynek, macierz wrażliwości `WACC x g` (5x5) oraz wykres boiska wycen ECharts (do 7 metod, w tym mnożniki sektorowe Q25/Mediana/Q75).
+* **Lokalny Skaner Alertów / Rule Builder (`watchlist.html`):** kreator reguł techniczno-fundamentalnych na 140 spółkach GPW (18 pól, logika `AND/OR`, 4 presety, zapis w `localStorage`, eksport CSV).
 
-**Błędy wykryte i usunięte w trakcie audytu:**
-* naprawiono podwójne kodowanie UTF-8 (mojibake) w modules/bonds/*.py oraz web/data/bonds_bundle.json,
-* znormalizowano 27 odwróconych scenariuszy 3Y (bear <= base <= bull) w danych wycen spółek i dodano stały guard _enforce_3y_order w eksporterze,
-* usunięto ostatnie inline handlery onerror z web/index.html (przeniesione na czyste listenery w web/js/app.js) oraz SyntaxWarning w modules/macro_open_sources.py.
+### Pokrycie testowe (Torture + Next-Level + Ultra E2E)
 
-**Odtworzenie testów lokalnie:**
+| Pakiet testowy | Zakres weryfikacji |
+| :--- | :--- |
+| `tests/test_torture_*.py` (17 testów) | UTF-8 i brak mojibake, domknięcie HTML5, brak inline `on*=`/`eval`, balans CSS, graf ES Modules, ścisły JSON RFC 8259, inwarianty 140 spółek GPW i 12 ETF-ów, SQLite `PRAGMA integrity_check`, siatka 300+ opcji BSM/SABR/CRR/MC, fuzzing 500 przypadków Watchlisty i stress-test 100+ wskaźników. |
+| `tests/test_nextlevel_lookahead_and_golden.py` | **Anti-Lookahead Bias** (brutalne zniszczenie przyszłości po świecy t=150 bez wpływu na t<=150) + **Cross-Language Golden Reference** (niezależny Python `math.erf` / CRR / wskaźniki vs kod JS). |
+| `tests/test_nextlevel_perf_and_memory.py` | Twarde budżety czasowe (Watchlista 6x < 800ms, 2000 BSM < 300ms, cały katalog wskaźników < 2500ms, MC 10k < 2000ms) + stress-test retencji sterty Node (`--expose-gc`). |
+| `tests/test_nextlevel_playwright_e2e.py` | Prawdziwy Chromium na wszystkich stronach `web/*.html` (desktop 1440px + mobile 390px): zero `pageerror`, zero `console.error`, zero lokalnych 404/500, zero horizontal overflow oraz audyt wycieków DOM/JSHeap przez Chrome DevTools Protocol. |
+| `tests/test_ultra_stage2*.py` (8 testów) | Konserwacja kapitału, SL-before-TP, tożsamości `A/A` i macierze 3D, Cross-Language DCF i sweep 140 spółek GPW, logika `AND/OR` + pełne testy E2E w Chromium dla wszystkich 4 modułów Ultra Studio. |
+
+**Odtworzenie pełnej suity lokalnie:**
 ```bash
-pytest -q
-pytest -v tests/test_torture_html_and_wiring.py tests/test_torture_backend_and_data.py tests/test_torture_quant_math.py tests/test_torture_indicators_and_stats.py
+pytest -v
 ```
 <!-- HETMAN_QA_END -->

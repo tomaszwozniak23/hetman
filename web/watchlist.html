@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css?v=28" />
+  <link rel="stylesheet" href="css/ultra_studio.css" />
 </head>
 <body class="terminal-page stocks-page watchlist-page">
   <header class="cmd-bar">
@@ -102,9 +103,94 @@
 
       <aside id="wl-detail-panel" class="wl-detail-panel" aria-label="Szczegóły scoringu spółki"></aside>
     </section>
+  
+    <section id="ultra-alert-scanner" class="ultra-studio" aria-label="Lokalny Skaner Alertow GPW">
+      <div class="ultra-studio-header">
+        <div>
+          <h2 class="ultra-studio-title">Lokalny Skaner Alertów (Rule Builder GPW)</h2>
+          <p class="ultra-studio-sub">Buduj własne warunki techniczno-fundamentalne na 140 spółkach GPW, zapisuj zestawy w przeglądarce i eksportuj trafienia do CSV.</p>
+        </div>
+      </div>
+
+      <div class="ultra-panel">
+        <div id="alert-presets-bar" class="ultra-preset-bar"></div>
+
+        <div class="ultra-controls-row">
+          <div class="ultra-field">
+            <label for="alert-combinator">Logika reguł</label>
+            <select id="alert-combinator">
+              <option value="AND" selected>AND (wszystkie)</option>
+              <option value="OR">OR (dowolna)</option>
+            </select>
+          </div>
+          <div class="ultra-field" style="min-width: 170px;">
+            <label for="alert-sector-filter">Sektor</label>
+            <select id="alert-sector-filter">
+              <option value="ALL">Wszystkie sektory</option>
+            </select>
+          </div>
+          <div class="ultra-field" style="min-width: 150px;">
+            <label for="alert-index-filter">Indeks</label>
+            <select id="alert-index-filter">
+              <option value="ALL">Wszystkie indeksy</option>
+            </select>
+          </div>
+          <div class="ultra-field" style="min-width: 170px;">
+            <label for="alert-sort-by">Sortuj wg</label>
+            <select id="alert-sort-by">
+              <option value="upside_pro_pct" selected>Upside FV Pro (%)</option>
+              <option value="rsi_14">RSI (14)</option>
+              <option value="roe_pct">ROE (%)</option>
+              <option value="div_yield_pct">Dywidenda (%)</option>
+              <option value="piotroski_f_score">Piotroski F-Score</option>
+              <option value="avg_turnover_20d">Obrót 20D</option>
+            </select>
+          </div>
+          <button type="button" id="alert-add-rule-btn" class="ultra-btn">+ Dodaj warunek</button>
+          <button type="button" id="alert-scan-btn" class="ultra-btn ultra-btn-primary">Skanuj GPW</button>
+          <button type="button" id="alert-export-csv-btn" class="ultra-btn">Eksport CSV</button>
+        </div>
+
+        <div id="alert-rules-list" class="ultra-rules-list"></div>
+
+        <div class="ultra-controls-row">
+          <div class="ultra-field" style="min-width: 240px;">
+            <label for="alert-save-name">Zapisz zestaw alertów (localStorage)</label>
+            <input type="text" id="alert-save-name" placeholder="np. Moje Okazje Q4" />
+          </div>
+          <button type="button" id="alert-save-btn" class="ultra-btn ultra-btn-long">Zapisz alert</button>
+        </div>
+
+        <div id="alert-saved-list" class="ultra-saved-list"></div>
+        <div id="alert-status-bar" class="ultra-status-bar">Wczytywanie 140 spółek GPW&hellip;</div>
+        <div id="alert-kpi-grid" class="ultra-kpi-grid"></div>
+
+        <div class="ultra-table-wrap">
+          <table class="ultra-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Spółka</th>
+                <th>Sektor</th>
+                <th>Kurs</th>
+                <th>Upside Pro</th>
+                <th>RSI(14)</th>
+                <th>vs EMA200</th>
+                <th>P/E</th>
+                <th>F-Score</th>
+                <th>Akcje</th>
+              </tr>
+            </thead>
+            <tbody id="alert-results-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script type="module" src="js/site_nav.js?v=16"></script>
   <script type="module" src="js/watchlist.js?v=1"></script>
+  <script type="module" src="js/watchlist_alert_scanner.js"></script>
 </body>
 </html>
