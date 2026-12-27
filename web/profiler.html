@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Inwestora — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=48" />
+  <link rel="stylesheet" href="css/ultra_studio.css?v=5" />
+  <link rel="stylesheet" href="css/profiler.css?v=3" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Profil Inwestora</span>
+    </div>
+    <nav class="cmd-tabs" aria-label="Sekcje Profilu Inwestora">
+      <a class="cmd-tab is-active" href="#profiler-questions-host">01 Test 6 Osi</a>
+      <a class="cmd-tab" href="#profiler-results-section">02 Wynik &amp; Spółki GPW</a>
+    </nav>
+    <div class="cmd-right"></div>
+  </header>
+
+  <main id="investor-profiler-app" class="term-workspace profiler-workspace">
+    <section class="profiler-head">
+      <div>
+        <p class="eyebrow">HETMAN / INVESTOR PROFILER · 6 OSI · LIVE GPW 140 &amp; ETF</p>
+        <h1>Profil Inwestora &amp; Dobór Strategii GPW</h1>
+        <p>6 bloków po 3 pytania (horyzont, psychologia obsunięć, filozofia rynkowa, warsztat, specyfika GPW i zarządzanie ryzykiem). Silnik wyznacza Twój archetyp, dobiera wskaźniki fundamentalne oraz techniczne i na żywo dopasowuje spółki ze skanera GPW.</p>
+      </div>
+      <div class="profiler-actions-group">
+        <a id="profiler-home-link" href="index.html" class="btn-term" style="text-decoration:none;">&larr; Strona główna</a>
+        <button type="button" id="profiler-view-mode-btn" class="btn-term">Pokaż wszystkie pytania</button>
+      </div>
+    </section>
+
+    <div class="profiler-progress-wrap">
+      <span id="profiler-progress-label" class="profiler-progress-label">Postęp ankiety: 0 / 18 pytań (0%)</span>
+      <div class="profiler-progress-bar">
+        <div id="profiler-progress-fill" class="profiler-progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="profiler-stepper" class="profiler-stepper" role="tablist" aria-label="Etapy ankiety"></div>
+
+    <div id="profiler-questions-host"></div>
+
+    <div class="profiler-wizard-nav">
+      <div class="profiler-actions-group">
+        <button type="button" id="profiler-prev-btn" class="btn-term">&larr; Poprzedni krok</button>
+        <button type="button" id="profiler-next-btn" class="btn-term-solid">Następny krok &rarr;</button>
+      </div>
+      <div class="profiler-actions-group">
+        <button type="button" id="profiler-submit-btn" class="btn-term-solid">Wyznacz profil i dobierz spółki GPW</button>
+        <button type="button" id="profiler-demo-fill-btn" class="btn-term">Szybki podgląd (demo)</button>
+        <button type="button" id="profiler-reset-btn" class="btn-term">Wyczyść</button>
+      </div>
+    </div>
+
+    <section id="profiler-results-section" hidden>
+      <div class="profiler-result-grid">
+        <div id="profiler-archetype-card" class="profiler-card"></div>
+        <div class="profiler-card">
+          <h3>Radar 6 osi Twojego profilu</h3>
+          <div id="profiler-radar-chart" class="profiler-radar-host"></div>
+        </div>
+      </div>
+
+      <div class="profiler-3col">
+        <div class="profiler-card">
+          <h3>Kluczowe wskaźniki fundamentalne</h3>
+          <ul id="profiler-fa-list" class="profiler-list"></ul>
+        </div>
+        <div class="profiler-card">
+          <h3>Kluczowe wskaźniki techniczne</h3>
+          <ul id="profiler-ta-list" class="profiler-list"></ul>
+        </div>
+        <div class="profiler-card">
+          <h3>Pułapki i szum do ignorowania</h3>
+          <ul id="profiler-avoid-list" class="profiler-list"></ul>
+        </div>
+      </div>
+
+      <div class="profiler-card" style="margin-bottom:14px;">
+        <h3>Top 10 spółek GPW dopasowanych do Twojego profilu</h3>
+        <div class="ultra-table-wrap" style="max-height:360px;">
+          <table class="ultra-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Spółka</th>
+                <th>Dopasowanie</th>
+                <th>Kurs</th>
+                <th>Upside Pro</th>
+                <th>Dywidenda</th>
+                <th>Zmienność</th>
+                <th>Dlaczego pasuje</th>
+                <th>Akcje</th>
+              </tr>
+            </thead>
+            <tbody id="profiler-recommended-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="profiler-card" style="margin-bottom:14px;">
+        <h3>Top 10 spółek GPW odradzanych dla Twojego profilu</h3>
+        <div class="ultra-table-wrap" style="max-height:340px;">
+          <table class="ultra-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Spółka</th>
+                <th>Dopasowanie</th>
+                <th>Kurs</th>
+                <th>Upside Pro</th>
+                <th>Zmienność</th>
+                <th>Dlaczego odradzamy</th>
+              </tr>
+            </thead>
+            <tbody id="profiler-avoided-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="profiler-card">
+        <h3>Rekomendowane fundusze ETF na GPW</h3>
+        <div id="profiler-etf-grid" class="ultra-kpi-grid" style="margin-bottom:0;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/site_nav.js?v=17"></script>
+  <script type="module" src="js/investor_profiler.js?v=4"></script>
+</body>
+</html>

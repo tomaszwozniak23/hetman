@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raport Spółki — HETMAN</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=48" />
+  <link rel="stylesheet" href="css/ultra_studio.css?v=5" />
+  <link rel="stylesheet" href="css/report_terminal.css?v=2" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+</head>
+<body class="app-revealed terminal-body">
+  <header class="cmd-bar">
+    <div class="cmd-left">
+      <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
+      <span class="cmd-sep">/</span>
+      <span class="cmd-module">Raport Spółki</span>
+    </div>
+    <nav id="rep-cmd-tabs" class="cmd-tabs" role="tablist" aria-label="Strony raportu">
+      <button class="cmd-tab is-active" type="button" data-rep-tab="all" role="tab" aria-selected="true">Wszystkie (5)</button>
+      <button class="cmd-tab" type="button" data-rep-tab="1" role="tab" aria-selected="false">01 Podsumowanie</button>
+      <button class="cmd-tab" type="button" data-rep-tab="2" role="tab" aria-selected="false">02 Fundamenty</button>
+      <button class="cmd-tab" type="button" data-rep-tab="3" role="tab" aria-selected="false">03 Monte Carlo</button>
+      <button class="cmd-tab" type="button" data-rep-tab="4" role="tab" aria-selected="false">04 Sezonowość</button>
+      <button class="cmd-tab" type="button" data-rep-tab="5" role="tab" aria-selected="false">05 qtmath &amp; Audyt</button>
+    </nav>
+    <div class="cmd-right"></div>
+  </header>
+
+  <main id="company-report-app" class="term-workspace rep-workspace">
+    <section class="rep-head">
+      <div>
+        <p class="eyebrow">HETMAN / EQUITY RESEARCH · MAKER-CHECKER · QTMATH · MONTE CARLO</p>
+        <h1>Raport Spółki GPW (5-Stronicowy Equity Research)</h1>
+        <p>Pełny raport analityczny z pakietem qtmath, symulacjami Monte Carlo, drzewem CRR, sezonowością i 8-bramkowym audytem Maker-Checker. Gotowy do eksportu PDF / HTML w formacie A4.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a id="rep-home-link" href="index.html" class="btn-term" style="text-decoration:none;">&larr; Strona główna</a>
+        <a id="rep-open-chart-link" href="charts.html" class="btn-term" style="text-decoration:none;">Otwórz wykres</a>
+        <button type="button" id="rep-print-btn" class="btn-term">Drukuj / PDF (A4)</button>
+        <button type="button" id="rep-export-html-btn" class="btn-term">Eksportuj HTML (A4)</button>
+      </div>
+    </section>
+
+    <section class="rep-toolbar" aria-label="Parametry raportu">
+      <div class="rep-controls">
+        <div class="ultra-field" style="min-width:130px;">
+          <label for="rep-ticker-filter">Szukaj spółki</label>
+          <input type="text" id="rep-ticker-filter" placeholder="np. ALE, PKO..." />
+        </div>
+        <div class="ultra-field" style="min-width:250px;">
+          <label for="rep-ticker-select">Spółka GPW (140)</label>
+          <select id="rep-ticker-select"></select>
+        </div>
+        <div class="ultra-field" style="min-width:95px;">
+          <label for="rep-wacc">WACC (%)</label>
+          <input type="number" id="rep-wacc" min="5" max="20" step="0.25" value="10.0" />
+        </div>
+        <div class="ultra-field" style="min-width:115px;">
+          <label for="rep-pos-pln">Pozycja (PLN)</label>
+          <input type="number" id="rep-pos-pln" min="5000" step="5000" value="50000" />
+        </div>
+        <div class="ultra-field" style="min-width:190px;">
+          <label for="rep-author">Autor raportu</label>
+          <input type="text" id="rep-author" value="HETMAN Equity Research" />
+        </div>
+        <button type="button" id="rep-generate-btn" class="btn-term-solid">Generuj raport</button>
+      </div>
+
+      <div id="rep-mc-banner" class="rep-mc-banner">Wczytywanie silnika Maker-Checker&hellip;</div>
+    </section>
+
+    <div id="rep-sheets-wrap" class="rep-sheets-wrap">
+      <!-- STRONA 1 -->
+      <section class="rep-sheet" id="rep-sheet-1" data-rep-sheet="1">
+        <div class="rep-masthead">
+          <div class="rep-mh-left">
+            <span class="rep-brand-box">HETMAN</span>
+            <h1 id="rep-s1-title">Wczytywanie&hellip;</h1>
+          </div>
+          <div id="rep-s1-author" class="rep-mh-center">HETMAN Equity Research<span class="rep-author-sub">Analiza Akcji | Equity Research</span></div>
+          <div class="rep-mh-right"><span id="rep-s1-verdict" class="rep-rating-stamp neu">AUDIT</span></div>
+        </div>
+
+        <div class="rep-meta-line">
+          <span id="rep-s1-meta-left">Sektor: GPW</span>
+          <span id="rep-s1-meta-right">Maker-Checker</span>
+        </div>
+
+        <div id="rep-s1-kpis" class="rep-kpi-strip"></div>
+
+        <div class="rep-exec-summary">
+          <div class="rep-es-title">Executive Summary</div>
+          <p id="rep-s1-exec">Generowanie podsumowania&hellip;</p>
+        </div>
+
+        <div class="rep-grid-2">
+          <div class="rep-col">
+            <div>
+              <h2>Teza 12M vs Horyzont 3Y+</h2>
+              <div id="rep-s1-thesis" class="rep-thesis-box"></div>
+            </div>
+            <div>
+              <h2>Statystyki roczne (historia kursu i fundamenty)</h2>
+              <div class="rep-table-scroll">
+                <table class="rep-table">
+                  <thead>
+                    <tr><th>Rok</th><th>Kurs</th><th>Zwrot</th><th>Vol</th><th>Przych.</th><th>EBIT</th><th>Zysk n.</th><th>CFO</th></tr>
+                  </thead>
+                  <tbody id="rep-s1-stats-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h2>Kill Criteria (warunki rewizji tezy)</h2>
+              <ul id="rep-s1-kills"></ul>
+            </div>
+          </div>
+
+          <div class="rep-col">
+            <div>
+              <h2>Scenariusze 12M (wagi analityczne)</h2>
+              <table class="rep-table">
+                <thead><tr><th>Scenariusz</th><th>Waga</th><th>Cel 12M</th></tr></thead>
+                <tbody id="rep-s1-scenarios-body"></tbody>
+              </table>
+            </div>
+            <div>
+              <h2>Audyt ilościowy (qtmath)</h2>
+              <table class="rep-table">
+                <tbody id="rep-s1-qt-body"></tbody>
+              </table>
+            </div>
+            <div>
+              <h2>Najsłabsze założenia i ryzyka</h2>
+              <ul id="rep-s1-weak"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="rep-footer">
+          <span>HETMAN Terminal | Dane: GPW, Stooq, BiznesRadar, lokalny pakiet qtmath</span>
+          <span>Strona 1 z 5 | Materiał edukacyjno-analityczny, nie stanowi rekomendacji w rozumieniu MAR.</span>
+        </div>
+      </section>
+
+      <!-- STRONA 2 -->
+      <section class="rep-sheet" id="rep-sheet-2" data-rep-sheet="2">
+        <div class="rep-page-top">
+          <strong id="rep-s2-top">HETMAN TERMINAL &mdash; Jakość fundamentów i dynamika kwartalna</strong>
+          <span>Audyt Maker-Checker</span>
+        </div>
+
+        <div id="rep-s2-kpis" class="rep-kpi-strip"></div>
+
+        <div class="rep-chart-frame" style="margin-bottom:14px;">
+          <div id="rep-chart-cfo" class="rep-chart-box"></div>
+          <div class="rep-chart-caption">Jakość zysków: wynik operacyjny (EBIT) vs gotówka operacyjna (CFO) w mln PLN.</div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <h2>Dynamika kwartalna (ostatnie 8 kwartałów, mln PLN)</h2>
+          <div class="rep-table-scroll">
+            <table class="rep-table">
+              <thead>
+                <tr><th>Kwartał</th><th>Przychody</th><th>EBIT</th><th>Marża EBIT</th><th>Zysk netto</th><th>CFO</th><th>CAPEX</th><th>Gotówka</th></tr>
+              </thead>
+              <tbody id="rep-s2-quarters-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rep-grid-even">
+          <div>
+            <h2>Scoringi jakościowe i mnożniki</h2>
+            <table class="rep-table">
+              <tbody id="rep-s2-multiples-body"></tbody>
+            </table>
+          </div>
+          <div>
+            <h2>Audyt Maker-Checker (8 bramek weryfikacji)</h2>
+            <ul id="rep-s2-audit-notes"></ul>
+          </div>
+        </div>
+
+        <div class="rep-footer">
+          <span>HETMAN Terminal | Jakość fundamentów &amp; Maker-Checker</span>
+          <span>Strona 2 z 5</span>
+        </div>
+      </section>
+
+      <!-- STRONA 3 -->
+      <section class="rep-sheet" id="rep-sheet-3" data-rep-sheet="3">
+        <div class="rep-page-top">
+          <strong id="rep-s3-top">HETMAN TERMINAL &mdash; Wycena, Monte Carlo i Drzewo Dwumianowe</strong>
+          <span>Symulacje stochastyczne</span>
+        </div>
+
+        <div class="rep-grid-even" style="margin-bottom:14px;">
+          <div class="rep-chart-frame">
+            <div id="rep-chart-mc-fund" class="rep-chart-box"></div>
+            <div id="rep-s3-mc-fund-cap" class="rep-chart-caption"></div>
+          </div>
+          <div class="rep-chart-frame">
+            <div id="rep-chart-mc-price" class="rep-chart-box"></div>
+            <div id="rep-s3-mc-price-cap" class="rep-chart-caption"></div>
+          </div>
+        </div>
+
+        <div class="rep-callout" style="margin-top:0;margin-bottom:14px;">
+          <h2>Jak czytać rozbieżność między modelami wyceny</h2>
+          <p>Symulacja fundamentalna losuje WACC, tempo wzrostu FCF i wzrost terminalny, badając realny margines bezpieczeństwa wobec bieżącej ceny. Symulacja cenowa (Block Bootstrap 1Y) losuje 10-sesyjne bloki historycznych stóp zwrotu, zachowując grupowanie zmienności. Dla decyzji 12M nadrzędna jest spójność wyceny fundamentalnej, Reverse DCF i scenariuszy ważonych prawdopodobieństwem.</p>
+        </div>
+
+        <div class="rep-grid-even">
+          <div>
+            <h2>Drzewo Dwumianowe CRR 1Y (12 kroków)</h2>
+            <table class="rep-table">
+              <tbody id="rep-s3-tree-body"></tbody>
+            </table>
+          </div>
+          <div>
+            <h2>Pytania weryfikacyjne (Socratic Red-Team)</h2>
+            <ul id="rep-s3-socratic"></ul>
+          </div>
+        </div>
+
+        <div class="rep-footer">
+          <span>HETMAN Terminal | Monte Carlo &amp; Drzewo CRR</span>
+          <span>Strona 3 z 5</span>
+        </div>
+      </section>
+
+      <!-- STRONA 4 -->
+      <section class="rep-sheet" id="rep-sheet-4" data-rep-sheet="4">
+        <div class="rep-page-top">
+          <strong id="rep-s4-top">HETMAN TERMINAL &mdash; Siła relatywna, sezonowość i analiza techniczna</strong>
+          <span>Momentum &amp; Volume Profile</span>
+        </div>
+
+        <div class="rep-chart-frame" style="margin-bottom:14px;">
+          <div id="rep-chart-rel" class="rep-chart-box"></div>
+          <div class="rep-chart-caption">Siła relatywna kursu na tle indeksu odniesienia WIG20 ETF (do 3 lat, baza = 100).</div>
+        </div>
+
+        <div class="rep-chart-frame" style="margin-bottom:14px;">
+          <div id="rep-chart-season" class="rep-chart-box-tall"></div>
+          <div class="rep-chart-caption">Heatmapa miesięcznych stóp zwrotu (%) &mdash; powtarzalne okna sezonowej siły i słabości kursu.</div>
+        </div>
+
+        <div class="rep-grid-even">
+          <div>
+            <h2>Podsumowanie sezonowości (3 najlepsze i 3 najsłabsze miesiące)</h2>
+            <table class="rep-table">
+              <thead><tr><th>Miesiąc</th><th>Śr. zwrot</th><th>Mediana</th><th>Win rate</th></tr></thead>
+              <tbody id="rep-s4-season-body"></tbody>
+            </table>
+          </div>
+          <div>
+            <h2>Analiza techniczna i profil wolumenu</h2>
+            <table class="rep-table">
+              <tbody id="rep-s4-ta-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="rep-footer">
+          <span>HETMAN Terminal | Siła relatywna &amp; Sezonowość</span>
+          <span>Strona 4 z 5</span>
+        </div>
+      </section>
+
+      <!-- STRONA 5 -->
+      <section class="rep-sheet" id="rep-sheet-5" data-rep-sheet="5">
+        <div class="rep-page-top">
+          <strong id="rep-s5-top">HETMAN TERMINAL &mdash; Pakiet ilościowy qtmath, stress-testy i Quality Gate</strong>
+          <span>Kontrola jakości</span>
+        </div>
+
+        <div class="rep-grid-even" style="margin-bottom:14px;">
+          <div>
+            <h2>Rozszerzona diagnostyka qtmath</h2>
+            <table class="rep-table">
+              <tbody id="rep-s5-qt-ext-body"></tbody>
+            </table>
+          </div>
+          <div>
+            <h2>Korelacje i powiązania rynkowe</h2>
+            <table class="rep-table">
+              <thead><tr><th>Instrument / Peer</th><th>Korelacja</th></tr></thead>
+              <tbody id="rep-s5-corr-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <h2>Testy warunków skrajnych (Stress-Testy)</h2>
+          <table class="rep-table">
+            <thead><tr><th>Scenariusz szoku</th><th>Szacowany wpływ</th></tr></thead>
+            <tbody id="rep-s5-stress-body"></tbody>
+          </table>
+        </div>
+
+        <div>
+          <h2>Quality Gate &mdash; werdykt systemu Maker-Checker</h2>
+          <div id="rep-s5-quality-gate" class="rep-gate-pass">Weryfikacja w toku&hellip;</div>
+        </div>
+
+        <div class="rep-footer">
+          <span>HETMAN Terminal | Maker-Checker Equity Research Engine</span>
+          <span>Strona 5 z 5 | Materiał nie stanowi rekomendacji inwestycyjnej.</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/site_nav.js?v=17"></script>
+  <script type="module" src="js/company_report_engine.js?v=2"></script>
+</body>
+</html>

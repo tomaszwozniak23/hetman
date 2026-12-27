@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css?v=28" />
-  <link rel="stylesheet" href="css/ultra_studio.css" />
+  <link rel="stylesheet" href="css/ultra_studio.css?v=5" />
 </head>
 <body class="terminal-page stocks-page watchlist-page">
   <header class="cmd-bar">
@@ -110,9 +110,10 @@
           <h2 class="ultra-studio-title">Lokalny Skaner Alertów (Rule Builder GPW)</h2>
           <p class="ultra-studio-sub">Buduj własne warunki techniczno-fundamentalne na 140 spółkach GPW, zapisuj zestawy w przeglądarce i eksportuj trafienia do CSV.</p>
         </div>
+        <button type="button" id="alert-toggle-collapse" class="ultra-btn ultra-btn-primary">Rozwiń skaner alertów</button>
       </div>
 
-      <div class="ultra-panel">
+      <div id="alert-collapsible-body" class="ultra-panel" hidden>
         <div id="alert-presets-bar" class="ultra-preset-bar"></div>
 
         <div class="ultra-controls-row">

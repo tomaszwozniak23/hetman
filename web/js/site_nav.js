@@ -1,12 +1,15 @@
 import { mountCommandPalette } from "./command_palette.js?v=3";
 
 const analysisRoutes = [
+  { href: "index.html", title: "Strona główna", description: "Powrót na ekran startowy terminala HETMAN" },
   { href: "stocks.html", title: "Akcje", description: "Skaner GPW, karty spółek, DCF" },
+  { href: "report.html", title: "Raport Spółki", description: "5-stronicowy raport A4, qtmath, Monte Carlo, Maker-Checker" },
   { href: "watchlist.html", title: "Watchlista Okazji", description: "Ranking Day / Swing / Long Term · Long & Short · FV Pro" },
   { href: "etf.html", title: "ETF", description: "Skaner GPW, Beta ETF, USA & Global" },
   { href: "portfolio.html", title: "Backtesting", description: "Portfel, Max Sharpe, WIG20/mWIG40/sWIG80" },
   { href: "options.html", title: "Opcje", description: "Wycena Black-Scholes, Greki, profile wypłat i strategie" },
   { href: "macro_lab.html", title: "Makro & Statystyka", description: "Korelacje, regresja OLS, Event Study, stress testy, 3D" },
+  { href: "profiler.html", title: "Profil Inwestora", description: "Test 6 osi, archetyp, polecane i odradzane spółki GPW, wskaźniki" },
 ];
 const primaryRoutes = [
   { href: "charts.html", title: "Wykresy" },
@@ -78,6 +81,16 @@ function createNavigation() {
 }
 
 function initNavigation() {
+
+  // HETMAN_GLOBAL_HOME_LOGO_GUARD: na kazdej podstronie klik w logo w <header> zawsze wraca do index.html
+  if (currentPage !== "index.html") {
+    const hdr = document.querySelector("header");
+    const brandLink = hdr?.querySelector('a.brand, a.site-brand, a[aria-label*="HETMAN" i], a[href^="#"], a:first-of-type');
+    if (brandLink) {
+      brandLink.setAttribute("href", "index.html");
+      brandLink.setAttribute("title", "Powrót na stronę główną HETMAN");
+    }
+  }
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
   stylesheet.href = new URL("../assets/terminal_tools.css?v=8", import.meta.url).href;

@@ -264,3 +264,5 @@ modules/hetman_macro.db
 modules/hetman_macro_export.xlsx
 /gpw.png
 /my.png
+
+.hetman_server.pid

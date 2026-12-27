@@ -534,6 +534,27 @@ export function mountUltraValuationLab() {
   const detailCache = new Map();
   let ffChart = null;
   let rdcfChart = null;
+  const collapseBody = el("val-collapsible-body");
+  const collapseBtn = el("val-toggle-collapse");
+
+  function setLabExpanded(expanded) {
+    if (collapseBody) collapseBody.hidden = !expanded;
+    if (collapseBtn) collapseBtn.textContent = expanded ? "Zwi? panel wycen" : "Rozwi? panel wycen";
+    if (expanded) {
+      setTimeout(() => {
+        if (ffChart && !ffChart.isDisposed()) ffChart.resize();
+        if (rdcfChart && !rdcfChart.isDisposed()) rdcfChart.resize();
+        renderSelectedCompany();
+      }, 40);
+    }
+  }
+
+  collapseBtn?.addEventListener("click", () => {
+    setLabExpanded(Boolean(collapseBody?.hidden));
+  });
+  if (new URLSearchParams(window.location.search).get("ticker") || window.location.hash === "#valuation") {
+    setLabExpanded(true);
+  }
 
   function ensureChart(hostId, currentInst) {
     const host = el(hostId);

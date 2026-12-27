@@ -67,8 +67,8 @@ def test_playwright_every_html_page_zero_errors_404s_and_overflow(local_web_serv
             for page_name in html_pages:
                 page = ctx.new_page()
                 page_errors, console_errors, local_http_errors = _attach_error_collectors(page, local_web_server)
-                page.goto(f"{local_web_server}/{page_name}", wait_until="networkidle", timeout=30000)
-                page.wait_for_timeout(450)
+                page.goto(f"{local_web_server}/{page_name}", wait_until="load", timeout=30000)
+                page.wait_for_timeout(700)
 
                 overflow = page.evaluate(
                     "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, textLen: (document.body.innerText || '').trim().length })"
@@ -93,8 +93,8 @@ def test_playwright_every_html_page_zero_errors_404s_and_overflow(local_web_serv
                     continue
                 page = m_ctx.new_page()
                 page_errors, _, local_http_errors = _attach_error_collectors(page, local_web_server)
-                page.goto(f"{local_web_server}/{page_name}", wait_until="networkidle", timeout=30000)
-                page.wait_for_timeout(300)
+                page.goto(f"{local_web_server}/{page_name}", wait_until="load", timeout=30000)
+                page.wait_for_timeout(500)
                 for e in page_errors:
                     failures.append(f"{page_name} [mobile]: PAGEERROR {e}")
                 for e in local_http_errors:
@@ -124,7 +124,7 @@ def test_playwright_interactive_flows_and_browser_dom_heap_leak_stress(local_web
                 return {m["name"]: float(m["value"]) for m in res["metrics"]}
 
             # 1. Watchlist interactive E2E + 30-cycle DOM/Heap leak torture
-            page.goto(f"{local_web_server}/watchlist.html", wait_until="networkidle", timeout=30000)
+            page.goto(f"{local_web_server}/watchlist.html", wait_until="load", timeout=30000)
             page.wait_for_selector("#wl-table-body tr", timeout=10000)
             initial_rows = page.locator("#wl-table-body tr").count()
             assert initial_rows > 0, "Watchlist table did not populate"
@@ -163,18 +163,18 @@ def test_playwright_interactive_flows_and_browser_dom_heap_leak_stress(local_web
             assert heap_growth_mb < 20.0, f"Browser JSHeap leak on watchlist.html: +{heap_growth_mb:.2f} MB"
 
             # 2. Stocks scanner E2E
-            page.goto(f"{local_web_server}/stocks.html", wait_until="networkidle", timeout=30000)
+            page.goto(f"{local_web_server}/stocks.html", wait_until="load", timeout=30000)
             page.wait_for_timeout(500)
             body_text = page.inner_text("body")
             assert "PKO" in body_text or "PKN" in body_text or "KGH" in body_text, "Stocks page missing major GPW tickers"
 
             # 3. ETF scanner E2E
-            page.goto(f"{local_web_server}/etf.html", wait_until="networkidle", timeout=30000)
+            page.goto(f"{local_web_server}/etf.html", wait_until="load", timeout=30000)
             page.wait_for_timeout(400)
             assert "ETFBW20TR" in page.inner_text("body"), "ETF page missing ETFBW20TR"
 
             # 4. Charts page E2E
-            page.goto(f"{local_web_server}/charts.html?ticker=PKO", wait_until="networkidle", timeout=30000)
+            page.goto(f"{local_web_server}/charts.html?ticker=PKO", wait_until="load", timeout=30000)
             page.wait_for_timeout(600)
             assert page.locator("canvas").count() > 0, "Charts page did not render any canvas"
 

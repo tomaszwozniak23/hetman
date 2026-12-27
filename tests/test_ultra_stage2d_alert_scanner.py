@@ -127,6 +127,7 @@ def test_stage2d_playwright_e2e_alert_scanner_and_localstorage_persistence(stage
 
             page.goto(f"{stage2d_server}/watchlist.html", wait_until="networkidle", timeout=30000)
             page.wait_for_selector("#ultra-alert-scanner", timeout=10000)
+            page.click("#alert-toggle-collapse")
             page.wait_for_timeout(500)
 
             assert "Przeskanowano" in page.inner_text("#alert-status-bar")
@@ -145,6 +146,7 @@ def test_stage2d_playwright_e2e_alert_scanner_and_localstorage_persistence(stage
 
             # Reload page and verify localStorage persistence
             page.reload(wait_until="networkidle", timeout=30000)
+            page.click("#alert-toggle-collapse")
             page.wait_for_timeout(450)
             assert "E2E Dywidenda GPW" in page.inner_text("#alert-saved-list"), "Saved alert did not persist in localStorage"
 

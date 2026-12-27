@@ -253,6 +253,13 @@ export function mountUltraAlertScanner() {
   let activeRules = BUILTIN_ALERT_PRESETS[0].rules.map((r) => ({ ...r }));
   let savedSets = loadSavedSets();
   let lastScan = null;
+  const collapseBody = el("alert-collapsible-body");
+  const collapseBtn = el("alert-toggle-collapse");
+  collapseBtn?.addEventListener("click", () => {
+    if (!collapseBody) return;
+    collapseBody.hidden = !collapseBody.hidden;
+    collapseBtn.textContent = collapseBody.hidden ? "Rozwi\u0144 skaner alert\u00f3w" : "Zwi\u0144 skaner alert\u00f3w";
+  });
 
   function renderPresetChips() {
     const host = el("alert-presets-bar");

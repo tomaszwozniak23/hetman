@@ -1,0 +1,64 @@
+/* HETMAN Home Polish — usuwa niebieska poswiate i ramki sekcji, poprawia kontrast i wymusza ruch paska zakresu */
+section#moduly,
+section#wiedza,
+section#dlaczego {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+section#moduly::before,
+section#moduly::after,
+section#wiedza::before,
+section#wiedza::after,
+section#dlaczego::before,
+section#dlaczego::after {
+  background: none !important;
+  background-image: none !important;
+  border: none !important;
+  opacity: 0 !important;
+  display: none !important;
+}
+
+/* Czytelne tlo tylko dla tekstu w sekcji "Dlaczego powstaje Hetman?" (bez zewnetrznej ramki) */
+section#dlaczego > * {
+  background: rgba(5, 7, 8, 0.88);
+  border-radius: 10px;
+  padding: 18px 22px;
+}
+
+/* Pewna, plynna animacja paska "Zakres silnika obliczeniowego" (odporna na Windows prefers-reduced-motion) */
+@keyframes hetmanScopeRibbon {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.hero-metrics-marquee-wrap {
+  overflow: hidden !important;
+}
+
+.hero-metrics-track {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;
+  animation: hetmanScopeRibbon 36s linear infinite !important;
+  animation-play-state: running !important;
+  will-change: transform;
+}
+
+.hero-metrics-marquee-wrap:hover .hero-metrics-track,
+.hero-metrics-track:hover {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-metrics-track {
+    animation: hetmanScopeRibbon 36s linear infinite !important;
+    animation-play-state: running !important;
+  }
+}
