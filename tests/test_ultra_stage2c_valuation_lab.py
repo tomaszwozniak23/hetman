@@ -206,6 +206,8 @@ def test_stage2c_playwright_e2e_reverse_dcf_and_football_field(stage2c_server: s
                 else None,
             )
 
+            page.route("**/*fonts.googleapis.com/**", lambda r: r.abort())
+            page.route("**/*fonts.gstatic.com/**", lambda r: r.abort())
             page.goto(f"{stage2c_server}/stocks.html?ticker=ALE", wait_until="networkidle", timeout=30000)
             page.wait_for_selector("#val-ticker-select option", state="attached", timeout=10000)
             page.wait_for_timeout(600)

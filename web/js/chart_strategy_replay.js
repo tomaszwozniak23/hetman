@@ -791,6 +791,289 @@ function fmtPln(val) {
   return `${toNum(val, 0).toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} zł`;
 }
 
+
+// --- Anti-lookahead indicator math for Bar Replay (strictly on visible bars 0..cursor) ---
+function computeReplaySma(bars, period) {
+  const out = [];
+  let sum = 0;
+  for (let i = 0; i < bars.length; i += 1) {
+    sum += bars[i].close;
+    if (i >= period) sum -= bars[i - period].close;
+    if (i >= period - 1) out.push({ time: bars[i].time, value: round2(sum / period) });
+  }
+  return out;
+}
+
+function computeReplayEma(bars, period) {
+  const out = [];
+  if (bars.length < period) return out;
+  const k = 2 / (period + 1);
+  let ema = 0;
+  for (let i = 0; i < period; i += 1) ema += bars[i].close;
+  ema /= period;
+  out.push({ time: bars[period - 1].time, value: round2(ema) });
+  for (let i = period; i < bars.length; i += 1) {
+    ema = bars[i].close * k + ema * (1 - k);
+    out.push({ time: bars[i].time, value: round2(ema) });
+  }
+  return out;
+}
+
+function computeReplayBollinger(bars, period = 20, mult = 2) {
+  const upper = [];
+  const lower = [];
+  for (let i = period - 1; i < bars.length; i += 1) {
+    let sum = 0;
+    for (let j = i - period + 1; j <= i; j += 1) sum += bars[j].close;
+    const mean = sum / period;
+    let varSum = 0;
+    for (let j = i - period + 1; j <= i; j += 1) {
+      const d = bars[j].close - mean;
+      varSum += d * d;
+    }
+    const sd = Math.sqrt(varSum / period);
+    upper.push({ time: bars[i].time, value: round2(mean + mult * sd) });
+    lower.push({ time: bars[i].time, value: round2(mean - mult * sd) });
+  }
+  return { upper, lower };
+}
+
+function computeReplayVwap(bars) {
+  const out = [];
+  let cumPV = 0;
+  let cumV = 0;
+  for (let i = 0; i < bars.length; i += 1) {
+    const tp = (bars[i].high + bars[i].low + bars[i].close) / 3;
+    const v = Math.max(1, toNum(bars[i].volume, 1));
+    cumPV += tp * v;
+    cumV += v;
+    out.push({ time: bars[i].time, value: round2(cumPV / cumV) });
+  }
+  return out;
+}
+
+function computeReplayDonchian(bars, period = 20) {
+  const upper = [];
+  const lower = [];
+  for (let i = period - 1; i < bars.length; i += 1) {
+    let hi = -Infinity;
+    let lo = Infinity;
+    for (let j = i - period + 1; j <= i; j += 1) {
+      if (bars[j].high > hi) hi = bars[j].high;
+      if (bars[j].low < lo) lo = bars[j].low;
+    }
+    upper.push({ time: bars[i].time, value: round2(hi) });
+    lower.push({ time: bars[i].time, value: round2(lo) });
+  }
+  return { upper, lower };
+}
+
+function computeReplayRsiLast(bars, period = 14) {
+  if (bars.length <= period) return null;
+  let gains = 0;
+  let losses = 0;
+  for (let i = 1; i <= period; i += 1) {
+    const diff = bars[i].close - bars[i - 1].close;
+    if (diff >= 0) gains += diff;
+    else losses -= diff;
+  }
+  let avgG = gains / period;
+  let avgL = losses / period;
+  for (let i = period + 1; i < bars.length; i += 1) {
+    const diff = bars[i].close - bars[i - 1].close;
+    avgG = (avgG * (period - 1) + (diff > 0 ? diff : 0)) / period;
+    avgL = (avgL * (period - 1) + (diff < 0 ? -diff : 0)) / period;
+  }
+  if (avgL === 0) return 100;
+  const rs = avgG / avgL;
+  return Math.round((100 - 100 / (1 + rs)) * 10) / 10;
+}
+
+
+// --- Bar Replay 2.0: dodatkowe wskazniki (SuperTrend, Keltner, MACD, ATR) + detektor formacji i debrief edukacyjny ---
+function computeReplaySuperTrend(bars, period = 10, mult = 3) {
+  const line = [];
+  if (bars.length < period + 2) return line;
+  let atr = 0, up = 0, dn = 0, dir = 1;
+  for (let i = 0; i < bars.length; i += 1) {
+    const b = bars[i];
+    const pc = i > 0 ? bars[i - 1].close : b.close;
+    const tr = Math.max(b.high - b.low, Math.abs(b.high - pc), Math.abs(b.low - pc));
+    atr = i < period ? (atr * i + tr) / (i + 1) : (atr * (period - 1) + tr) / period;
+    const mid = (b.high + b.low) / 2;
+    const u = mid + mult * atr, d = mid - mult * atr;
+    up = i === 0 || u < up || pc > up ? u : up;
+    dn = i === 0 || d > dn || pc < dn ? d : dn;
+    if (dir === 1 && b.close < dn) { dir = -1; up = u; }
+    else if (dir === -1 && b.close > up) { dir = 1; dn = d; }
+    if (i >= period) line.push({ time: b.time, value: round2(dir === 1 ? dn : up), color: dir === 1 ? "#14b89a" : "#f4506a" });
+  }
+  return line;
+}
+
+function computeReplayKeltner(bars, period = 20, mult = 2) {
+  const mid = computeReplayEma(bars, period);
+  const upper = [];
+  const lower = [];
+  if (!mid.length) return { upper, lower };
+  const atrVals = [];
+  let atr = 0;
+  for (let i = 0; i < bars.length; i += 1) {
+    const pc = i > 0 ? bars[i - 1].close : bars[i].close;
+    const tr = Math.max(bars[i].high - bars[i].low, Math.abs(bars[i].high - pc), Math.abs(bars[i].low - pc));
+    atr = i < period ? (atr * i + tr) / (i + 1) : (atr * (period - 1) + tr) / period;
+    atrVals.push(atr);
+  }
+  const offset = bars.length - mid.length;
+  for (let i = 0; i < mid.length; i += 1) {
+    const a = atrVals[i + offset] || 0;
+    upper.push({ time: mid[i].time, value: round2(mid[i].value + mult * a) });
+    lower.push({ time: mid[i].time, value: round2(mid[i].value - mult * a) });
+  }
+  return { upper, lower };
+}
+
+function computeReplayMacdLast(bars) {
+  const e12 = computeReplayEma(bars, 12);
+  const e26 = computeReplayEma(bars, 26);
+  if (!e12.length || !e26.length) return null;
+  const map12 = new Map(e12.map((x) => [x.time, x.value]));
+  const macdLine = e26.filter((x) => map12.has(x.time)).map((x) => ({ time: x.time, close: map12.get(x.time) - x.value }));
+  if (macdLine.length < 9) return null;
+  const sig = computeReplayEma(macdLine, 9);
+  const m = macdLine.at(-1).close;
+  const s = sig.at(-1)?.value ?? 0;
+  return { macd: round2(m), signal: round2(s), hist: round2(m - s) };
+}
+
+function computeReplayAtrPctLast(bars, period = 14) {
+  if (bars.length <= period) return null;
+  let atr = 0;
+  for (let i = 1; i < bars.length; i += 1) {
+    const pc = bars[i - 1].close;
+    const tr = Math.max(bars[i].high - bars[i].low, Math.abs(bars[i].high - pc), Math.abs(bars[i].low - pc));
+    atr = i <= period ? (atr * (i - 1) + tr) / i : (atr * (period - 1) + tr) / period;
+  }
+  const c = bars.at(-1).close;
+  return c > 0 ? Math.round((atr / c) * 1000) / 10 : null;
+}
+
+function detectReplayPatternAt(bars, idx) {
+  if (!bars || idx < 2 || idx >= bars.length) return "Brak wyraźnej formacji świecowej (ruch w środku konsolidacji)";
+  const b = bars[idx];
+  const p = bars[idx - 1];
+  const body = Math.abs(b.close - b.open);
+  const range = Math.max(1e-6, b.high - b.low);
+  const upWick = b.high - Math.max(b.open, b.close);
+  const loWick = Math.min(b.open, b.close) - b.low;
+  const pBody = Math.abs(p.close - p.open);
+  const tags = [];
+
+  if (b.close > b.open && p.close < p.open && b.open <= p.close && b.close >= p.open && body > pBody) {
+    tags.push("Objęcie hossy (Bullish Engulfing)");
+  } else if (b.close < b.open && p.close > p.open && b.open >= p.close && b.close <= p.open && body > pBody) {
+    tags.push("Objęcie bessy (Bearish Engulfing)");
+  }
+  if (loWick >= body * 2.1 && upWick <= range * 0.25 && body / range <= 0.35) {
+    tags.push("Pin Bar popytowy / Młot (odrzucenie dołka)");
+  } else if (upWick >= body * 2.1 && loWick <= range * 0.25 && body / range <= 0.35) {
+    tags.push("Spadająca gwiazda / Pin Bar podażowy (odrzucenie szczytu)");
+  } else if (body / range < 0.12) {
+    tags.push("Doji (równowaga / niezdecydowanie rynku)");
+  }
+
+  if (b.low > p.high) tags.push("Luka wzrostowa (Gap Up)");
+  else if (b.high < p.low) tags.push("Luka spadkowa (Gap Down)");
+
+  const winStart = Math.max(0, idx - 20);
+  let hi20 = -Infinity, lo20 = Infinity;
+  for (let j = winStart; j < idx; j += 1) {
+    if (bars[j].high > hi20) hi20 = bars[j].high;
+    if (bars[j].low < lo20) lo20 = bars[j].low;
+  }
+  if (b.close > hi20) tags.push("Wybicie powyżej 20-sesyjnego szczytu (Donchian Breakout)");
+  else if (b.close < lo20) tags.push("Przełamanie 20-sesyjnego wsparcia (Breakdown)");
+
+  return tags.length ? tags.join(" + ") : "Świeca kontynuacyjna / środek lokalnego zakresu";
+}
+
+function buildReplayTradeDebrief(trade, fullBars) {
+  const entryIdx = fullBars.findIndex((b) => b.time === trade.entryTime);
+  const exitIdx = fullBars.findIndex((b) => b.time === trade.exitTime);
+  const sliceAtEntry = entryIdx > 0 ? fullBars.slice(0, entryIdx + 1) : fullBars.slice(0, 30);
+  const ema20 = computeReplayEma(sliceAtEntry, 20).at(-1)?.value ?? null;
+  const ema50 = computeReplayEma(sliceAtEntry, 50).at(-1)?.value ?? null;
+  const rsi = computeReplayRsiLast(sliceAtEntry, 14);
+  const atrPct = computeReplayAtrPctLast(sliceAtEntry, 14);
+  const entryPattern = detectReplayPatternAt(fullBars, entryIdx);
+  const exitPattern = detectReplayPatternAt(fullBars, exitIdx);
+
+  const px = trade.entryPrice;
+  const bullTrend = ema20 && ema50 ? (px >= ema20 && ema20 >= ema50) : null;
+  const bearTrend = ema20 && ema50 ? (px <= ema20 && ema20 <= ema50) : null;
+  const withTrend = (trade.side === "LONG" && bullTrend) || (trade.side === "SHORT" && bearTrend);
+  const counterTrend = (trade.side === "LONG" && bearTrend) || (trade.side === "SHORT" && bullTrend);
+
+  const trendTxt = withTrend
+    ? `Z trendem (${trade.side} zgodny z układem EMA20/EMA50)`
+    : counterTrend
+      ? `Pod prąd trendu (${trade.side} przeciwko EMA20/EMA50 — wyższe ryzyko wybicia SL)`
+      : "Rynek w konsolidacji / mieszane średnie EMA20 vs EMA50";
+
+  const rsiTxt = rsi !== null
+    ? (rsi >= 70 ? `RSI(14) = ${rsi} (strefa wykupienia — ryzyko korekty)`
+      : rsi <= 30 ? `RSI(14) = ${rsi} (strefa wyprzedania — ryzyko odbicia)`
+      : `RSI(14) = ${rsi} (strefa neutralna)`)
+    : "Za mało świec na RSI(14)";
+
+  const win = trade.pnl >= 0;
+  let lesson = "";
+  if (win && withTrend) {
+    lesson = `Dobre zagranie z dominującym kierunkiem (${trade.rMultiple >= 0 ? "+" : ""}${trade.rMultiple}R). Połączenie trendu (EMA20/50) z dyscypliną R:R dało przewagę statystyczną.`;
+  } else if (win && counterTrend) {
+    lesson = `Transakcja zakończona zyskiem (+${trade.rMultiple}R), ale była grana pod prąd trendu — w dłuższym terminie takie setupy mają niższy Win Rate, więc wymagają szybszej ochrony zysku.`;
+  } else if (!win && counterTrend) {
+    lesson = `Kluczowa lekcja: wejście ${trade.side} nastąpiło przeciwko trendowi EMA20/50 (${trade.reason}). Przy zagraniu pod prąd poczekaj najpierw na wybicie struktury lub wyraźną formację odwrócenia.`;
+  } else if (!win && rsi !== null && ((trade.side === "LONG" && rsi > 68) || (trade.side === "SHORT" && rsi < 32))) {
+    lesson = `Wejście po silnym rozciągnięciu momentum (${rsiTxt}). Gonienie ceny na ekstremum często kończy się złapaniem lokalnej korekty na Stop-Lossie.`;
+  } else {
+    lesson = `Zamknięcie z wynikiem ${trade.rMultiple}R (${trade.reason}). Nawet poprawny setup traci w ~40–50% przypadków — sprawdź, czy wielkość pozycji i SL (ATR ${atrPct ?? "—"}%) odpowiadały zmienności waloru.`;
+  }
+
+  return {
+    header: `Analiza transakcji #${trade.id || ""} · ${trade.side} · ${trade.pnl >= 0 ? "+" : ""}${trade.rMultiple}R (${trade.reason})`,
+    win,
+    trendTxt,
+    entryPattern,
+    exitPattern,
+    rsiTxt,
+    atrTxt: atrPct !== null ? `Zmienność dzienna ATR(14) = ${atrPct}%` : "",
+    lesson,
+  };
+}
+
+const REPLAY_CATALOG = [
+  { id: "ema9", group: "Trend", label: "EMA 9", color: "#facc15" },
+  { id: "ema20", group: "Trend", label: "EMA 20", color: "#c9a86a" },
+  { id: "ema50", group: "Trend", label: "EMA 50", color: "#38bdf8" },
+  { id: "sma50", group: "Trend", label: "SMA 50", color: "#94a3b8" },
+  { id: "sma200", group: "Trend", label: "SMA 200", color: "#e2e8f0" },
+  { id: "supertrend", group: "Trend", label: "SuperTrend (10×3)", color: "#14b89a" },
+  { id: "vwap", group: "Trend", label: "VWAP (sesyjny)", color: "#f59e0b" },
+  { id: "bb20", group: "Kanały", label: "Bollinger Bands (20,2)", color: "#089981" },
+  { id: "donchian20", group: "Kanały", label: "Donchian (20)", color: "#a78bfa" },
+  { id: "keltner20", group: "Kanały", label: "Keltner (20×2)", color: "#fb7185" },
+];
+
+const REPLAY_OVERLAY_DEFS = [
+  { id: "ema20", label: "EMA 20", color: "#c9a86a" },
+  { id: "ema50", label: "EMA 50", color: "#38bdf8" },
+  { id: "sma200", label: "SMA 200", color: "#e2e8f0" },
+  { id: "bb20", label: "Bollinger (20,2)", color: "#089981" },
+  { id: "vwap", label: "VWAP", color: "#f59e0b" },
+  { id: "donchian20", label: "Donchian 20", color: "#a78bfa" },
+];
+
 export function mountUltraChartStudio() {
   const root = el("ultra-replay-strategy-studio");
   if (!root || root.dataset.mounted === "1") return;
@@ -803,6 +1086,12 @@ export function mountUltraChartStudio() {
   let replayCandleSeries = null;
   let replayMarkersApi = null;
   let replayPriceLines = [];
+  let replayOverlaySeries = [];
+  let replaySubCharts = [];
+  let replayResizeObs = null;
+  let replayIndicatorMode = "indicators"; // "indicators" | "price_action"
+  let replayCatalogIndicators = [];
+  let replayDefaultBooted = false;
   let playTimer = null;
 
   const tabReplayBtn = el("ultra-tab-replay");
@@ -846,7 +1135,163 @@ export function mountUltraChartStudio() {
     if (playBtn) playBtn.textContent = "Play";
   }
 
+  function clearReplayOverlaySeries() {
+    if (replayChart && replayOverlaySeries.length) {
+      for (const s of replayOverlaySeries) {
+        try { replayChart.removeSeries(s); } catch (_err) {}
+      }
+    }
+    replayOverlaySeries = [];
+    if (replaySubCharts.length) {
+      for (const sc of replaySubCharts) {
+        try { sc.remove(); } catch (_err) {}
+      }
+      replaySubCharts = [];
+    }
+    const pHost = el("replay-indicator-panels");
+    if (pHost) pHost.innerHTML = "";
+    const vp = el("replay-vp-overlay");
+    if (vp) {
+      const ctx = vp.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, vp.width, vp.height);
+    }
+  }
+
+  function addReplayLineSeries(opts) {
+    const lw = window.LightweightCharts;
+    if (!replayChart || !lw) return null;
+    if (typeof replayChart.addSeries === "function" && lw.LineSeries) {
+      return replayChart.addSeries(lw.LineSeries, opts);
+    }
+    if (typeof replayChart.addLineSeries === "function") {
+      return replayChart.addLineSeries(opts);
+    }
+    return null;
+  }
+
+  function syncReplayActiveChips() {
+    const box = el("replay-active-chips");
+    if (!box) return;
+    if (replayIndicatorMode === "price_action") {
+      box.innerHTML = `<span class="replay-pa-note">Tryb Price Action — czyste świece bez nakładek</span>`;
+      return;
+    }
+    if (!replayCatalogIndicators.length) {
+      box.innerHTML = `<span class="replay-pa-note">Brak wskaźników — kliknij „+ Wskaźniki (biblioteka)” lub „Kopiuj z wykresu”</span>`;
+      return;
+    }
+    box.innerHTML = replayCatalogIndicators.map((entry) =>
+      `<button type="button" class="replay-ind-chip is-active" data-replay-remove-uid="${entry.uid}" title="Kliknij, aby usunąć z Bar Replay">`
+      + `<i style="background:#d6b06a"></i>${entry.title || entry.id} <b style="opacity:.65">×</b></button>`
+    ).join("");
+  }
+
+  function ensureReplayIndicatorToolbar() {
+    const host = el("replay-chart-host");
+    if (!host) return;
+    if (!replayDefaultBooted && window.HetmanChartBridge?.makeIndicator) {
+      replayDefaultBooted = true;
+      if (!replayCatalogIndicators.length) {
+        const defEma = window.HetmanChartBridge.makeIndicator("ema", { period: 20 });
+        if (defEma) replayCatalogIndicators.push(defEma);
+      }
+    }
+
+    if (!el("replay-indicator-panels")) {
+      const pHost = document.createElement("div");
+      pHost.id = "replay-indicator-panels";
+      pHost.className = "indicator-panels replay-indicator-panels";
+      host.insertAdjacentElement("afterend", pHost);
+    }
+
+    if (!el("replay-edu-debrief")) {
+      const edu = document.createElement("div");
+      edu.id = "replay-edu-debrief";
+      edu.className = "replay-edu-debrief";
+      edu.hidden = true;
+      (el("replay-indicator-panels") || host).insertAdjacentElement("afterend", edu);
+    }
+
+    if (el("replay-ind-toolbar")) {
+      syncReplayActiveChips();
+      return;
+    }
+
+    const bar = document.createElement("div");
+    bar.id = "replay-ind-toolbar";
+    bar.className = "replay-ind-toolbar";
+    bar.innerHTML =
+      `<div class="replay-mode-group" role="group" aria-label="Tryb treningu Bar Replay">`
+      + `<button type="button" class="replay-mode-btn is-active" data-replay-mode="indicators">Ze wskaźnikami</button>`
+      + `<button type="button" class="replay-mode-btn" data-replay-mode="price_action">Price Action (czysty wykres)</button>`
+      + `</div>`
+      + `<div class="replay-lib-actions">`
+      + `<button type="button" id="replay-open-full-library" class="replay-picker-trigger">+ Wskaźniki (biblioteka)</button>`
+      + `<button type="button" id="replay-sync-from-main" class="replay-secondary-btn" title="Skopiuj aktywne wskaźniki i skrypty z głównego wykresu">Kopiuj z wykresu</button>`
+      + `</div>`
+      + `<div id="replay-active-chips" class="replay-ind-chips"></div>`
+      + `<span id="replay-osc-readout" class="replay-rsi-pill">RSI(14): — · ATR: —</span>`;
+    host.parentElement?.insertBefore(bar, host);
+    syncReplayActiveChips();
+
+    bar.addEventListener("click", (ev) => {
+      if (ev.target.closest("#replay-open-full-library")) {
+        if (window.HetmanChartBridge?.openLibraryForReplay) {
+          window.HetmanChartBridge.openLibraryForReplay((entry) => {
+            if (!entry) return;
+            replayIndicatorMode = "indicators";
+            bar.querySelectorAll("[data-replay-mode]").forEach((b) =>
+              b.classList.toggle("is-active", b.dataset.replayMode === "indicators")
+            );
+            replayCatalogIndicators.push(entry);
+            syncReplayActiveChips();
+            renderReplayChart();
+          });
+        }
+        return;
+      }
+
+      if (ev.target.closest("#replay-sync-from-main")) {
+        const copied = window.HetmanChartBridge?.getMainIndicators?.() || [];
+        if (copied.length) {
+          replayIndicatorMode = "indicators";
+          bar.querySelectorAll("[data-replay-mode]").forEach((b) =>
+            b.classList.toggle("is-active", b.dataset.replayMode === "indicators")
+          );
+          replayCatalogIndicators = copied;
+          syncReplayActiveChips();
+          renderReplayChart();
+        }
+        return;
+      }
+
+      const mBtn = ev.target.closest("[data-replay-mode]");
+      if (mBtn) {
+        replayIndicatorMode = mBtn.dataset.replayMode === "price_action" ? "price_action" : "indicators";
+        bar.querySelectorAll("[data-replay-mode]").forEach((b) =>
+          b.classList.toggle("is-active", b.dataset.replayMode === replayIndicatorMode)
+        );
+        syncReplayActiveChips();
+        renderReplayChart();
+        return;
+      }
+
+      const rmBtn = ev.target.closest("[data-replay-remove-uid]");
+      if (rmBtn) {
+        const uid = rmBtn.dataset.replayRemoveUid;
+        replayCatalogIndicators = replayCatalogIndicators.filter((x) => x.uid !== uid);
+        syncReplayActiveChips();
+        renderReplayChart();
+      }
+    });
+  }
+
   function disposeReplayChart() {
+    clearReplayOverlaySeries();
+    if (replayResizeObs) {
+      try { replayResizeObs.disconnect(); } catch (_err) {}
+      replayResizeObs = null;
+    }
     replayPriceLines = [];
     replayMarkersApi = null;
     replayCandleSeries = null;
@@ -865,18 +1310,17 @@ export function mountUltraChartStudio() {
     replayChart = lw.createChart(host, {
       width: Math.max(300, host.clientWidth || 800),
       height: 360,
-      layout: { background: { color: "#090f1c" }, textColor: "#cbd5e1" },
+      layout: { background: { color: "#08090c" }, textColor: "#cbd5e1" },
       grid: { vertLines: { color: "rgba(148,163,184,0.08)" }, horzLines: { color: "rgba(148,163,184,0.08)" } },
       timeScale: { borderColor: "rgba(148,163,184,0.2)" },
-      rightPriceScale: { borderColor: "rgba(148,163,184,0.2)" },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.1, bottom: 0.22 } },
     });
     const opts = {
-      upColor: "#10b981",
-      downColor: "#ef4444",
-      borderUpColor: "#10b981",
-      borderDownColor: "#ef4444",
-      wickUpColor: "#10b981",
-      wickDownColor: "#ef4444",
+      upColor: "#14b89a",
+      downColor: "#f4506a",
+      wickUpColor: "#14b89a",
+      wickDownColor: "#f4506a",
+      borderVisible: false,
     };
     if (typeof replayChart.addSeries === "function" && lw.CandlestickSeries) {
       replayCandleSeries = replayChart.addSeries(lw.CandlestickSeries, opts);
@@ -886,15 +1330,133 @@ export function mountUltraChartStudio() {
     if (replayCandleSeries && typeof lw.createSeriesMarkers === "function") {
       replayMarkersApi = lw.createSeriesMarkers(replayCandleSeries, []);
     }
+    host.style.position = "relative";
+    if (!el("replay-vp-overlay")) {
+      const vp = document.createElement("canvas");
+      vp.id = "replay-vp-overlay";
+      vp.className = "volume-profile-overlay";
+      vp.setAttribute("aria-hidden", "true");
+      host.appendChild(vp);
+    }
+    try {
+      replayChart.timeScale().subscribeVisibleLogicalRangeChange((r) => {
+        if (!r || !replaySubCharts.length) return;
+        for (const sc of replaySubCharts) {
+          try { sc.timeScale().setVisibleLogicalRange(r); } catch (_err) {}
+        }
+      });
+    } catch (_err) {}
+    ensureReplayIndicatorToolbar();
+    if (typeof ResizeObserver !== "undefined" && host) {
+      replayResizeObs = new ResizeObserver(() => {
+        if (replayChart && host.clientWidth > 200) {
+          replayChart.applyOptions({ width: host.clientWidth });
+          for (const sc of replaySubCharts) {
+            try { sc.applyOptions({ width: host.clientWidth }); } catch (_err) {}
+          }
+        }
+      });
+      replayResizeObs.observe(host);
+    }
     return Boolean(replayCandleSeries);
   }
 
   function renderReplayChart() {
     if (!replayState || !ensureReplayChart()) return;
+    ensureReplayIndicatorToolbar();
+    const hostEl = el("replay-chart-host");
+    if (replayChart && hostEl && hostEl.clientWidth > 200) {
+      replayChart.applyOptions({ width: hostEl.clientWidth });
+    }
     const vis = getVisibleBars(replayState);
     replayCandleSeries.setData(
       vis.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })),
     );
+
+    // Wskazniki Replay liczone scisle na vis (0..cursor — zero lookahead bias!)
+    // Przechwytujemy nowo dodane serie na replayChart zeby je czysto usunac przed kolejnym krokiem
+    clearReplayOverlaySeries();
+    const lw = window.LightweightCharts;
+    if (lw?.HistogramSeries && vis.some((b) => toNum(b.volume, 0) > 0)) {
+      try {
+        const vSer = replayChart.addSeries(lw.HistogramSeries, {
+          priceScaleId: "replay-vol",
+          priceFormat: { type: "volume" },
+          lastValueVisible: false,
+          priceLineVisible: false,
+        });
+        vSer.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
+        vSer.setData(vis.map((b) => ({
+          time: b.time,
+          value: toNum(b.volume, 0),
+          color: b.close >= b.open ? "rgba(20,184,154,0.28)" : "rgba(244,80,106,0.28)",
+        })));
+        replayOverlaySeries.push(vSer);
+      } catch (_err) {}
+    }
+
+    let replayIndMarkers = [];
+    const oscPill = el("replay-osc-readout");
+    if (replayIndicatorMode === "indicators") {
+      if (oscPill) {
+        const rsiVal = computeReplayRsiLast(vis, 14);
+        const atrPct = computeReplayAtrPctLast(vis, 14);
+        oscPill.textContent = `RSI(14): ${rsiVal !== null ? rsiVal.toFixed(1) : "—"} · ATR: ${atrPct !== null ? `${atrPct}%` : "—"}`;
+        oscPill.hidden = false;
+      }
+
+      if (window.HetmanChartBridge?.renderIndicatorsOnReplayChart && replayCatalogIndicators.length) {
+        const origAdd = replayChart.addSeries.bind(replayChart);
+        replayChart.addSeries = (...args) => {
+          const created = origAdd(...args);
+          if (created) replayOverlaySeries.push(created);
+          return created;
+        };
+        try {
+          const res = window.HetmanChartBridge.renderIndicatorsOnReplayChart({
+            chart: replayChart,
+            series: replayCandleSeries,
+            bars: vis,
+            panelHost: el("replay-indicator-panels"),
+            vpCanvas: el("replay-vp-overlay"),
+            indicators: replayCatalogIndicators,
+          });
+          replaySubCharts = res?.subCharts || [];
+          replayIndMarkers = res?.markers || [];
+          const visRange = replayChart.timeScale().getVisibleLogicalRange();
+          if (visRange && replaySubCharts.length) {
+            replaySubCharts.forEach((sc) => {
+              try { sc.timeScale().setVisibleLogicalRange(visRange); } catch (_e) {}
+            });
+          }
+        } finally {
+          replayChart.addSeries = origAdd;
+        }
+      }
+    } else if (oscPill) {
+      oscPill.hidden = true;
+    }
+
+    // Edukacyjny debrief po zamknieciu transakcji (dlaczego tak sie stalo + wykryta formacja)
+    const eduBox = el("replay-edu-debrief");
+    if (eduBox) {
+      const lastTrade = replayState.trades?.at(-1);
+      if (!lastTrade) {
+        eduBox.hidden = true;
+      } else {
+        const d = buildReplayTradeDebrief(lastTrade, replayState.fullBars);
+        eduBox.hidden = false;
+        eduBox.className = `replay-edu-debrief ${d.win ? "is-win" : "is-loss"}`;
+        eduBox.innerHTML =
+          `<div class="replay-edu-head"><strong>${d.header}</strong><span>Moduł edukacyjny · analiza po zagraniu</span></div>`
+          + `<ul class="replay-edu-list">`
+          + `<li><strong>Trend przy wejściu:</strong> ${d.trendTxt}.</li>`
+          + `<li><strong>Formacja / struktura (wejście → wyjście):</strong> ${d.entryPattern} &rarr; ${d.exitPattern}.</li>`
+          + `<li><strong>Momentum i ryzyko:</strong> ${d.rsiTxt}${d.atrTxt ? ` · ${d.atrTxt}` : ""}.</li>`
+          + `<li><strong>Wniosek do zapamiętania:</strong> ${d.lesson}</li>`
+          + `</ul>`;
+      }
+    }
 
     for (const pl of replayPriceLines) {
       try {
@@ -914,7 +1476,7 @@ export function mountUltraChartStudio() {
       );
     }
 
-    const markers = [];
+    const markers = Array.isArray(replayIndMarkers) ? [...replayIndMarkers] : [];
     for (const t of replayState.trades) {
       markers.push({
         time: t.entryTime,

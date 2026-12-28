@@ -746,23 +746,768 @@ body.portfolio-page .portfolio-head-actions button {
   font-size: 11.5px !important;
 }
 
-/* Czytelny lewy pasek w charts.html */
-body.chart-terminal-body .chart-draw-tools {
-  width: auto !important;
-  min-width: 156px !important;
-  padding: 6px !important;
-  gap: 4px !important;
+
+
+/* ============================================================================
+   BIBLIOTEKA WSKAZNIKOW & REPLAY INDICATOR BAR (v3)
+   ============================================================================ */
+.analysis-library-card {
+  background: #0d1016 !important;
+  border: 1px solid rgba(255, 255, 255, 0.075) !important;
+  border-radius: 7px !important;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease !important;
 }
-body.chart-terminal-body .chart-draw-tools .chart-icon-button {
+
+.analysis-library-card:hover {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: #121620 !important;
+  transform: translateY(-1px);
+}
+
+.analysis-library-card.is-selected {
+  border-color: rgba(201, 168, 106, 0.72) !important;
+  background: #141923 !important;
+}
+
+.analysis-library-preview {
+  background: #08090c !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border-radius: 5px !important;
+  padding: 4px !important;
   width: 100% !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  padding: 6px 8px !important;
-  font-size: 11.5px !important;
+  height: 76px !important;
+  box-sizing: border-box;
 }
-body.chart-terminal-body .chart-draw-tools .chart-icon-button::after {
-  content: attr(title);
-  white-space: nowrap;
+
+.analysis-library-preview.is-large {
+  height: 112px !important;
+}
+
+.al-card-desc {
+  margin: 4px 0 6px !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+  color: #8b949e !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: left;
+}
+
+[data-library-ask] {
+  display: none !important;
+}
+
+/* Replay Indicator Toolbar */
+.replay-ind-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: #0d1016;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 6px;
+}
+
+.replay-mode-group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px;
+  background: #08090c;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 5px;
+}
+
+.replay-mode-btn {
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #8c93a0 !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+
+.replay-mode-btn.is-active {
+  background: #191e2a !important;
+  border-color: rgba(201, 168, 106, 0.55) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.replay-ind-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  transition: opacity 0.16s ease;
+}
+
+.replay-ind-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  background: #14171f !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #939aa6 !important;
+  cursor: pointer;
+}
+
+.replay-ind-chip i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.replay-ind-chip.is-active {
+  background: #1a1f2b !important;
+  border-color: rgba(201, 168, 106, 0.65) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.replay-rsi-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #c9a86a;
+  background: rgba(201, 168, 106, 0.1);
+  border: 1px solid rgba(201, 168, 106, 0.35);
+  padding: 4px 9px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+#replay-chart-host {
+  width: 100% !important;
+  min-width: 100% !important;
+}
+/* ============================================================================
+   CHARTS PRO — TRADINGVIEW + LUXALGO LAYER (v5 — verified)
+   ============================================================================ */
+body.chart-terminal-body {
+  background: #0b0e14 !important;
+  color: #d5dae5 !important;
+}
+
+body.chart-terminal-body #chart-toolbar {
+  background: #10141c !important;
+  border-bottom: 1px solid #1d2330 !important;
+  min-height: 44px !important;
+  padding: 4px 10px !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+body.chart-terminal-body #chart-toolbar .chart-compare-menu {
+  margin-left: 4px !important;
+}
+
+body.chart-terminal-body #chart-toolbar .chart-compare-menu > summary.chart-tool-button {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px !important;
+  border-radius: 6px !important;
+  cursor: pointer;
+}
+
+body.chart-terminal-body #chart-toolbar .chart-compare-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  body.chart-terminal-body #chart-workspace {
+    display: grid !important;
+    grid-template-columns: 48px minmax(0, 1fr) !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.chart-terminal-body #chart-workspace.is-watchlist-open {
+    grid-template-columns: 48px minmax(0, 1fr) 292px !important;
+  }
+
+  /* 1. Waski 48px lewy pasek ikon z natychmiastowymi tooltipami po prawej */
+  body.chart-terminal-body .chart-draw-tools {
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    padding: 8px 6px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+    background: #10141c !important;
+    border-right: 1px solid #1d2330 !important;
+    overflow: visible !important;
+    z-index: 25 !important;
+  }
+
+  body.chart-terminal-body .chart-draw-tools .chart-icon-button {
+    position: relative !important;
+    width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    color: #9ba3b4 !important;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+  }
+
+  body.chart-terminal-body .chart-draw-tools .chart-icon-button:hover {
+    color: #ffffff !important;
+    background: #1a202c !important;
+  }
+
+  body.chart-terminal-body .chart-draw-tools .chart-icon-button.is-active {
+    color: #d6b06a !important;
+    background: rgba(214, 176, 106, 0.14) !important;
+    border-color: rgba(214, 176, 106, 0.35) !important;
+  }
+
+  body.chart-terminal-body .chart-draw-tools .chart-icon-button[title]::after {
+    content: attr(title);
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 5px 9px;
+    border-radius: 4px;
+    background: #141923;
+    border: 1px solid rgba(214, 176, 106, 0.35);
+    color: #f4f6f9;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+    z-index: 80;
+  }
+
+  body.chart-terminal-body .chart-draw-tools .chart-icon-button[title]:hover::after {
+    opacity: 1;
+  }
+
+  /* 2. Kolumna wykresu: idealne 100% wysokosci bez ucinania osi czasu */
+  body.chart-terminal-body .chart-main-column {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  body.chart-terminal-body #chart-canvas-wrap {
+    flex: 1 1 0 !important;
+    min-height: 300px !important;
+    height: auto !important;
+    position: relative !important;
+    background: #0b0e14 !important;
+    border: 0 !important;
+  }
+
+  body.chart-terminal-body #price-chart {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  body.chart-terminal-body .chart-attribution {
+    flex: 0 0 auto !important;
+    font-size: 10px !important;
+    opacity: 0.58 !important;
+    padding: 3px 10px !important;
+    background: #0b0e14 !important;
+    border-top: 1px solid #151a24 !important;
+  }
+
+  /* 3. Prawa watchlista: zero nachodzenia tekstu, czytelne ciasne wiersze */
+  body.chart-terminal-body #chart-watchlist {
+    background: #10141c !important;
+    border-left: 1px solid #1d2330 !important;
+    padding: 10px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+}
+
+body.chart-terminal-body .chart-watchlist > p {
+  display: none !important;
+}
+
+body.chart-terminal-body #watchlist-items {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  flex: 1 1 auto !important;
+  min-height: 160px !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  padding-right: 2px !important;
+}
+
+body.chart-terminal-body #watchlist-items > * {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 40px !important;
+  padding: 6px 8px !important;
+  margin: 0 !important;
+  line-height: 1.28 !important;
+  border-radius: 5px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+/* 4. Zegar 52T -> ukryj cala stara tarcze (canvas/svg/div) i pokaz 1 cienki pasek z bialym znacznikiem */
+body.chart-terminal-body .chart-range-gauge > :not(#watchlist-range-label) {
+  display: none !important;
+}
+
+body.chart-terminal-body .chart-range-gauge {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 7px !important;
+  padding: 2px 0 8px !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+body.chart-terminal-body #watchlist-range-label {
+  font-size: 11px !important;
+  color: #8b93a7 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body.chart-terminal-body .chart-range-gauge::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(var(--range-pct, 50%) - 2px),
+      #ffffff calc(var(--range-pct, 50%) - 2px),
+      #ffffff calc(var(--range-pct, 50%) + 2px),
+      transparent calc(var(--range-pct, 50%) + 2px)
+    ),
+    linear-gradient(90deg, #f4506a 0%, #c9a86a 50%, #14b89a 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* 5. HUD OHLCV + LuxAlgo SuperTrend w lewym gornym rogu wykresu (czysto jak w TradingView) */
+.hp-legend {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 14;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(11, 14, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  max-width: calc(100% - 96px);
+}
+
+.hp-hud-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hp-hud-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f4f6f9;
+}
+
+.hp-hud-meta {
+  font-size: 11px;
+  color: #8b93a7;
+}
+
+.hp-trend-btn {
+  pointer-events: auto;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  border-radius: 4px !important;
+  background: #141923 !important;
+  border: 1px solid #262e40 !important;
+  color: #8b93a7 !important;
+  cursor: pointer;
+}
+
+.hp-trend-btn.is-on {
+  background: rgba(214, 176, 106, 0.14) !important;
+  border-color: rgba(214, 176, 106, 0.65) !important;
+  color: #d6b06a !important;
+}
+
+.hp-hud-ohlc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  font-size: 11.5px;
+  color: #8b93a7;
+  font-variant-numeric: tabular-nums;
+}
+
+.hp-hud-ohlc b.is-up,
+.hp-hud-chg.is-up {
+  color: #14b89a;
+  font-weight: 600;
+}
+
+.hp-hud-ohlc b.is-down,
+.hp-hud-chg.is-down {
+  color: #f4506a;
+  font-weight: 600;
+}
+
+.hp-hud-vol b {
+  color: #d5dae5;
+  font-weight: 600;
+}
+
+body.chart-terminal-body .chart-active-indicators {
+  top: 66px !important;
+  left: 12px !important;
+}
+
+/* 6. Bar Replay 2.0: picker + Wskazniki i karta edukacyjna po trade'dzie */
+.replay-picker-wrap {
+  position: relative;
+}
+
+.replay-picker-trigger {
+  background: #f4f6f9 !important;
+  border: 1px solid #f4f6f9 !important;
+  color: #08090c !important;
+  padding: 5px 11px !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+}
+
+.replay-ind-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 45;
+  width: min(440px, 86vw);
+  padding: 12px 14px;
+  background: #0e1118;
+  border: 1px solid rgba(201, 168, 106, 0.35);
+  border-radius: 8px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+}
+
+.replay-pop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.replay-pop-head strong {
+  color: #f4f6f9;
+  font-size: 13px;
+}
+
+.replay-pop-head small {
+  color: #8b93a7;
+  font-size: 11px;
+}
+
+.replay-pop-group {
+  margin-bottom: 10px;
+}
+
+.replay-pop-group:last-child {
+  margin-bottom: 0;
+}
+
+.replay-pop-group > span {
+  display: block;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #c9a86a;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.replay-pop-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.replay-pa-note {
+  font-size: 11.5px;
+  color: #8b93a7;
+}
+
+.replay-edu-debrief {
+  margin-top: 10px;
+  padding: 12px 15px;
+  border-radius: 6px;
+  background: #0e1016;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 3px solid #c9a86a;
+}
+
+.replay-edu-debrief.is-win {
+  border-left-color: #14b89a;
+}
+
+.replay-edu-debrief.is-loss {
+  border-left-color: #f4506a;
+}
+
+.replay-edu-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.replay-edu-head strong {
+  color: #f4f6f9;
+  font-size: 13px;
+}
+
+.replay-edu-head span {
+  color: #c9a86a;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.replay-edu-list {
+  margin: 0;
+  padding-left: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.replay-edu-list strong {
+  color: #f4f6f9;
+}
+
+/* ============================================================================
+   CHARTS LAYOUT POLISH (v6 — zero overlaps, clean watchlist, replay panels)
+   ============================================================================ */
+/* 1. Gorny toolbar: czysty odstep miedzy Replay & Backtest a + Porownaj */
+body.chart-terminal-body #chart-toolbar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+}
+
+body.chart-terminal-body #chart-toolbar #open-ultra-studio {
+  flex: 0 0 auto !important;
+  margin-right: 4px !important;
+  white-space: nowrap !important;
+}
+
+body.chart-terminal-body #chart-toolbar .chart-compare-menu {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: max-content !important;
+  margin: 0 0 0 6px !important;
+}
+
+body.chart-terminal-body #chart-toolbar .chart-compare-menu > summary.chart-tool-button {
+  position: static !important;
+  width: auto !important;
+  min-width: max-content !important;
+  height: 32px !important;
+  padding: 0 11px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: #d5dae5 !important;
+}
+
+body.chart-terminal-body #chart-toolbar .chart-compare-menu > summary.chart-tool-button:hover {
+  border-color: rgba(214, 176, 106, 0.5) !important;
+  background: #1a202c !important;
+  color: #ffffff !important;
+}
+
+/* 2. Stopka TradingView i canvas wykresu: zero nachodzenia na os czasu */
+body.chart-terminal-body #chart-canvas-wrap {
+  position: relative !important;
+  overflow: hidden !important;
+  flex: 0 0 auto !important;
+}
+
+body.chart-terminal-body #chart-attribution {
+  position: static !important;
+  inset: auto !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 5px 12px !important;
+  margin: 0 !important;
+  background: #0b0e14 !important;
+  border-top: 1px solid #181e2b !important;
+  font-size: 10.5px !important;
+  line-height: 1.3 !important;
+  color: #7d869a !important;
+  opacity: 1 !important;
+  z-index: 4 !important;
+}
+
+body.chart-terminal-body #indicator-panels:not(:empty) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  background: #0b0e14 !important;
+  border-top: 1px solid #1d2330 !important;
+  padding: 4px 0 !important;
+}
+
+/* 3. Prawa watchlista: miesci sie w 100% wewnatrz ekranu bez ucinania X i Maksimum */
+@media (min-width: 961px) {
+  body.chart-terminal-body #chart-workspace {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  body.chart-terminal-body #chart-workspace.is-watchlist-open {
+    grid-template-columns: 48px minmax(0, 1fr) 292px !important;
+  }
+
+  body.chart-terminal-body #chart-watchlist {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    padding: 10px 12px !important;
+  }
+}
+
+body.chart-terminal-body .chart-watchlist-head {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+body.chart-terminal-body .chart-watchlist-stats {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 6px 10px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+body.chart-terminal-body .chart-watchlist-stats > div {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: baseline !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+  font-size: 11px !important;
+}
+
+body.chart-terminal-body .chart-watchlist-stats dd {
+  margin: 0 !important;
+  white-space: nowrap !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 4. Bar Replay: przyciski pelnej biblioteki + podpanele pod wykresem Replay */
+.replay-lib-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.replay-secondary-btn {
+  background: #14171f !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #d5dae5 !important;
+  padding: 5px 10px !important;
+  border-radius: 4px !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+}
+
+.replay-secondary-btn:hover {
+  border-color: rgba(214, 176, 106, 0.6) !important;
+  color: #ffffff !important;
+}
+
+.replay-indicator-panels {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 5. Sekcja #chart-analytics (3D / Quant) wyraznie oddzielona i zawsze pelnej szerokosci */
+#chart-analytics:not([hidden]) {
+  display: block !important;
+  margin-top: 12px !important;
+  padding: 16px 18px !important;
+  background: #0d1017 !important;
+  border-top: 1px solid rgba(214, 176, 106, 0.35) !important;
+  min-height: 440px !important;
 }

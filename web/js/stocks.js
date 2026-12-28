@@ -1879,7 +1879,7 @@ function renderExtendedDossier(company) {
     const grp = groups.find((g) => g.id === activeDossierTab) || groups[0];
     const itemsHtml = grp.keys.map((k) => {
       const lbl = COLUMN_META[k]?.[0] || k;
-      const val = columnClass(k, company);
+      const val = displayColumnValue(company, k);
       const cls = columnClass(k, company);
       return `<div class="dossier-kv"><span>${esc(lbl)}</span><strong class="${cls}">${val}</strong></div>`;
     }).join("");
@@ -1973,21 +1973,32 @@ function renderFinancialCharts(rows) {
     });
   }
 
-  const last = rows.at(-1);
+  const fullRow = [...rows].reverse().find((r) => finite(r.revenue) && finite(r.ebit) && finite(r.net_income));
+  const simpleRow = !fullRow ? [...rows].reverse().find((r) => finite(r.revenue) && finite(r.net_income)) : null;
+  const last = fullRow || simpleRow || rows.at(-1);
   document.getElementById("financial-waterfall-title").textContent = last?.period_label
-    ? `Konwersja przychodów · ${last.period_label} · waterfall`
+    ? `Konwersja przychodów · ${last.period_label}${simpleRow ? " (bez EBIT kw.)" : ""} · waterfall`
     : "Konwersja przychodów · waterfall";
-  if (!last || !finite(last.revenue) || !finite(last.ebit) || !finite(last.net_income)) {
-    emptyFinancialChart("financial-waterfall-chart", "Brak wspólnych danych przychodu, EBIT i zysku netto");
+  if (!last || !finite(last.revenue) || !finite(last.net_income)) {
+    emptyFinancialChart("financial-waterfall-chart", "Brak raportowanych danych przychodu i zysku netto");
   } else {
-    const revenue = Number(last.revenue), ebit = Number(last.ebit), netIncome = Number(last.net_income);
-    const steps = [
-      { label: "Przychody", from: 0, to: revenue, total: true, color: revenue >= 0 ? "#2962ff" : "#f23645" },
-      { label: "Koszty operacyjne¹", from: revenue, to: ebit, color: ebit >= revenue ? "#089981" : "#f23645" },
-      { label: "EBIT", from: 0, to: ebit, total: true, color: ebit >= 0 ? "#38bdf8" : "#f23645" },
-      { label: "Podatki i fin.²", from: ebit, to: netIncome, color: netIncome >= ebit ? "#089981" : "#f23645" },
-      { label: "Zysk netto", from: 0, to: netIncome, total: true, color: netIncome >= 0 ? "#00c087" : "#f23645" },
-    ];
+    const revenue = Number(last.revenue), netIncome = Number(last.net_income);
+    const steps = finite(last.ebit)
+      ? (() => {
+        const ebit = Number(last.ebit);
+        return [
+          { label: "Przychody", from: 0, to: revenue, total: true, color: revenue >= 0 ? "#c9a86a" : "#f23645" },
+          { label: "Koszty operacyjne¹", from: revenue, to: ebit, color: ebit >= revenue ? "#089981" : "#f23645" },
+          { label: "EBIT", from: 0, to: ebit, total: true, color: ebit >= 0 ? "#38bdf8" : "#f23645" },
+          { label: "Podatki i fin.²", from: ebit, to: netIncome, color: netIncome >= ebit ? "#089981" : "#f23645" },
+          { label: "Zysk netto", from: 0, to: netIncome, total: true, color: netIncome >= 0 ? "#089981" : "#f23645" },
+        ];
+      })()
+      : [
+        { label: "Przychody", from: 0, to: revenue, total: true, color: revenue >= 0 ? "#c9a86a" : "#f23645" },
+        { label: "Koszty, fin. i podatki", from: revenue, to: netIncome, color: netIncome >= revenue ? "#089981" : "#f23645" },
+        { label: "Zysk netto", from: 0, to: netIncome, total: true, color: netIncome >= 0 ? "#089981" : "#f23645" },
+      ];
     setOptions("financial-waterfall-chart", {
       backgroundColor: "transparent",
       animation: false,
@@ -2002,14 +2013,15 @@ function renderFinancialCharts(rows) {
     });
   }
 
-  const balanceFields = [["total_debt", "Dług całkowity", "#f23645"], ["cash", "Gotówka i ekwiwalenty", "#089981"], ["equity", "Kapitał własny", "#2962ff"]];
-  if (!rows.some((row) => balanceFields.some(([key]) => finite(row[key])))) emptyFinancialChart("financial-debt-chart", "Brak raportowanych danych bilansowych");
+  const balanceFields = [["total_debt", "Dług całkowity", "#f23645"], ["cash", "Gotówka i ekwiwalenty", "#089981"], ["equity", "Kapitał własny", "#c9a86a"]];
+  const bRows = rows.filter((row) => balanceFields.some(([key]) => finite(row[key])));
+  if (!bRows.length) emptyFinancialChart("financial-debt-chart", "Brak raportowanych danych bilansu w wybranym układzie");
   else setOptions("financial-debt-chart", {
     backgroundColor: "transparent", tooltip: { trigger: "axis" }, legend: { textStyle: { color: "#c5c9d1" } },
     grid: { left: 62, right: 18, top: 36, bottom: 34 },
-    xAxis: { type: "category", data: labels, ...axisStyle, axisLabel: { ...axisStyle.axisLabel, hideOverlap: true } },
+    xAxis: { type: "category", data: bRows.map((r) => r.period_label || "—"), ...axisStyle, axisLabel: { ...axisStyle.axisLabel, hideOverlap: true } },
     yAxis: { type: "value", ...axisStyle, axisLabel: { ...axisStyle.axisLabel, formatter: (value) => NUM(value, 0) } },
-    series: balanceFields.map(([key, name, color]) => ({ name: `${name} · mln`, type: "bar", data: rows.map((row) => row[key]), itemStyle: { color } })),
+    series: balanceFields.map(([key, name, color]) => ({ name: `${name} · mln`, type: "bar", data: bRows.map((row) => row[key]), itemStyle: { color } })),
   });
 
   const epsFcf = rows.map((row) => ({

@@ -95,6 +95,24 @@ export const HELP_DICTIONARY = {
     formula: "Konwersja = (CFO − CAPEX) / Zysk netto × 100%",
     read: "Powyżej 80% to bardzo zdrowa jakość zysków. Trwale niska lub ujemna konwersja przy wysokim zysku netto to sygnał ostrzegawczy (albo ciężki cykl inwestycyjny).",
   },
+  football_field: {
+    title: "Valuation Football Field (Pole wycen)",
+    plain: "Porównuje na jednej skali ceny sprawiedliwe wyliczone różnymi metodami (DCF, mnożniki sektorowe, konsensus BM, zakres 52T) względem aktualnego kursu.",
+    formula: "Paski = przedziały [Bear .. Bull] każdej metody; pionowa linia = obecny kurs",
+    read: "Jeśli większość pasków leży na prawo od linii kursu, spółka wygląda na niedowartościowaną według wielu niezależnych metod naraz.",
+  },
+  rdcf_curve: {
+    title: "Krzywa Reverse DCF (Co wycenia rynek?)",
+    plain: "Pokazuje, jaką cenę akcji daje model DCF dla różnych założeń tempa wzrostu wolnych przepływów (g). Punkt przecięcia z kursem to wzrost wliczony już w cenę.",
+    formula: "Szukane g* takie, że DCF(g*, WACC) = Bieżący kurs rynkowy",
+    read: "Jeśli rynek wymaga wzrostu np. 18%/rok, a firma historycznie rośnie 6%/rok, cena zawiera bardzo optymistyczne oczekiwania i mały margines błędu.",
+  },
+  rdcf_matrix: {
+    title: "Macierz wrażliwości Reverse DCF (WACC × g)",
+    plain: "Tabela scenariuszy pokazująca, jak mocno zmienia się wycena akcji przy przesunięciu kosztu kapitału (WACC) lub tempa wzrostu (g).",
+    formula: "Siatka wartości DCF(WACCᵢ, gⱼ) — test odporności wyceny",
+    read: "Zielone pola oznaczają potencjał wzrostu powyżej bieżącego kursu, czerwone — przewartościowanie. Dobra okazja broni się nawet przy ostrożniejszym WACC.",
+  },
   piotroski: {
     title: "Piotroski F-Score (0–9 pkt)",
     plain: "Klasyczna checklista 9 punktów sprawdzająca rentowność, gotówkę, spadek długu, płynność i poprawę marż rok do roku.",

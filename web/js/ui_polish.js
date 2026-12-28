@@ -59,12 +59,65 @@ function fixCompanyProfileCells() {
   });
 }
 
+
+function markMissingFvRows() {
+  const rows = document.querySelectorAll("table tbody tr");
+  rows.forEach((tr) => {
+    const cells = tr.querySelectorAll("td");
+    if (cells.length < 8) return;
+    const fvCell = cells[6];
+    const ratingCell = cells[cells.length - 1];
+    const fvTxt = (fvCell?.textContent || "").trim();
+    const rTxt = (ratingCell?.textContent || "").trim();
+    if ((fvTxt === "—" || fvTxt === "-") && (rTxt === "—" || rTxt === "-")) {
+      if (fvCell && !fvCell.title) {
+        fvCell.title = "Brak pełnych danych finansowych w bieżącej paczce EOD — model FV Pro pominięty celowo.";
+      }
+      if (ratingCell && !ratingCell.dataset.missingMarked) {
+        ratingCell.dataset.missingMarked = "1";
+        ratingCell.title = "Brak pełnych danych finansowych w źródle (bez zgadywania wyceny).";
+      }
+    }
+  });
+}
+
+
+function attachValuationHelpButtons() {
+  const rules = [
+    { re: /Valuation\s+Football\s+Field/i, key: "football_field", label: "Wyjaśnienie: Valuation Football Field" },
+    { re: /Krzywa\s+Reverse\s+DCF/i, key: "rdcf_curve", label: "Wyjaśnienie: Krzywa Reverse DCF" },
+    { re: /Macierz\s+wra\u017cliwo\u015bci|Wra\u017cliwo\u015b\u0107\s*\u00b7\s*WACC/i, key: "rdcf_matrix", label: "Wyjaśnienie: Macierz wrażliwości" },
+  ];
+  document.querySelectorAll("h2, h3, h4, .ultra-panel-title, .pane-title, strong, span").forEach((el) => {
+    if (el.children.length > 1) return;
+    if (el.querySelector(".hq-help-btn")) return;
+    const txt = (el.textContent || "").trim();
+    if (!txt || txt.length > 90) return;
+    for (const r of rules) {
+      if (r.re.test(txt)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hq-help-btn";
+        btn.dataset.hqHelp = r.key;
+        btn.setAttribute("aria-label", r.label);
+        btn.title = r.label;
+        btn.textContent = "?";
+        btn.style.marginLeft = "6px";
+        el.appendChild(btn);
+        break;
+      }
+    }
+  });
+}
+
 function cleanPageDetails() {
   const page = (window.location.pathname.split("/").pop() || "").toLowerCase();
 
   // 1. STOCKS.HTML — polskie nazwy sektorow w tabeli + wyciszenie notatki roboczej przy EBP
   if (page === "stocks.html") {
     fixCompanyProfileCells();
+    markMissingFvRows();
+    attachValuationHelpButtons();
     document.querySelectorAll("table tbody td").forEach((td) => {
       const raw = (td.textContent || "").trim();
       const key = raw.toLowerCase();

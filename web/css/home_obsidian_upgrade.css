@@ -284,3 +284,108 @@ main.page-content > section.hero-metrics-marquee-wrap {
   font-size: 11.5px !important;
   white-space: nowrap !important;
 }
+
+/* ============================================================================
+   HOME SHOWCASE AMBIENT POLISH (v2) — subtelna aura, animowany polysk krawedzi
+   ============================================================================ */
+#splash {
+  display: none !important;
+}
+
+.reveal-step {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.hero-showcase-col {
+  position: relative;
+  z-index: 2;
+}
+
+/* Miekka obsydianowo-zlota aura za prawym oknem terminala */
+.hero-showcase-col::before {
+  content: "";
+  position: absolute;
+  inset: -18px -22px -20px -22px;
+  border-radius: 20px;
+  background:
+    radial-gradient(60% 55% at 18% 12%, rgba(201, 168, 106, 0.16) 0%, transparent 72%),
+    radial-gradient(55% 55% at 86% 88%, rgba(8, 153, 129, 0.14) 0%, transparent 74%);
+  filter: blur(22px);
+  z-index: -1;
+  pointer-events: none;
+  animation: hetmanAuraBreath 7.5s ease-in-out infinite alternate;
+}
+
+@keyframes hetmanAuraBreath {
+  0% { opacity: 0.72; transform: scale(0.985); }
+  100% { opacity: 1; transform: scale(1.015); }
+}
+
+.hero-showcase-col .hetman-showcase-tabs {
+  background: rgba(11, 13, 19, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+.hero-showcase-col .hetman-showcase-frame {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 10px !important;
+  box-shadow:
+    0 28px 72px -22px rgba(0, 0, 0, 0.92),
+    0 0 0 1px rgba(201, 168, 106, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
+}
+
+.hero-showcase-col .hetman-showcase-frame:hover {
+  transform: translateY(-2px);
+  border-color: rgba(201, 168, 106, 0.35) !important;
+}
+
+/* Animowany, cieniutki blysk na gornej krawedzi ramki (1px light sweep) */
+.hero-showcase-col .hetman-showcase-frame::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 168, 106, 0.75) 50%, transparent 100%);
+  background-size: 220% 100%;
+  animation: hetmanEdgeGlint 5.5s linear infinite;
+  z-index: 4;
+  pointer-events: none;
+}
+
+@keyframes hetmanEdgeGlint {
+  0% { background-position: 200% 0; }
+  100% { background-position: -120% 0; }
+}
+
+.hero-showcase-col .hetman-sc-dots i:first-child {
+  background: #c9a86a;
+  box-shadow: 0 0 8px rgba(201, 168, 106, 0.65);
+}
+
+.hero-showcase-col .hetman-sc-dots i:nth-child(2) {
+  background: #089981;
+}
+
+.hero-showcase-col .hetman-sc-dots i:nth-child(3) {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.hero-quick-cta a {
+  padding: 9px 14px !important;
+  font-size: 12.5px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-showcase-col::before,
+  .hero-showcase-col .hetman-showcase-frame::before {
+    animation: none !important;
+  }
+}

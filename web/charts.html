@@ -16,7 +16,8 @@
   <link rel="stylesheet" href="css/ultra_studio.css?v=6" />
   <link rel="stylesheet" href="css/charts_polish.css?v=2" />
   <link rel="stylesheet" href="css/swiss_quant.css?v=3" />
-  <link rel="stylesheet" href="css/hetman_obsidian.css?v=2" />
+  <link rel="stylesheet" href="css/hetman_obsidian.css?v=6" />
+  <link rel="stylesheet" href="css/mobile_obsidian.css?v=1" />
 </head>
 <body class="app-revealed terminal-body chart-terminal-body">
   <header class="cmd-bar chart-command-bar">
@@ -53,7 +54,8 @@
       <button id="toggle-structure" class="chart-tool-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 13l4 2 7-9M15 6h4v4"/></svg><span>Struktura</span></button>
       <button id="refresh-patterns" class="chart-tool-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 6l4 9 4-6 5 9M3 18h18"/></svg><span>Formacje</span></button>
       <button type="button" id="open-ultra-studio" class="chart-tool-button" title="Otwórz Bar Replay, Strategy Tester i Multi-Chart 3D" aria-controls="ultra-replay-strategy-studio" aria-expanded="false">Replay &amp; Backtest</button>
-        <span class="chart-toolbar-spacer"></span>
+        <details class="chart-menu chart-compare-menu"><summary class="chart-tool-button" title="Porównaj / Benchmark" aria-label="Porównaj / Benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>Porównaj</span></summary><div class="chart-menu-content"><label>Porównaj z<select id="compare-instrument"><option value="">Wybierz benchmark lub spółkę</option></select></label><button id="add-comparison" class="chart-tool-button" type="button" title="Porównaj spółkę">Dodaj porównanie</button></div></details>
+      <span class="chart-toolbar-spacer"></span>
       <label class="chart-preset-select"><span class="chart-preset-label">Układ</span><select id="chart-preset" aria-label="Presety i układ">
         <option value="clean">Czysty wykres</option>
         <option value="trend">Trend</option>
@@ -81,8 +83,6 @@
         <button class="chart-icon-button" type="button" data-draw-mode="fibonacci" title="Zniesienie Fibonacciego" aria-label="Zniesienie Fibonacciego" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M4 9h12M4 14h16M4 19h12"/></svg></button>
         <button class="chart-icon-button" type="button" data-draw-mode="measure" title="Miarka ceny i procentu" aria-label="Miarka ceny i procentu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 18 13-13 3 3L8 21zM12 11l2 2M15 8l2 2"/></svg></button>
         <button id="clear-drawings" class="chart-icon-button" type="button" title="Wyczyść rysunki" aria-label="Wyczyść rysunki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7"/></svg></button>
-        <details class="chart-menu chart-compare-menu"><summary class="chart-icon-button" title="Porównaj / Benchmark" aria-label="Porównaj / Benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary><div class="chart-menu-content"><label>Porównaj z<select id="compare-instrument"><option value="">Wybierz benchmark lub spółkę</option></select></label><button id="add-comparison" class="chart-tool-button" type="button">Dodaj porównanie</button></div></details>
-        <button id="toggle-chart-events" class="chart-icon-button" type="button" title="Raporty i wiadomości" aria-label="Wydarzenia na wykresie" aria-pressed="false">N/R</button>
       </nav>
       <div class="chart-main-column">
         <div id="chart-canvas-wrap" class="chart-canvas-wrap">
@@ -455,7 +455,6 @@ return Close.map((_, i) => (fast[i] != null && slow[i] != null) ? (fast[i] - slo
             <div class="analysis-library-actions">
               <button id="apply-indicators" class="chart-primary-button" type="button" data-library-add>Dodaj do wykresu</button>
               <button type="button" class="chart-tool-button" data-library-favorite hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Ulubione</button>
-              <button type="button" class="chart-tool-button" data-library-ask>Zapytaj Quant</button>
             </div>
             <div class="analysis-library-status" data-library-status role="status"></div>
           </aside>
@@ -469,6 +468,7 @@ return Close.map((_, i) => (fast[i] != null && slow[i] != null) ? (fast[i] - slo
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <script type="module" src="js/site_nav.js?v=16"></script>
-  <script type="module" src="js/charts.js?v=16"></script>
+  <script type="module" src="js/charts.js?v=34"></script>
+  <script src="js/mobile_ux.js?v=1"></script>
 </body>
 </html>

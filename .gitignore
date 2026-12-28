@@ -266,3 +266,8 @@ modules/hetman_macro_export.xlsx
 /my.png
 
 .hetman_server.pid
+
+# Lokalne backupy i tymczasowe skrypty robocze
+_orig_assets/
+*.bak
+_*.py

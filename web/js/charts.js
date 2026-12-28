@@ -1,7 +1,7 @@
 import { portfolioStore } from "./portfolio_store.js";
 import { mountUltraChartStudio } from "./chart_strategy_replay.js";
 import { mountUltraMultiChartStudio } from "./chart_multichart_relative.js";
-import { mountAnalysisLibrary } from "./analysis_library.js?v=3";
+import { mountAnalysisLibrary } from "./analysis_library.js?v=9";
 import { INDICATOR_CATALOG, INDICATOR_FAMILIES } from "./indicators_catalog.js?v=2";
 import { calculateIndicator } from "./chart_indicators.js?v=2";
 import {
@@ -112,7 +112,7 @@ const state = {
   computedIndicators: [],
   editingIndicator: null,
   customFormulas: [],
-  showEvents: false,
+  showEvents: true,
   drawMode: "cursor",
   drawingStart: null,
   drawings: [],
@@ -1110,6 +1110,47 @@ function mountChartLibrary() {
     },
     onAdd: (item, values) => {
       if (!item) return;
+      if (replayLibraryCallback) {
+        if (ANALYTICS_VIEW_MAP[item.id]) {
+          showStatus("Moduły 3D/Quant wymagają pełnej historii — uruchom je na głównym wykresie.", true);
+          return;
+        }
+        let replayEntry = null;
+        if (item.id === "custom-formula") {
+          const formula = $("#custom-formula")?.value?.trim();
+          const name = $("#custom-formula-name")?.value?.trim() || "Własny skrypt";
+          const placement = $("#custom-formula-placement")?.value || "panel";
+          if (!formula) {
+            showStatus("Wpisz wzór lub skrypt przed dodaniem.", true);
+            return;
+          }
+          replayEntry = {
+            uid: indicatorUid("replay-formula"),
+            id: "custom-formula",
+            title: name,
+            parameters: {},
+            visible: true,
+            formula,
+            placement,
+          };
+        } else {
+          replayEntry = makeCatalogIndicator(item.id, values);
+          if (item.formula) {
+            replayEntry.formula = item.formula;
+            replayEntry.placement = item.placement || "panel";
+          }
+        }
+        const cb = replayLibraryCallback;
+        replayLibraryCallback = null;
+        toggleIndicatorModal(false);
+        cb(replayEntry);
+        return;
+      }
+      if (ANALYTICS_VIEW_MAP[item.id]) {
+        toggleIndicatorModal(false);
+        setAnalysisView(ANALYTICS_VIEW_MAP[item.id], item.id);
+        return;
+      }
       if (item.id === "custom-formula") {
         const formula = $("#custom-formula")?.value?.trim();
         const name = $("#custom-formula-name")?.value?.trim() || "Własny skrypt";
@@ -1159,6 +1200,7 @@ function mountChartLibrary() {
 }
 
 function toggleIndicatorModal(open) {
+  if (!arguments[0]) replayLibraryCallback = null;
   const backdrop = $("#indicator-backdrop");
   if (!backdrop) return;
   const shouldOpen = Boolean(open);
@@ -1167,6 +1209,230 @@ function toggleIndicatorModal(open) {
   if (!shouldOpen) state.editingIndicator = null;
   else updateIndicatorControls();
 }
+
+
+// === HETMAN REPLAY & 3D ANALYTICS BRIDGE ===
+const ANALYTICS_VIEW_MAP = {
+  "sensitivity-3d": "sensitivity",
+  "volume-surface-3d": "profile-3d",
+  "momentum-terrain-3d": "profile-3d",
+  "market-cloud-3d": "profile-3d",
+  "arima-fan": "heatmap",
+  "monthly-heatmap": "heatmap",
+  "correlation-heatmap": "heatmap",
+};
+
+let replayLibraryCallback = null;
+
+function computeMomentumThrustSeries(bars, period = 10) {
+  if (!Array.isArray(bars) || bars.length < period + 2) return { values: [], markers: [] };
+  const atrVals = [];
+  let a = 0;
+  for (let i = 0; i < bars.length; i += 1) {
+    const pc = i > 0 ? bars[i - 1].close : bars[i].close;
+    const tr = Math.max(bars[i].high - bars[i].low, Math.abs(bars[i].high - pc), Math.abs(bars[i].low - pc));
+    a = i < 14 ? (a * i + tr) / (i + 1) : (a * 13 + tr) / 14;
+    atrVals.push(a);
+  }
+  const denomScale = Math.sqrt(Math.max(1, period));
+  const values = bars.map((b, i) => {
+    if (i < period || !atrVals[i]) return null;
+    return (b.close - bars[i - period].close) / (atrVals[i] * denomScale);
+  });
+  const markers = [];
+  for (let i = period + 1; i < bars.length; i += 1) {
+    const v = values[i];
+    const pv = values[i - 1];
+    if (!Number.isFinite(v) || !Number.isFinite(pv)) continue;
+    if (v >= 1.5 && pv < 1.5) {
+      markers.push({ time: bars[i].time, position: "belowBar", shape: "arrowUp", color: "#14b89a", text: "THRUST ↑" });
+    } else if (v <= -1.5 && pv > -1.5) {
+      markers.push({ time: bars[i].time, position: "aboveBar", shape: "arrowDown", color: "#f4506a", text: "THRUST ↓" });
+    }
+  }
+  return { values, markers };
+}
+
+function ensureMomentumThrustRendered(bars, markersOut) {
+  const mtItem = (state.catalogIndicators || []).find((x) => x.id === "momentum-thrust" && x.visible !== false);
+  if (!mtItem) return;
+  const alreadyHasPanel = (state.computedIndicators || []).some(
+    ({ item, result }) =>
+      item?.uid === mtItem.uid &&
+      result?.placement !== "overlay" &&
+      Array.isArray(result?.lines) &&
+      result.lines.some((l) => Array.isArray(l.values) && l.values.some(isFiniteNumber)),
+  );
+  if (alreadyHasPanel) return;
+  const period = Math.max(3, Math.min(60, Number(mtItem.parameters?.period) || 10));
+  const mt = computeMomentumThrustSeries(bars, period);
+  if (!mt.values.some(isFiniteNumber)) return;
+  if (Array.isArray(markersOut) && mt.markers.length) {
+    markersOut.push(...mt.markers);
+  }
+  state.computedIndicators = state.computedIndicators || [];
+  state.computedIndicators.push({
+    item: { ...mtItem, title: mtItem.title || `Momentum Thrust (${period})`, placement: "panel" },
+    result: {
+      placement: "panel",
+      lines: [
+        { name: `Thrust (${period})`, values: mt.values },
+        { name: "+1.5σ", values: bars.map(() => 1.5) },
+        { name: "-1.5σ", values: bars.map(() => -1.5) },
+      ],
+    },
+  });
+}
+
+function drawCustomVolumeProfile(canvas, series, bars) {
+  if (!canvas || !series || !Array.isArray(bars) || bars.length < 5) return;
+  const parent = canvas.parentElement;
+  if (!parent) return;
+  const w = Math.max(100, parent.clientWidth || 600);
+  const h = Math.max(120, parent.clientHeight || 360);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const b of bars) {
+    if (b.low < lo) lo = b.low;
+    if (b.high > hi) hi = b.high;
+  }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) return;
+
+  const bins = 28;
+  const step = (hi - lo) / bins;
+  const upVol = new Array(bins).fill(0);
+  const dnVol = new Array(bins).fill(0);
+  for (const b of bars) {
+    const mid = (b.high + b.low + b.close) / 3;
+    const idx = Math.max(0, Math.min(bins - 1, Math.floor((mid - lo) / step)));
+    const vol = Math.max(1, Number(b.volume) || 1);
+    if (b.close >= b.open) upVol[idx] += vol;
+    else dnVol[idx] += vol;
+  }
+  const totals = upVol.map((v, i) => v + dnVol[i]);
+  const maxV = Math.max(...totals, 1);
+  const pocIdx = totals.indexOf(maxV);
+  const maxBarW = Math.min(130, w * 0.22);
+
+  for (let i = 0; i < bins; i += 1) {
+    const pTop = lo + (i + 1) * step;
+    const pBot = lo + i * step;
+    const y1 = series.priceToCoordinate(pTop);
+    const y2 = series.priceToCoordinate(pBot);
+    if (y1 == null || y2 == null) continue;
+    const topY = Math.min(y1, y2);
+    const barH = Math.max(2, Math.abs(y2 - y1) - 1);
+    const totalW = (totals[i] / maxV) * maxBarW;
+    const upW = (upVol[i] / maxV) * maxBarW;
+    const rightX = w - 68;
+    ctx.fillStyle = i === pocIdx ? "rgba(214, 176, 106, 0.55)" : "rgba(20, 184, 154, 0.26)";
+    ctx.fillRect(rightX - totalW, topY, upW, barH);
+    ctx.fillStyle = i === pocIdx ? "rgba(214, 176, 106, 0.42)" : "rgba(244, 80, 106, 0.26)";
+    ctx.fillRect(rightX - totalW + upW, topY, Math.max(0, totalW - upW), barH);
+  }
+}
+
+function renderIndicatorsOnReplayChart({ chart, series, bars, panelHost, vpCanvas, indicators }) {
+  const createdSubCharts = [];
+  const indMarkers = [];
+  if (panelHost) panelHost.innerHTML = "";
+  if (vpCanvas) {
+    const c2d = vpCanvas.getContext("2d");
+    if (c2d) c2d.clearRect(0, 0, vpCanvas.width, vpCanvas.height);
+  }
+  if (!chart || !series || !Array.isArray(bars) || !bars.length || !Array.isArray(indicators) || !indicators.length) {
+    return { markers: indMarkers, subCharts: createdSubCharts };
+  }
+
+  const savedDisplayBars = state.displayBars;
+  const savedCatalog = state.catalogIndicators;
+  const savedComputed = state.computedIndicators;
+  const savedPanels = state.panelCharts;
+
+  try {
+    state.displayBars = bars;
+    state.catalogIndicators = indicators.filter((x) => x && x.visible !== false && !ANALYTICS_VIEW_MAP[x.id]);
+    state.computedIndicators = [];
+    state.panelCharts = [];
+
+    try {
+      const m = addCatalogOverlays(chart, series) || [];
+      if (Array.isArray(m)) indMarkers.push(...m);
+    } catch (err) {
+      console.warn("Replay addCatalogOverlays:", err);
+    }
+
+    ensureMomentumThrustRendered(bars, indMarkers);
+
+    if (panelHost) {
+      (state.computedIndicators || []).forEach(({ item, result }) => {
+        if (result?.placement === "overlay" || item?.placement === "overlay") return;
+        const lines = (result?.lines || []).filter((l) => Array.isArray(l.values) && l.values.some(isFiniteNumber));
+        if (!lines.length) return;
+        createSubPanel(
+          panelHost,
+          item.title || item.id,
+          bars,
+          lines.map((l, idx) => ({
+            name: l.name,
+            values: l.values,
+            color: SUB_PANEL_COLORS[idx % SUB_PANEL_COLORS.length],
+          })),
+        );
+      });
+    }
+
+    if (vpCanvas && state.catalogIndicators.some((x) => x.id === "volume-profile")) {
+      requestAnimationFrame(() => drawCustomVolumeProfile(vpCanvas, series, bars));
+    }
+
+    createdSubCharts.push(...(state.panelCharts || []));
+  } finally {
+    state.displayBars = savedDisplayBars;
+    state.catalogIndicators = savedCatalog;
+    state.computedIndicators = savedComputed;
+    state.panelCharts = savedPanels;
+  }
+
+  return { markers: indMarkers, subCharts: createdSubCharts };
+}
+
+window.HetmanChartBridge = {
+  openLibraryForReplay(onPicked) {
+    replayLibraryCallback = typeof onPicked === "function" ? onPicked : null;
+    toggleIndicatorModal(true);
+  },
+  getMainIndicators() {
+    return (state.catalogIndicators || [])
+      .filter((x) => x && x.visible !== false && !ANALYTICS_VIEW_MAP[x.id])
+      .map((x) => ({
+        ...x,
+        uid: `replay_${x.id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        parameters: { ...(x.parameters || {}) },
+      }));
+  },
+  makeIndicator(id, params) {
+    try {
+      const entry = makeCatalogIndicator(id, params);
+      if (entry) entry.uid = `replay_${id}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      return entry;
+    } catch (_err) {
+      return null;
+    }
+  },
+  renderIndicatorsOnReplayChart,
+  drawCustomVolumeProfile,
+};
 
 function setAnalysisView(view) {
   state.analysisView = view || "main";
@@ -1189,6 +1455,17 @@ function setAnalysisView(view) {
     if (state.analysisView === "sensitivity") renderSensitivity();
     else if (state.analysisView === "profile-3d") render3DProfiles();
     else renderHeatmapsAndForecast();
+    if (analytics) {
+      try { analytics.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_e) {}
+      setTimeout(() => {
+        window.dispatchEvent(new Event("resize"));
+        if (window.Plotly) {
+          analytics.querySelectorAll(".js-plotly-plot").forEach((el) => {
+            try { window.Plotly.Plots.resize(el); } catch (_e) {}
+          });
+        }
+      }, 150);
+    }
   }
 }
 
@@ -1220,7 +1497,11 @@ function updateWatchlistQuickView() {
     const lo = Math.min(...wBars.map((b) => b.low));
     const hi = Math.max(...wBars.map((b) => b.high));
     const pctPos = hi > lo ? Math.max(0, Math.min(100, ((last.close - lo) / (hi - lo)) * 100)) : 50;
-    if (rangeLbl) rangeLbl.textContent = `Zakres 52T · ${formatNumber(pctPos, 1)}% (${formatPrice(lo)} – ${formatPrice(hi)})`;
+    if (rangeLbl) {
+      rangeLbl.textContent = `Zakres 52T · ${formatNumber(pctPos, 1)}% (${formatPrice(lo)} – ${formatPrice(hi)})`;
+      const gEl = rangeLbl.closest(".chart-range-gauge");
+      if (gEl) gEl.style.setProperty("--range-pct", `${Math.max(0, Math.min(100, pctPos)).toFixed(1)}%`);
+    }
     if (marker) {
       marker.style.left = "50%";
       marker.style.transform = `translateX(-50%) rotate(${-90 + (pctPos * 1.8)}deg)`;
@@ -1625,6 +1906,7 @@ function createSubPanel(host, title, bars, seriesSpecs) {
     }
   }
 
+  fitHetmanChartWorkspace();
   chart.timeScale().subscribeVisibleLogicalRangeChange((r) => syncChartRanges(chart, r));
   state.panelCharts.push(chart);
 }
@@ -1640,6 +1922,232 @@ function disposeCharts() {
   state.panelCharts = [];
   state.comparisonSeries.clear();
   state.benchmarkZeroLine = null;
+}
+
+
+// === HETMAN CHARTS PRO (TV + LUXALGO NATIVE LAYER) ===
+let hetmanProSuperTrendOn = true;
+
+function computeProSuperTrend(bars, period = 10, mult = 3) {
+  const line = [];
+  const flips = [];
+  if (!Array.isArray(bars) || bars.length < period + 2) return { line, flips };
+  let atr = 0;
+  let up = 0;
+  let dn = 0;
+  let dir = 1;
+  for (let i = 0; i < bars.length; i += 1) {
+    const b = bars[i];
+    const pc = i > 0 ? bars[i - 1].close : b.close;
+    const tr = Math.max(b.high - b.low, Math.abs(b.high - pc), Math.abs(b.low - pc));
+    atr = i < period ? (atr * i + tr) / (i + 1) : (atr * (period - 1) + tr) / period;
+    const mid = (b.high + b.low) / 2;
+    const u = mid + mult * atr;
+    const d = mid - mult * atr;
+    up = i === 0 || u < up || pc > up ? u : up;
+    dn = i === 0 || d > dn || pc < dn ? d : dn;
+    const prev = dir;
+    if (dir === 1 && b.close < dn) {
+      dir = -1;
+      up = u;
+    } else if (dir === -1 && b.close > up) {
+      dir = 1;
+      dn = d;
+    }
+    if (i < period) continue;
+    line.push({ time: b.time, value: dir === 1 ? dn : up, color: dir === 1 ? "#14b89a" : "#f4506a" });
+    if (dir !== prev) {
+      flips.push({
+        time: b.time,
+        position: dir === 1 ? "belowBar" : "aboveBar",
+        shape: dir === 1 ? "arrowUp" : "arrowDown",
+        color: dir === 1 ? "#14b89a" : "#f4506a",
+        text: dir === 1 ? "TREND ↑" : "TREND ↓",
+      });
+    }
+  }
+  return { line, flips };
+}
+
+function attachHetmanProChartLayer(chart, mainSeries, bars, closeOnly) {
+  const LC = window.LightweightCharts;
+  const wrap = document.getElementById("chart-canvas-wrap");
+  if (!chart || !mainSeries || !LC || !wrap || !Array.isArray(bars) || !bars.length) return;
+
+  // 1. Spokojny motyw TV / Obsidian + marginesy pod wolumen
+  try {
+    chart.applyOptions({
+      layout: {
+        background: { color: "#0b0e14" },
+        textColor: "#8b93a7",
+        fontFamily: "Inter, system-ui, sans-serif",
+        fontSize: 12,
+      },
+      grid: {
+        vertLines: { color: "rgba(255, 255, 255, 0.035)" },
+        horzLines: { color: "rgba(255, 255, 255, 0.035)" },
+      },
+      rightPriceScale: {
+        borderVisible: false,
+        scaleMargins: { top: 0.10, bottom: closeOnly ? 0.08 : 0.22 },
+      },
+      timeScale: {
+        borderVisible: false,
+        rightOffset: 8,
+        minBarSpacing: 2,
+      },
+      crosshair: {
+        mode: LC.CrosshairMode?.Normal ?? 0,
+        vertLine: { color: "#596277", style: 3, labelBackgroundColor: "#1f2533" },
+        horzLine: { color: "#596277", style: 3, labelBackgroundColor: "#1f2533" },
+      },
+    });
+  } catch (_err) {}
+
+  // 2. Wbudowany polprzezroczysty wolumen na dolnych 18% glownego wykresu
+  const hasVol = !closeOnly && bars.some((b) => Number(b.volume) > 0);
+  if (hasVol && LC.HistogramSeries) {
+    try {
+      const volSeries = chart.addSeries(LC.HistogramSeries, {
+        priceScaleId: "hetman-vol",
+        priceFormat: { type: "volume" },
+        lastValueVisible: false,
+        priceLineVisible: false,
+      });
+      volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+      volSeries.setData(
+        bars.map((b) => ({
+          time: b.time,
+          value: Number(b.volume) || 0,
+          color: b.close >= b.open ? "rgba(20, 184, 154, 0.30)" : "rgba(244, 80, 106, 0.30)",
+        })),
+      );
+    } catch (_err) {}
+  }
+
+  // 3. LuxAlgo SuperTrend (10x3) ze strzalkami zwrotu trendu (1-klik w HUD)
+  let stSeries = null;
+  let stMarkers = null;
+  const stData = !closeOnly ? computeProSuperTrend(bars, 10, 3) : { line: [], flips: [] };
+  if (!closeOnly && LC.LineSeries && stData.line.length) {
+    try {
+      stSeries = chart.addSeries(LC.LineSeries, {
+        lineWidth: 2,
+        lastValueVisible: false,
+        priceLineVisible: false,
+        crosshairMarkerVisible: false,
+        visible: hetmanProSuperTrendOn,
+      });
+      stSeries.setData(stData.line);
+      if (typeof LC.createSeriesMarkers === "function") {
+        stMarkers = LC.createSeriesMarkers(stSeries, hetmanProSuperTrendOn ? stData.flips : []);
+      }
+    } catch (_err) {}
+  }
+
+  // 4. HUD w lewym gornym rogu (Nazwa · Interwal · Data EOD + zywe OHLCV pod kursorem + przycisk Trend)
+  let hud = document.getElementById("hp-chart-hud");
+  if (!hud) {
+    hud = document.createElement("div");
+    hud.id = "hp-chart-hud";
+    hud.className = "hp-legend";
+    wrap.appendChild(hud);
+  }
+
+  const byTime = new Map(bars.map((b, idx) => [String(b.time), idx]));
+  const nf = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const vf = new Intl.NumberFormat("pl-PL", { notation: "compact", maximumFractionDigits: 2 });
+  const lastDate = String(bars.at(-1)?.time || "—");
+
+  const paintHud = (bar) => {
+    const b = bar || bars.at(-1);
+    if (!b) return;
+    const idx = byTime.get(String(b.time));
+    const prev = idx != null && idx > 0 ? bars[idx - 1].close : b.open;
+    const chg = prev ? ((b.close / prev) - 1) * 100 : 0;
+    const cls = chg >= 0 ? "is-up" : "is-down";
+    const nameTxt =
+      document.getElementById("instrument-name")?.textContent?.trim() ||
+      document.getElementById("instrument-ticker")?.textContent?.trim() ||
+      "GPW";
+    const tickerTxt = document.getElementById("instrument-ticker")?.textContent?.trim() || "";
+    const ivTxt = document.querySelector("[data-interval].is-active")?.textContent?.trim() || "1D";
+    const vol = idx != null ? bars[idx]?.volume : b.volume;
+    const titleLabel = tickerTxt && !nameTxt.includes(tickerTxt) ? `${nameTxt} (${tickerTxt})` : nameTxt;
+    const ohlcHtml = closeOnly
+      ? `<span>C <b class="${cls}">${nf.format(b.close)}</b></span>`
+      : `<span>O <b class="${cls}">${nf.format(b.open)}</b></span>`
+        + `<span>H <b class="${cls}">${nf.format(b.high)}</b></span>`
+        + `<span>L <b class="${cls}">${nf.format(b.low)}</b></span>`
+        + `<span>C <b class="${cls}">${nf.format(b.close)}</b></span>`;
+
+    hud.innerHTML =
+      `<div class="hp-hud-row">`
+      + `<strong class="hp-hud-name">${titleLabel}</strong>`
+      + `<span class="hp-hud-meta">${ivTxt} · GPW · EOD ${lastDate}</span>`
+      + (stSeries
+        ? `<button type="button" id="hp-trend-toggle" class="hp-trend-btn ${hetmanProSuperTrendOn ? "is-on" : ""}" aria-pressed="${hetmanProSuperTrendOn}" title="Nakładka trendu SuperTrend (10×3) — nie stanowi sygnału inwestycyjnego">Trend 10×3</button>`
+        : "")
+      + `</div>`
+      + `<div class="hp-hud-ohlc">`
+      + ohlcHtml
+      + `<span class="hp-hud-chg ${cls}">${chg >= 0 ? "+" : ""}${nf.format(chg)}%</span>`
+      + (vol != null && Number(vol) > 0 ? `<span class="hp-hud-vol">Wol. <b>${vf.format(vol)}</b></span>` : "")
+      + `</div>`;
+
+    const tBtn = hud.querySelector("#hp-trend-toggle");
+    if (tBtn && stSeries) {
+      tBtn.onclick = () => {
+        hetmanProSuperTrendOn = !hetmanProSuperTrendOn;
+        stSeries.applyOptions({ visible: hetmanProSuperTrendOn });
+        if (stMarkers) stMarkers.setMarkers(hetmanProSuperTrendOn ? stData.flips : []);
+        paintHud(b);
+      };
+    }
+  };
+
+  paintHud(bars.at(-1));
+  try {
+    chart.subscribeCrosshairMove((param) => {
+      if (!param || !param.time) {
+        paintHud(bars.at(-1));
+        return;
+      }
+      const idx = byTime.get(String(param.time));
+      paintHud(idx != null ? bars[idx] : bars.at(-1));
+    });
+  } catch (_err) {}
+}
+
+function fitHetmanChartWorkspace() {
+  const ws = document.getElementById("chart-workspace");
+  const wrap = document.getElementById("chart-canvas-wrap");
+  if (!ws || !wrap) return;
+  if (window.innerWidth < 960) {
+    ws.style.removeProperty("height");
+    ws.style.removeProperty("min-height");
+    wrap.style.removeProperty("height");
+    wrap.style.removeProperty("min-height");
+    return;
+  }
+  const top = ws.getBoundingClientRect().top;
+  const avail = Math.max(480, Math.floor(window.innerHeight - top - 6));
+  const panelsCount = document.querySelectorAll("#indicator-panels > *").length;
+  const attrH = document.getElementById("chart-attribution")?.offsetHeight || 26;
+  ws.style.minHeight = `${avail}px`;
+  ws.style.height = panelsCount > 0 ? "auto" : `${avail}px`;
+  const mainH = panelsCount > 0 ? Math.max(380, avail - 190) : Math.max(420, avail - attrH - 2);
+  wrap.style.height = `${mainH}px`;
+  wrap.style.minHeight = `${mainH}px`;
+}
+
+if (typeof window !== "undefined" && !window.__hetmanChartFitBound) {
+  window.__hetmanChartFitBound = true;
+  window.addEventListener("resize", fitHetmanChartWorkspace, { passive: true });
+  window.addEventListener("load", () => {
+    fitHetmanChartWorkspace();
+    setTimeout(fitHetmanChartWorkspace, 350);
+  });
 }
 
 function renderEngine() {
@@ -1664,6 +2172,7 @@ function renderEngine() {
   const height = Math.max(360, host.clientHeight || 480);
 
   const chart = createChart(host, {
+    autoSize: true,
     width,
     height,
     layout: { background: { color: "#090b0f" }, textColor: "#9aa4b5", fontFamily: "'JetBrains Mono', monospace", fontSize: 11 },
@@ -1689,9 +2198,9 @@ function renderEngine() {
   } else {
     const candleBars = type === "heikin" ? calcHeikinAshi(bars) : bars;
     series = chart.addSeries(CandlestickSeries, {
-      upColor: "#00c087", downColor: "#f23645",
-      borderUpColor: "#00c087", borderDownColor: "#f23645",
-      wickUpColor: "#00c087", wickDownColor: "#f23645",
+      upColor: "#14b89a", downColor: "#f4506a",
+      wickUpColor: "#14b89a", wickDownColor: "#f4506a",
+      borderVisible: false,
     });
     series.setData(candleBars.map((b) => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close })));
   }
@@ -1700,6 +2209,9 @@ function renderEngine() {
   try { addPriceOverlays(chart, series); } catch (e) { console.warn("addPriceOverlays:", e); }
   let markers = [];
   try { markers = addCatalogOverlays(chart, series) || []; } catch (e) { console.warn("addCatalogOverlays:", e); }
+  try { ensureMomentumThrustRendered(bars, markers); } catch (e) { console.warn("MomentumThrust:", e); }
+  fitHetmanChartWorkspace();
+  attachHetmanProChartLayer(chart, series, bars, closeOnly);
   if (markers.length) {
     if (typeof window.LightweightCharts.createSeriesMarkers === "function") {
       window.LightweightCharts.createSeriesMarkers(series, markers);

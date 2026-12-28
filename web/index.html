@@ -18,30 +18,11 @@
   <link rel="stylesheet" href="assets/styles.css?v=49" />
   <link rel="stylesheet" href="css/home_polish.css?v=3" />
   <link rel="stylesheet" href="css/swiss_quant.css?v=1" />
-  <link rel="stylesheet" href="css/hetman_obsidian.css?v=2" />
-  <link rel="stylesheet" href="css/home_obsidian_upgrade.css?v=1" />
+  <link rel="stylesheet" href="css/hetman_obsidian.css?v=6" />
+  <link rel="stylesheet" href="css/home_obsidian_upgrade.css?v=2" />
+  <link rel="stylesheet" href="css/mobile_obsidian.css?v=1" />
 </head>
-<body>
-  <!-- INTRO: HETMAN -> Orzel fizycznie pozera logo i odslania strone -->
-  <script>if(location.search.includes("intro=1")){try{for(const k of Object.keys(sessionStorage)){if(/splash|intro|hetman/i.test(k))sessionStorage.removeItem(k);}}catch(_e){}}</script>
-  <div id="splash" class="splash" aria-hidden="true">
-    <div class="splash-wipe-layer">
-      <div class="splash-inner">
-        <svg class="splash-logo" viewBox="0 0 686 84" fill="none" role="img" aria-label="HETMAN">
-          <g class="letter"><path d="M0 0H18V33H70V0H88V84H70V51H18V84H0V0Z"/></g>
-          <g class="letter"><path d="M108 0H202L192 17H126V33H186L178 50H126V67H192L182 84H108V0Z"/></g>
-          <g class="letter"><path d="M216 0H320L311 17H277V84H259V17H225L216 0Z"/></g>
-          <g class="letter"><path d="M338 0H358L395 44L432 0H452V84H434V28L395 72L356 28V84H338V0Z"/></g>
-          <g class="letter"><path d="M511 0H531L572 84H551L521 22L491 84H470L511 0Z"/></g>
-          <g class="letter"><path d="M590 0H610L668 58V0H686V84H666L608 26V84H590V0Z"/></g>
-        </svg>
-      </div>
-    </div>
-
-    <div class="eagle-hunter" aria-hidden="true">
-      <img src="assets/eagle_swoop_alpha.webp" alt="" class="eagle-hunter-img" width="612" height="437" decoding="async" />
-    </div>
-  </div>
+<body class="app-revealed">
 
   <!-- Zywe tlo telemetrii -->
   <canvas id="telemetry-canvas" class="telemetry-canvas" aria-hidden="true"></canvas>
@@ -98,16 +79,10 @@
             <a href="charts.html?ticker=PKN" class="hero-cta-ivory">Otwórz Wykresy</a>
             <a href="stocks.html" class="hero-cta-ghost">Skaner 139 spółek</a>
             <a href="portfolio.html" class="hero-cta-ghost">Budowa portfela</a>
-            <a href="?intro=1" class="hero-cta-ghost" title="Odtwórz animację orła">Intro</a>
           </div>
         </div>
 
         <div id="podglad-terminala" class="hero-showcase-col hetman-showcase reveal-step" style="--step: 4" aria-label="Podgląd modułów terminala HETMAN">
-          <div class="hero-showcase-top">
-            <h2 class="hero-showcase-title">Wszystko w jednym oknie przeglądarki.</h2>
-            
-          </div>
-
           <div class="hetman-showcase-tabs" role="tablist" aria-label="Wybierz podgląd modułu">
             <button type="button" class="hetman-sc-tab is-active" role="tab" aria-selected="true"
               data-sc-key="charts" data-sc-url="hetman / charts.html · PKN 1D" data-sc-href="charts.html"
@@ -479,7 +454,6 @@
       <div class="container footer-inner">
         <div class="footer-top">
           <span class="footer-mono">Hetman · Licencja MIT</span>
-          <button id="replay-intro" class="replay-btn" type="button">Odtwórz intro</button>
         </div>
         <p class="disclaimer">
           Projekt prywatny, całkowicie darmowy i tworzony w celach edukacyjnych oraz analitycznych.
@@ -495,5 +469,6 @@
 
   <footer class="swq-legal-footer"><span>HETMAN · Narzędzie badawczo-edukacyjne dla rynku GPW · Dane zapisywane lokalnie w przeglądarce</span><a href="prawne.html">Informacja prawna i prywatność</a></footer>
   <script type="module" src="js/home_showcase.js?v=2"></script>
+  <script src="js/mobile_ux.js?v=1"></script>
 </body>
 </html>
