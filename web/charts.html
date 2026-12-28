@@ -3,14 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wykresy — HETMAN</title>
+    <meta name="description" content="Wykresy terminalowe GPW z ponad 100 wskaźnikami, Bar Replay, Strategy Testerem i analizą par relatywnych 3D." />
+  <meta property="og:title" content="Wykresy — HETMAN" />
+  <meta property="og:description" content="Wykresy terminalowe GPW z ponad 100 wskaźnikami, Bar Replay, Strategy Testerem i analizą par relatywnych 3D." />
+  <meta property="og:type" content="website" />
+<title>Wykresy — HETMAN</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=27" />
-  <link rel="stylesheet" href="css/ultra_studio.css?v=5" />
+  <link rel="stylesheet" href="assets/styles.css?v=49" />
+  <link rel="stylesheet" href="css/ultra_studio.css?v=6" />
   <link rel="stylesheet" href="css/charts_polish.css?v=1" />
+  <link rel="stylesheet" href="css/swiss_quant.css?v=1" />
 </head>
 <body class="app-revealed terminal-body chart-terminal-body">
   <header class="cmd-bar chart-command-bar">
@@ -31,7 +36,7 @@
         <div id="instrument-search-popup" class="chart-search-popup" hidden>
           <label class="chart-group-select">Rynek<select id="instrument-group"><option value="all">Wszystkie instrumenty</option><option value="stocks">Akcje GPW</option><option value="etfs">ETF</option><option value="indices">Indeksy</option></select></label>
           <label class="chart-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="instrument-search" type="search" autocomplete="off" placeholder="Ticker lub nazwa…" aria-label="Wyszukaj instrument" /></label>
-          <div class="chart-picker-meta"><span id="instrument-avatar" class="chart-instrument-avatar"></span><span id="instrument-name"></span><small id="instrument-source"></small><button id="instrument-favorite" class="chart-icon-button" type="button" aria-label="Dodaj do ulubionych">☆</button></div>
+          <div class="chart-picker-meta"><span id="instrument-avatar" class="chart-instrument-avatar"></span><span id="instrument-name"></span><small id="instrument-source"></small><button id="instrument-favorite" class="chart-icon-button" type="button" aria-label="Dodaj do ulubionych"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button></div>
           <div id="instrument-results" class="chart-instrument-results" role="listbox" aria-label="Wyniki wyszukiwania" hidden></div>
         </div>
       </div>
@@ -48,7 +53,7 @@
       <button id="refresh-patterns" class="chart-tool-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 6l4 9 4-6 5 9M3 18h18"/></svg><span>Formacje</span></button>
       <button type="button" id="open-ultra-studio" class="chart-tool-button" title="Otwórz Bar Replay, Strategy Tester i Multi-Chart 3D" aria-controls="ultra-replay-strategy-studio" aria-expanded="false">Replay &amp; Backtest</button>
         <span class="chart-toolbar-spacer"></span>
-      <label class="chart-preset-select"><span class="chart-preset-label">Workspace</span><select id="chart-preset" aria-label="Presety i workspace">
+      <label class="chart-preset-select"><span class="chart-preset-label">Układ</span><select id="chart-preset" aria-label="Presety i układ">
         <option value="clean">Czysty wykres</option>
         <option value="trend">Trend</option>
         <option value="momentum">Momentum</option>
@@ -60,7 +65,7 @@
         <option value="profile">Profil Wolumenu + S/R</option>
         <option value="patterns">Detektor Formacji</option>
       </select></label>
-      <button id="save-chart-preset" class="chart-icon-button" type="button" title="Zapisz workspace" aria-label="Zapisz workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM7 3v6h9V3M7 21v-8h10v8"/></svg></button>
+      <button id="save-chart-preset" class="chart-icon-button" type="button" title="Zapisz układ" aria-label="Zapisz układ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM7 3v6h9V3M7 21v-8h10v8"/></svg></button>
       <button id="delete-chart-preset" class="chart-icon-button" type="button" disabled title="Usuń wybrany własny preset" aria-label="Usuń wybrany własny preset">×</button>
       <button id="chart-fullscreen" class="chart-icon-button" type="button" aria-label="Pełny ekran" title="Pełny ekran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <button id="watchlist-toggle" class="chart-icon-button" type="button" aria-expanded="true" aria-controls="chart-watchlist" title="Watchlista" aria-label="Watchlista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 3v18"/></svg></button>
@@ -235,10 +240,10 @@
             <label for="replay-comm">Prowizja (%)</label>
             <input type="number" id="replay-comm" min="0" max="2" step="0.01" value="0.19" />
           </div>
-          <button type="button" id="replay-reset-btn" class="ultra-btn">Reset</button>
+          <button type="button" id="replay-reset-btn" class="ultra-btn">Resetuj</button>
           <button type="button" id="replay-step1-btn" class="ultra-btn ultra-btn-primary">+1 świeca</button>
           <button type="button" id="replay-step5-btn" class="ultra-btn">+5 świec</button>
-          <button type="button" id="replay-play-btn" class="ultra-btn">Play</button>
+          <button type="button" id="replay-play-btn" class="ultra-btn">Start</button>
           <button type="button" id="replay-buy-btn" class="ultra-btn ultra-btn-long">LONG</button>
           <button type="button" id="replay-sell-btn" class="ultra-btn ultra-btn-short">SHORT</button>
           <button type="button" id="replay-close-btn" class="ultra-btn ultra-btn-close">Zamknij</button>
@@ -468,7 +473,7 @@ return Close.map((_, i) => (fast[i] != null && slow[i] != null) ? (fast[i] - slo
             </div>
             <div class="analysis-library-actions">
               <button id="apply-indicators" class="chart-primary-button" type="button" data-library-add>Dodaj do wykresu</button>
-              <button type="button" class="chart-tool-button" data-library-favorite hidden>☆ Ulubione</button>
+              <button type="button" class="chart-tool-button" data-library-favorite hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="vertical-align:-2px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Ulubione</button>
               <button type="button" class="chart-tool-button" data-library-ask>Zapytaj Quant</button>
             </div>
             <div class="analysis-library-status" data-library-status role="status"></div>

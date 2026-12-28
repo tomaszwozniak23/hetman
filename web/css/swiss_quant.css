@@ -1,0 +1,272 @@
+/* ============================================================================
+   HETMAN · Swiss Quant Terminal Design System (v1)
+   Zero AI slopu: 3 matowe warstwy czerni, linie 1px, 4px/2px, tabular-nums,
+   kolor zarezerwowany wylacznie dla danych rynkowych.
+   ============================================================================ */
+
+:root {
+  --bg: #000000;
+  --surface: #0c0d10;
+  --surface-2: #121418;
+  --line: #22262e;
+  --line-strong: #343a46;
+  --text: #f4f6f9;
+  --text-muted: #aeb4bf;
+  --text-dim: #858c98;
+  --pos: #089981;
+  --neg: #f23645;
+  --warn: #d6a84a;
+  --ultra-accent: #089981;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Globalna dyscyplina liczbowa (zero skaczacych kolumn) */
+table,
+th,
+td,
+.kpi,
+.val,
+.value,
+.num,
+.price,
+.quote,
+.ultra-kpi-value,
+.rep-kpi .val,
+.cmd-module,
+[class*="mono"],
+code {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ostre, techniczne krawedzie na kartach, panelach, przyciskach i etykietach */
+button,
+input,
+select,
+textarea,
+.btn-term,
+.btn-term-solid,
+.ultra-btn,
+.ultra-link-pill,
+.chart-tool-button,
+.chart-icon-button,
+.chart-segment,
+.chart-symbol-button,
+.cmd-tab,
+.cmd-util {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.ultra-studio,
+.ultra-panel,
+.ultra-kpi-card,
+.profiler-card,
+.academy-course-card,
+.academy-syllabus-section,
+.wl-controls,
+.wl-regime-card,
+.wl-kpi,
+.wl-hero-card,
+.wl-hero,
+.wl-table-card,
+.wl-side-card,
+.company-insight-card,
+.company-profile-card,
+.company-rail-card,
+.stocks-data-panel,
+.stocks-chart-panel,
+.stocks-lab-panel,
+.calendar-panel,
+.calendar-card {
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* === CHARTS.HTML — płaski, chirurgiczny terminal algo-tradera === */
+body.chart-terminal-body #chart-toolbar,
+body.chart-terminal-body .chart-topbar,
+body.chart-terminal-body .chart-draw-tools,
+body.chart-terminal-body .chart-watchlist,
+body.chart-terminal-body .chart-search-popup,
+body.chart-terminal-body .chart-menu > div {
+  background: #0c0d10 !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: #22262e !important;
+}
+
+body.chart-terminal-body .chart-tool-button,
+body.chart-terminal-body .chart-icon-button,
+body.chart-terminal-body .chart-segment {
+  background: #121418 !important;
+  background-image: none !important;
+  border: 1px solid #22262e !important;
+  color: #aeb4bf !important;
+  box-shadow: none !important;
+}
+
+body.chart-terminal-body .chart-tool-button:hover,
+body.chart-terminal-body .chart-icon-button:hover,
+body.chart-terminal-body .chart-segment:hover {
+  border-color: #454d5a !important;
+  color: #f4f6f9 !important;
+}
+
+body.chart-terminal-body .chart-segment.is-active,
+body.chart-terminal-body .chart-icon-button.is-active,
+body.chart-terminal-body .chart-tool-button[aria-pressed="true"],
+body.chart-terminal-body .chart-primary-button {
+  background: #f4f6f9 !important;
+  background-image: none !important;
+  border-color: #f4f6f9 !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+body.chart-terminal-body #chart-toolbar #open-ultra-studio {
+  background: rgba(8, 153, 129, 0.12) !important;
+  border: 1px solid rgba(8, 153, 129, 0.55) !important;
+  color: #089981 !important;
+}
+
+body.chart-terminal-body #chart-toolbar #open-ultra-studio:hover,
+body.chart-terminal-body #chart-toolbar #open-ultra-studio[aria-expanded="true"] {
+  background: rgba(8, 153, 129, 0.22) !important;
+  border-color: #089981 !important;
+  color: #f4f6f9 !important;
+}
+
+body.chart-terminal-body .chart-watchlist-items .is-active,
+body.chart-terminal-body .chart-active-indicators span,
+body.chart-terminal-body .chart-comparison-chips span,
+body.chart-terminal-body .chart-pattern-badge {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+/* === WATCHLIST.HTML — koniec ze 108 pigulkami 999px === */
+body.watchlist-page [class*="pill"],
+body.watchlist-page [class*="badge"],
+body.watchlist-page [class*="tag"],
+body.watchlist-page [class*="chip"],
+body.watchlist-page .wl-pill-meta,
+body.watchlist-page .wl-pill-edu,
+body.watchlist-page .wl-verdict,
+body.watchlist-page .wl-status,
+body.watchlist-page .wl-row-badge {
+  border-radius: 2px !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+
+body.watchlist-page span,
+body.watchlist-page a,
+body.watchlist-page div {
+  box-shadow: none !important;
+}
+
+/* === FORUM.HTML — eliminacja 1889 gradientow i 3781 pigulek 999px === */
+body.forum-page *,
+body[class*="forum"] *,
+main[class*="forum"] * {
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.forum-page article,
+body.forum-page section,
+body.forum-page [class*="card"],
+body.forum-page [class*="post"],
+body.forum-page [class*="thread"],
+body.forum-page [class*="item"] {
+  border-radius: 4px !important;
+}
+
+body.forum-page [class*="pill"],
+body.forum-page [class*="badge"],
+body.forum-page [class*="tag"],
+body.forum-page [class*="chip"],
+body.forum-page [class*="avatar"],
+body.forum-page [class*="cat"],
+body.forum-page [class*="label"],
+body.forum-page [class*="meta"] span,
+body.forum-page span[style*="border-radius"],
+body.forum-page div[style*="border-radius"] {
+  border-radius: 2px !important;
+}
+
+/* === PORTFOLIO.HTML — czyste badge zamiast 15 pigulek === */
+body.portfolio-page [class*="pill"],
+body.portfolio-page [class*="badge"],
+body.portfolio-page [class*="chip"],
+body.portfolio-page [class*="tag"] {
+  border-radius: 2px !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* === INDEX.HTML — ostra geometria hero & sekcji bez ruszania animacji paska zakresu === */
+body:not(.terminal-body) .module-card,
+body:not(.terminal-body) .feature-card,
+body:not(.terminal-body) .hero-card,
+body:not(.terminal-body) .knowledge-card,
+body:not(.terminal-body) .why-card,
+body:not(.terminal-body) .bento-card,
+body:not(.terminal-body) main section > div > article,
+body:not(.terminal-body) main section > div > a {
+  border-radius: 4px !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* Dyskretna stopka prawna */
+.swq-legal-footer {
+  max-width: 1400px;
+  margin: 36px auto 0;
+  padding: 16px 24px 28px;
+  border-top: 1px solid #22262e;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #858c98;
+}
+
+.swq-legal-footer a {
+  color: #aeb4bf;
+  text-decoration: none;
+  border-bottom: 1px solid #343a46;
+}
+
+.swq-legal-footer a:hover {
+  color: #089981;
+  border-color: #089981;
+}
+
+/* === CALENDAR.HTML — bez poswiat i gradientow === */
+body[class*="calendar"] *,
+main[class*="calendar"] * {
+  box-shadow: none !important;
+}
+
+/* === Drukowanie raportow A4 pozostaje nienaruszone === */
+@media print {
+  .swq-legal-footer {
+    display: none !important;
+  }
+}

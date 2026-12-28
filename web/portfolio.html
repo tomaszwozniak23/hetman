@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfel &amp; Backtesting — HETMAN</title>
+    <meta name="description" content="Laboratorium portfela i backtesting: optymalizacja wag, korelacje, obsunięcia kapitału i symulacje ryzyka." />
+  <meta property="og:title" content="Portfel &amp; Backtesting — HETMAN" />
+  <meta property="og:description" content="Laboratorium portfela i backtesting: optymalizacja wag, korelacje, obsunięcia kapitału i symulacje ryzyka." />
+  <meta property="og:type" content="website" />
+<title>Portfel &amp; Backtesting — HETMAN</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/styles.css?v=43" />
+  <link rel="stylesheet" href="assets/styles.css?v=49" />
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="css/swiss_quant.css?v=1" />
 </head>
-<body class="app-revealed terminal-body">
+<body class="app-revealed terminal-body portfolio-page">
   <header class="cmd-bar">
     <div class="cmd-left">
       <a href="index.html" class="cmd-brand" aria-label="Hetman"><img src="assets/hetman-logo.svg" alt="HETMAN" class="cmd-logo" /></a>
@@ -35,7 +40,7 @@
   <main class="term-workspace pf-workspace">
     <section id="pf-tab-build" class="term-view is-active" data-tab-panel="build">
       <div class="pf-page-head">
-        <div><p class="pf-eyebrow">Portfolio lab</p><h1>Budowa portfela</h1><p class="text-muted">Wagi, koszty i optymalizacja oparte na lokalnych szeregach cenowych.</p></div>
+        <div><p class="pf-eyebrow">Laboratorium portfela</p><h1>Budowa portfela</h1><p class="text-muted">Wagi, koszty i optymalizacja oparte na lokalnych szeregach cenowych.</p></div>
         <div class="pf-head-actions">
           <label class="pf-inline-field">Aktywny portfel<select id="pf-select"></select></label>
           <button id="pf-new" class="btn-term-solid" type="button">+ Nowy portfel</button>
@@ -96,7 +101,7 @@
     </section>
 
     <section id="pf-tab-backtest" class="term-view" data-tab-panel="backtest">
-      <div class="pf-page-head"><div><p class="pf-eyebrow">Historical simulation · Portfolio Visualizer 1:1 &amp; Monte Carlo</p><h1>Backtest, benchmarki i Monte Carlo</h1><p class="text-muted">Model uwzględnia prowizje, TER, koszt pozycji SHORT, opcjonalny podatek Belki oraz polską inflację CPI (GUS).</p></div><div class="pf-head-actions"><button id="pf-run-backtest" class="btn-term-solid" type="button">Uruchom backtest</button><span id="pf-engine-status" class="text-muted"></span></div></div>
+      <div class="pf-page-head"><div><p class="pf-swq-muted-cap">Historical simulation · Portfolio Visualizer 1:1 &amp; Monte Carlo</p><h1>Backtest, benchmarki i Monte Carlo</h1><p class="text-muted">Model uwzględnia prowizje, TER, koszt pozycji SHORT, opcjonalny podatek Belki oraz polską inflację CPI (GUS).</p></div><div class="pf-head-actions"><button id="pf-run-backtest" class="btn-term-solid" type="button">Uruchom backtest</button><span id="pf-engine-status" class="text-muted"></span></div></div>
       <div id="pf-kpis" class="term-kpi-strip pf-kpi-strip"></div>
       <div id="pf-pv-suite" class="pv-suite"></div>
       <div class="term-pane"><div class="pane-bar"><span class="pane-title">Porównanie portfela z indeksami GPW</span><div><button id="pf-export-csv" class="btn-term" type="button">CSV (PL)</button><button id="pf-export-xlsx" class="btn-term" type="button">XLSX</button></div></div><div class="term-table-wrap"><table class="term-table pf-table"><thead><tr><th>Benchmark</th><th class="num">Zwrot</th><th class="num">CAGR</th><th class="num">Zmienność</th><th class="num">Sharpe</th><th class="num">Max DD</th><th class="num">Beta</th><th class="num">Alfa</th></tr></thead><tbody id="pf-benchmark-table"></tbody></table></div></div>
@@ -104,7 +109,7 @@
     </section>
 
     <section id="pf-tab-risk" class="term-view" data-tab-panel="risk">
-      <div class="pf-page-head"><div><p class="pf-eyebrow">Portfolio audit</p><h1>Ocena, ryzyko i dywersyfikacja</h1><p class="text-muted">Wnioski wynikają z policzonych metryk portfela, bez automatycznych rekomendacji.</p></div><button class="btn-term" data-jump-backtest type="button">Uruchom / odśwież backtest</button></div>
+      <div class="pf-page-head"><div><p class="pf-swq-muted-cap">Portfolio audit</p><h1>Ocena, ryzyko i dywersyfikacja</h1><p class="text-muted">Wnioski wynikają z policzonych metryk portfela, bez automatycznych rekomendacji.</p></div><button class="btn-term" data-jump-backtest type="button">Uruchom / odśwież backtest</button></div>
       <div id="pf-audit-header" class="pf-audit-header"></div>
       <div class="pf-strength-risk-grid"><section class="term-pane pf-strengths"><div class="pane-bar"><span class="pane-title">Mocne strony</span></div><ul id="pf-strengths"></ul></section><section class="term-pane pf-risks"><div class="pane-bar"><span class="pane-title">Ryzyka i słabe punkty</span></div><ul id="pf-risks"></ul></section></div>
       <div class="term-pane"><div class="pane-bar"><span class="pane-title">Macierz korelacji</span></div><div id="pf-correlation-chart" class="pf-chart pf-heatmap-chart"></div></div>
@@ -112,7 +117,7 @@
     </section>
 
     <section id="pf-tab-favorites" class="term-view" data-tab-panel="favorites">
-      <div class="pf-page-head"><div><p class="pf-eyebrow">Watchlist</p><h1>Ulubione i ETF-y</h1><p class="text-muted">Wspólna lista obserwowanych instrumentów oraz dostępne szeregi ETF-ów z lokalnej bazy.</p></div></div>
+      <div class="pf-page-head"><div><p class="pf-swq-muted-cap">Watchlist</p><h1>Ulubione i ETF-y</h1><p class="text-muted">Wspólna lista obserwowanych instrumentów oraz dostępne szeregi ETF-ów z lokalnej bazy.</p></div></div>
       <div class="term-pane"><div class="pane-bar"><span class="pane-title">Moje Ulubione</span></div><div id="pf-favorites" class="pf-favorites-grid"></div></div>
       <div class="term-pane"><div class="pane-bar"><span class="pane-title">ETF-y z bazy</span></div><div class="term-table-wrap"><table class="term-table pf-table"><thead><tr><th>ETF</th><th class="num">Kurs</th><th class="num">1D</th><th class="num">1M</th><th class="num">3M</th><th class="num">1Y</th><th class="num">Śr. obrót 20D</th><th>Akcje</th></tr></thead><tbody id="pf-etfs"></tbody></table></div></div>
     </section>
