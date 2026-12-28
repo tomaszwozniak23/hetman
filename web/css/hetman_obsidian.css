@@ -1511,3 +1511,208 @@ body.chart-terminal-body .chart-watchlist-stats dd {
   border-top: 1px solid rgba(214, 176, 106, 0.35) !important;
   min-height: 440px !important;
 }
+
+/* ============================================================================
+   CHARTS FULL-HEIGHT + 3D MODAL OVERLAY (v7)
+   ============================================================================ */
+@media (min-width: 961px) {
+  body.chart-terminal-body #chart-workspace {
+    overflow: hidden !important;
+  }
+
+  body.chart-terminal-body .chart-main-column {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Kluczowa naprawa: wykres ZAWSZE wypelnia 100% wolnej wysokosci nad stopka */
+  body.chart-terminal-body #chart-canvas-wrap {
+    flex: 1 1 0 !important;
+    height: auto !important;
+    min-height: 360px !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  body.chart-terminal-body #indicator-panels:not(:empty) {
+    flex: 0 0 auto !important;
+    max-height: 44% !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* Schowaj dolny pasek #chart-events gdy nie ma aktywnych kliknietych zdarzen */
+body.chart-terminal-body #chart-events {
+  display: none !important;
+}
+
+/* Pelnoekranowy, czytelny modal dla narzedzi 3D & Quant (#chart-analytics) */
+body.analytics-modal-open {
+  overflow: hidden !important;
+}
+
+#chart-analytics:not([hidden]) {
+  position: fixed !important;
+  inset: 54px 22px 22px 22px !important;
+  z-index: 120 !important;
+  margin: 0 !important;
+  padding: 20px 24px 32px !important;
+  overflow-y: auto !important;
+  background: #0b0e14 !important;
+  border: 1px solid rgba(214, 176, 106, 0.42) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 0 100vmax rgba(4, 6, 10, 0.80), 0 28px 80px rgba(0, 0, 0, 0.92) !important;
+}
+
+#chart-analytics #close-analytics {
+  position: sticky !important;
+  top: 0 !important;
+  float: right !important;
+  z-index: 15 !important;
+  background: #171c26 !important;
+  border: 1px solid rgba(214, 176, 106, 0.55) !important;
+  color: #f4f6f9 !important;
+  padding: 6px 12px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+}
+
+#chart-analytics .chart-analytic-plot {
+  width: 100% !important;
+  min-height: 440px !important;
+  margin: 12px 0 24px !important;
+  background: #0b0e14 !important;
+  border: 1px solid #1d2330 !important;
+  border-radius: 8px !important;
+}
+
+#chart-analytics .quant-matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 12px;
+}
+
+#chart-analytics .quant-matrix-table th,
+#chart-analytics .quant-matrix-table td {
+  border: 1px solid #1d2330;
+  padding: 6px 8px;
+  text-align: right;
+}
+
+#chart-analytics .quant-matrix-table th {
+  background: #10141c;
+  color: #c9a86a;
+}
+
+/* ============================================================================
+   CHARTS DROPDOWNS + 3D TABS + PLOTLY HOVER FIX (v8)
+   ============================================================================ */
+@media (min-width: 961px) {
+  body.chart-terminal-body #chart-toolbar {
+    overflow: visible !important;
+    position: relative !important;
+    z-index: 40 !important;
+  }
+}
+
+body.chart-terminal-body #chart-toolbar details.chart-menu {
+  position: relative !important;
+}
+
+body.chart-terminal-body #chart-toolbar details.chart-menu[open] > div,
+body.chart-terminal-body #chart-toolbar #instrument-search-popup:not([hidden]) {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  left: 0 !important;
+  z-index: 95 !important;
+  background: #10141c !important;
+  border: 1px solid rgba(214, 176, 106, 0.35) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85) !important;
+}
+
+body.chart-terminal-body #pattern-summary:not([hidden]) {
+  position: absolute !important;
+  top: 66px !important;
+  left: 12px !important;
+  z-index: 15 !important;
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 5px 10px !important;
+  border-radius: 6px !important;
+  background: rgba(11, 14, 20, 0.86) !important;
+  border: 1px solid rgba(214, 176, 106, 0.35) !important;
+  font-size: 11.5px !important;
+  color: #cbd5e1 !important;
+  max-width: calc(100% - 100px) !important;
+}
+
+.pat-pill { padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 11px; }
+.pat-pill.is-up { background: rgba(20, 184, 154, 0.16); color: #14b89a; }
+.pat-pill.is-down { background: rgba(244, 80, 106, 0.16); color: #f4506a; }
+
+.analytics-context-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 138px 14px 0;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #1d2330;
+}
+
+.analytics-ctx-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+.analytics-ctx-badge {
+  font-size: 14px;
+  font-weight: 700;
+  color: #f4f6f9;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(214, 176, 106, 0.14);
+  border: 1px solid rgba(214, 176, 106, 0.45);
+}
+
+.analytics-ctx-meta { font-size: 12px; color: #8b93a7; }
+.analytics-ctx-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.analytics-tab-btn {
+  padding: 6px 11px !important;
+  border-radius: 6px !important;
+  background: #121620 !important;
+  border: 1px solid #232a3a !important;
+  color: #9aa4b5 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+}
+
+.analytics-tab-btn.is-active {
+  background: rgba(214, 176, 106, 0.16) !important;
+  border-color: rgba(214, 176, 106, 0.65) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+#chart-analytics .js-plotly-plot,
+#chart-analytics .js-plotly-plot .plot-container,
+#chart-analytics .js-plotly-plot .svg-container {
+  position: relative !important;
+  transform: none !important;
+}
+
+#chart-analytics .js-plotly-plot .hoverlayer { pointer-events: none !important; }
+#chart-analytics .js-plotly-plot .hoverlayer text,
+#chart-analytics .js-plotly-plot .hoverlayer tspan {
+  position: static !important;
+  letter-spacing: normal !important;
+  line-height: normal !important;
+}

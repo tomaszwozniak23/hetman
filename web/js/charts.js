@@ -1434,11 +1434,71 @@ window.HetmanChartBridge = {
   drawCustomVolumeProfile,
 };
 
-function setAnalysisView(view) {
+function ensureAnalyticsHeaderAndTabs(view, focusId) {
+  const analytics = $("#chart-analytics");
+  if (!analytics) return null;
+
+  let ctxBar = $("#analytics-context-bar");
+  if (!ctxBar) {
+    ctxBar = document.createElement("div");
+    ctxBar.id = "analytics-context-bar";
+    ctxBar.className = "analytics-context-bar";
+    analytics.insertBefore(ctxBar, analytics.firstChild);
+  }
+
+  const ticker = state.selected?.ticker || "GPW";
+  const name = state.selected?.name || ticker;
+  const bars = state.rawBars?.length ? state.rawBars : (state.displayBars || []);
+  const lastDate = bars.at(-1)?.time || "—";
+
+  const tabSets = {
+    "profile-3d": [
+      { id: "volume-surface-3d", label: "Profil wolumenu 3D" },
+      { id: "momentum-terrain-3d", label: "Momentum Terrain 3D" },
+      { id: "market-cloud-3d", label: "Chmura GPW 3D (139 spółek)" },
+    ],
+    heatmap: [
+      { id: "monthly-heatmap", label: "Heatmapa miesięczna & sezonowość" },
+      { id: "arima-fan", label: "ARIMA Forecast Fan" },
+      { id: "correlation-heatmap", label: "Korelacje GPW" },
+      { id: "pattern-match", label: "Podobne wzorce cenowe" },
+    ],
+    sensitivity: [
+      { id: "sensitivity-3d", label: "3D Parameter Sensitivity" },
+    ],
+  };
+
+  const tabs = tabSets[view] || [];
+  const activeTab = (focusId && tabs.some((t) => t.id === focusId)) ? focusId : (tabs[0]?.id || null);
+
+  ctxBar.innerHTML =
+    `<div class="analytics-ctx-left">`
+    + `<span class="analytics-ctx-badge">${name} (${ticker})</span>`
+    + `<span class="analytics-ctx-meta">${state.interval || "1D"} · ${bars.length} sesji · EOD ${lastDate}</span>`
+    + `</div>`
+    + `<div class="analytics-ctx-tabs">`
+    + tabs.map((t) =>
+        `<button type="button" class="analytics-tab-btn ${t.id === activeTab ? "is-active" : ""}" data-analytics-focus="${t.id}">${t.label}</button>`
+      ).join("")
+    + `</div>`;
+
+  ctxBar.querySelectorAll("[data-analytics-focus]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setAnalysisView(view, btn.dataset.analyticsFocus);
+    });
+  });
+
+  return activeTab;
+}
+
+function setAnalysisView(view, focusId = null) {
   state.analysisView = view || "main";
+  state.analysisFocus = focusId || null;
   const analytics = $("#chart-analytics");
   const isAnalytics = state.analysisView !== "main";
   if (analytics) analytics.hidden = !isAnalytics;
+  document.body.classList.toggle("analytics-modal-open", isAnalytics);
+
   const map = {
     sensitivity: $("#sensitivity-view"),
     heatmap: $("#heatmap-view"),
@@ -1449,23 +1509,37 @@ function setAnalysisView(view) {
     const el = $(sel);
     if (el) el.hidden = true;
   });
+
   if (isAnalytics) {
+    const normView = state.analysisView === "forecast" ? "heatmap" : state.analysisView;
     const target = map[state.analysisView] || $("#sensitivity-view");
     if (target) target.hidden = false;
-    if (state.analysisView === "sensitivity") renderSensitivity();
-    else if (state.analysisView === "profile-3d") render3DProfiles();
-    else renderHeatmapsAndForecast();
-    if (analytics) {
-      try { analytics.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (_e) {}
+    const activeFocus = ensureAnalyticsHeaderAndTabs(normView, focusId);
+    state.analysisFocus = activeFocus;
+    if (analytics) analytics.scrollTop = 0;
+
+    if (normView === "heatmap" && target) {
+      const sections = [...target.querySelectorAll("section[data-lab-focus]")];
+      if (sections.length) {
+        const matched = sections.find((s) => s.dataset.labFocus === activeFocus) || sections[0];
+        sections.forEach((s) => { s.hidden = s !== matched; });
+      }
+    }
+
+    const drawNow = () => {
+      if (normView === "sensitivity") renderSensitivity();
+      else if (normView === "profile-3d") render3DProfiles(activeFocus);
+      else renderHeatmapsAndForecast(activeFocus);
+
       setTimeout(() => {
-        window.dispatchEvent(new Event("resize"));
-        if (window.Plotly) {
+        if (window.Plotly && analytics) {
           analytics.querySelectorAll(".js-plotly-plot").forEach((el) => {
             try { window.Plotly.Plots.resize(el); } catch (_e) {}
           });
         }
       }, 150);
-    }
+    };
+    requestAnimationFrame(drawNow);
   }
 }
 
@@ -2123,22 +2197,18 @@ function fitHetmanChartWorkspace() {
   const ws = document.getElementById("chart-workspace");
   const wrap = document.getElementById("chart-canvas-wrap");
   if (!ws || !wrap) return;
+  wrap.style.removeProperty("height");
+  wrap.style.removeProperty("min-height");
   if (window.innerWidth < 960) {
     ws.style.removeProperty("height");
     ws.style.removeProperty("min-height");
-    wrap.style.removeProperty("height");
-    wrap.style.removeProperty("min-height");
     return;
   }
   const top = ws.getBoundingClientRect().top;
-  const avail = Math.max(480, Math.floor(window.innerHeight - top - 6));
-  const panelsCount = document.querySelectorAll("#indicator-panels > *").length;
-  const attrH = document.getElementById("chart-attribution")?.offsetHeight || 26;
+  const tbH = document.querySelector(".chart-timebar")?.offsetHeight || 34;
+  const avail = Math.max(480, Math.floor(window.innerHeight - top - tbH - 4));
+  ws.style.height = `${avail}px`;
   ws.style.minHeight = `${avail}px`;
-  ws.style.height = panelsCount > 0 ? "auto" : `${avail}px`;
-  const mainH = panelsCount > 0 ? Math.max(380, avail - 190) : Math.max(420, avail - attrH - 2);
-  wrap.style.height = `${mainH}px`;
-  wrap.style.minHeight = `${mainH}px`;
 }
 
 if (typeof window !== "undefined" && !window.__hetmanChartFitBound) {
@@ -2148,6 +2218,103 @@ if (typeof window !== "undefined" && !window.__hetmanChartFitBound) {
     fitHetmanChartWorkspace();
     setTimeout(fitHetmanChartWorkspace, 350);
   });
+}
+
+
+// === HETMAN GUARANTEED PATTERNS & STRUCTURE LAYER ===
+function applyProPatternsAndStructure(bars, markersOut) {
+  if (!Array.isArray(bars) || bars.length < 10) return;
+  const structOn = $("#toggle-structure")?.getAttribute("aria-pressed") === "true";
+  const patOn = $("#refresh-patterns")?.getAttribute("aria-pressed") === "true";
+  const patSum = $("#pattern-summary");
+
+  if (structOn) {
+    let lastHi = null, lastLo = null;
+    const recentStart = Math.max(5, bars.length - 120);
+    for (let i = recentStart; i < bars.length - 3; i += 1) {
+      let isHi = true, isLo = true;
+      for (let k = -3; k <= 3; k += 1) {
+        if (k === 0) continue;
+        if (bars[i + k].high >= bars[i].high) isHi = false;
+        if (bars[i + k].low <= bars[i].low) isLo = false;
+      }
+      if (isHi) {
+        const tag = lastHi && bars[i].high > lastHi ? "HH" : "LH";
+        lastHi = bars[i].high;
+        markersOut.push({ time: bars[i].time, position: "aboveBar", shape: "circle", color: "#c9a86a", text: tag });
+      }
+      if (isLo) {
+        const tag = lastLo && bars[i].low < lastLo ? "LL" : "HL";
+        lastLo = bars[i].low;
+        markersOut.push({ time: bars[i].time, position: "belowBar", shape: "circle", color: "#38bdf8", text: tag });
+      }
+    }
+    if (lastHi != null) {
+      for (let i = Math.max(recentStart, bars.length - 40); i < bars.length; i += 1) {
+        if (bars[i].close > lastHi && bars[i - 1].close <= lastHi) {
+          markersOut.push({ time: bars[i].time, position: "belowBar", shape: "arrowUp", color: "#14b89a", text: "BOS ↑" });
+          break;
+        }
+      }
+    }
+    if (lastLo != null) {
+      for (let i = Math.max(recentStart, bars.length - 40); i < bars.length; i += 1) {
+        if (bars[i].close < lastLo && bars[i - 1].close >= lastLo) {
+          markersOut.push({ time: bars[i].time, position: "aboveBar", shape: "arrowDown", color: "#f4506a", text: "BOS ↓" });
+          break;
+        }
+      }
+    }
+  }
+
+  if (patOn) {
+    const found = [];
+    const start = Math.max(2, bars.length - 100);
+    for (let i = start; i < bars.length; i += 1) {
+      const b = bars[i], p = bars[i - 1];
+      const body = Math.abs(b.close - b.open);
+      const range = Math.max(1e-6, b.high - b.low);
+      const upW = b.high - Math.max(b.open, b.close);
+      const loW = Math.min(b.open, b.close) - b.low;
+      const pBody = Math.abs(p.close - p.open);
+      let label = null, bull = true;
+
+      if (b.close > b.open && p.close < p.open && b.open <= p.close && b.close >= p.open && body > pBody * 1.05) {
+        label = "Objęcie ↑"; bull = true;
+      } else if (b.close < b.open && p.close > p.open && b.open >= p.close && b.close <= p.open && body > pBody * 1.05) {
+        label = "Objęcie ↓"; bull = false;
+      } else if (loW >= body * 2.2 && upW <= range * 0.25 && body / range <= 0.35) {
+        label = "Młot"; bull = true;
+      } else if (upW >= body * 2.2 && loW <= range * 0.25 && body / range <= 0.35) {
+        label = "Spad. gw."; bull = false;
+      } else if (body / range < 0.09 && range > 0) {
+        label = "Doji"; bull = b.close >= p.close;
+      }
+
+      if (label) {
+        found.push({ time: b.time, label, bull });
+        markersOut.push({
+          time: b.time,
+          position: bull ? "belowBar" : "aboveBar",
+          shape: bull ? "arrowUp" : "arrowDown",
+          color: bull ? "#14b89a" : "#f4506a",
+          text: label,
+        });
+      }
+    }
+    if (patSum) {
+      patSum.hidden = false;
+      const recent = found.slice(-4).reverse();
+      patSum.innerHTML = recent.length
+        ? `<span class="chart-pattern-badge">Formacje (100 sesji · ${found.length} wykrytych):</span> `
+          + recent.map((f) => `<span class="pat-pill ${f.bull ? "is-up" : "is-down"}">${f.label} (${f.time})</span>`).join(" ")
+        : `<span class="chart-pattern-badge">Formacje: brak silnych układów świecowych w ostatnich 100 sesjach.</span>`;
+    }
+  } else if (patSum) {
+    patSum.hidden = true;
+  }
+
+  markersOut.sort((a, b) => (String(a.time) < String(b.time) ? -1 : String(a.time) > String(b.time) ? 1 : 0));
 }
 
 function renderEngine() {
@@ -2210,6 +2377,7 @@ function renderEngine() {
   let markers = [];
   try { markers = addCatalogOverlays(chart, series) || []; } catch (e) { console.warn("addCatalogOverlays:", e); }
   try { ensureMomentumThrustRendered(bars, markers); } catch (e) { console.warn("MomentumThrust:", e); }
+  try { applyProPatternsAndStructure(bars, markers); } catch (e) { console.warn("PatternsStructure:", e); }
   fitHetmanChartWorkspace();
   attachHetmanProChartLayer(chart, series, bars, closeOnly);
   if (markers.length) {
@@ -2555,55 +2723,737 @@ function renderSensitivity() {
   const sum = $("#sensitivity-summary");
   const surf = $("#sensitivity-surface");
   const tbl = $("#sensitivity-table");
-  if (!state.displayBars?.length) return;
-  try {
-    const mode = $("#sensitivity-mode")?.value || "ema";
-    const win = Number($("#sensitivity-window")?.value) || 252;
-    const res = typeof parameterSensitivity === "function" ? parameterSensitivity(state.displayBars.slice(-win), mode) : null;
-    if (sum) sum.textContent = res?.summary || `Przeanalizowano ostatnie ${Math.min(win, state.displayBars.length)} sesji (${mode}).`;
-    if (surf) surf.hidden = Boolean(state.sensitivityTable);
-    if (tbl) tbl.hidden = !state.sensitivityTable;
-    if (tbl && res?.rows?.length) {
-      tbl.innerHTML = `<table class="term-table"><thead><tr>${Object.keys(res.rows[0]).map((k) => `<th>${escapeHtml(k)}</th>`).join("")}</tr></thead><tbody>${res.rows.map((r) => `<tr>${Object.values(r).map((v) => `<td>${escapeHtml(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const bars = state.displayBars || [];
+  if (!bars.length) return;
+  const mode = $("#sensitivity-mode")?.value || "sma";
+  const win = Math.min(bars.length - 2, Math.max(30, Number($("#sensitivity-window")?.value) || 120));
+  if (surf) surf.hidden = Boolean(state.sensitivityTable);
+  if (tbl) tbl.hidden = !state.sensitivityTable;
+
+  const closes = bars.map((b) => b.close);
+  const startIdx = Math.max(1, bars.length - win - 1);
+  const fastAxis = mode === "supertrend"
+    ? [5, 7, 9, 10, 12, 14, 16, 18, 20, 24]
+    : [5, 8, 10, 12, 15, 18, 20, 25, 30, 35];
+  const slowAxis = mode === "supertrend"
+    ? [1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
+    : [20, 30, 40, 50, 60, 75, 90, 110, 130, 150];
+
+  const smaArr = (p) => {
+    const out = new Array(closes.length).fill(null);
+    let s = 0;
+    for (let i = 0; i < closes.length; i += 1) {
+      s += closes[i];
+      if (i >= p) s -= closes[i - p];
+      if (i >= p - 1) out[i] = s / p;
     }
-  } catch (e) {
-    if (sum) sum.textContent = `Błąd analizy wrażliwości: ${errorText(e)}`;
+    return out;
+  };
+
+  const zMatrix = [];
+  let best = { score: -Infinity, fast: fastAxis[0], slow: slowAxis[0] };
+
+  for (let yi = 0; yi < slowAxis.length; yi += 1) {
+    const slowVal = slowAxis[yi];
+    const row = [];
+    for (let xi = 0; xi < fastAxis.length; xi += 1) {
+      const fastVal = fastAxis[xi];
+      let cum = 0;
+      let count = 0;
+      if (mode === "supertrend") {
+        const st = computeProSuperTrend(bars, fastVal, slowVal);
+        const byT = new Map(st.line.map((pt) => [pt.time, pt.color === "#14b89a" ? 1 : -1]));
+        for (let i = startIdx; i < bars.length - 1; i += 1) {
+          const sig = byT.get(bars[i].time) || 0;
+          const ret = (bars[i + 1].close / bars[i].close - 1) * 100;
+          if (sig === 1) cum += ret;
+          count += 1;
+        }
+      } else if (fastVal < slowVal) {
+        const fArr = smaArr(fastVal);
+        const sArr = smaArr(slowVal);
+        for (let i = startIdx; i < bars.length - 1; i += 1) {
+          if (fArr[i] != null && sArr[i] != null && fArr[i] > sArr[i]) {
+            cum += (bars[i + 1].close / bars[i].close - 1) * 100;
+          }
+          count += 1;
+        }
+      }
+      const val = count > 0 ? Math.round(cum * 100) / 100 : 0;
+      row.push(val);
+      if (val > best.score) best = { score: val, fast: fastVal, slow: slowVal };
+    }
+    zMatrix.push(row);
+  }
+
+  if (sum) {
+    const pairLabel = mode === "supertrend"
+      ? `ATR(${best.fast}) × ${best.slow}`
+      : `SMA(${best.fast}) × SMA(${best.slow})`;
+    sum.textContent = `Okno ${win} sesji · Najlepsza strefa w próbie: ${pairLabel} (${best.score >= 0 ? "+" : ""}${best.score.toFixed(2)}%). Wartość poglądowa in-sample.`;
+  }
+
+  if (tbl) {
+    tbl.innerHTML = `<table class="quant-matrix-table"><thead><tr><th>${mode === "supertrend" ? "Mnożnik \ ATR" : "Slow \ Fast"}</th>`
+      + fastAxis.map((f) => `<th>${f}</th>`).join("") + `</tr></thead><tbody>`
+      + slowAxis.map((s, yi) => `<tr><th>${s}</th>` + zMatrix[yi].map((v) =>
+          `<td style="color:${v >= 0 ? "#14b89a" : "#f4506a"}">${v >= 0 ? "+" : ""}${v.toFixed(1)}%</td>`
+        ).join("") + `</tr>`).join("") + `</tbody></table>`;
+  }
+
+  if (surf && !state.sensitivityTable && window.Plotly) {
+    window.Plotly.newPlot(
+      surf,
+      [{
+        type: "surface",
+        x: fastAxis,
+        y: slowAxis,
+        z: zMatrix,
+        colorscale: [
+          [0, "#7f1d1d"],
+          [0.35, "#f4506a"],
+          [0.5, "#1f2937"],
+          [0.72, "#c9a86a"],
+          [1, "#14b89a"],
+        ],
+        colorbar: { title: "Zwrot %", tickfont: { color: "#9aa4b5" }, titlefont: { color: "#d5dae5" } },
+      }],
+      {
+        paper_bgcolor: "#0b0e14",
+        plot_bgcolor: "#0b0e14",
+        font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 11 },
+        title: { text: `${state.selected?.name || ""} (${state.selected?.ticker || "GPW"}) — 3D Parameter Sensitivity`, font: { color: "#f4f6f9", size: 13 }, x: 0.02 },
+        hoverlabel: PLOTLY_DARK_HOVER,
+        margin: { l: 0, r: 0, t: 36, b: 10 },
+        height: 460,
+        scene: {
+          bgcolor: "#0b0e14",
+          xaxis: { title: mode === "supertrend" ? "Okres ATR" : "Fast SMA", gridcolor: "#1d2330", color: "#9aa4b5" },
+          yaxis: { title: mode === "supertrend" ? "Mnożnik" : "Slow SMA", gridcolor: "#1d2330", color: "#9aa4b5" },
+          zaxis: { title: "Skum. zwrot %", gridcolor: "#1d2330", color: "#9aa4b5" },
+        },
+      },
+      { responsive: true, displaylogo: false },
+    );
   }
 }
 
-function renderHeatmapsAndForecast() {
-  const sum = $("#forecast-summary");
-  if (!state.displayBars?.length) return;
+async function fetchStockBarsCached(tkr) {
+  window.__hetmanCorrBarsCache = window.__hetmanCorrBarsCache || {};
+  const key = String(tkr || "").toUpperCase();
+  if (window.__hetmanCorrBarsCache[key]) return window.__hetmanCorrBarsCache[key];
   try {
-    const fc = typeof arimaForecast === "function" ? arimaForecast(state.displayBars.map((b) => b.close), 20) : null;
-    if (sum) sum.textContent = fc?.summary || "Prognoza statystyczna na podstawie ostatnich sesji EOD.";
-  } catch {
-    if (sum) sum.textContent = "Prognoza chwilowo niedostępna dla bieżącej serii.";
+    const resp = await fetch(`data/stocks/${encodeURIComponent(key)}.json`);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const raw = data.history || data.bars || data.ohlc || [];
+    const norm = raw
+      .map((b) => ({ time: b.trade_date || b.date || b.time, close: Number(b.close) }))
+      .filter((b) => b.time && Number.isFinite(b.close) && b.close > 0);
+    window.__hetmanCorrBarsCache[key] = norm;
+    return norm;
+  } catch (_err) {
+    return null;
   }
 }
 
-function render3DProfiles() {
-  // Bezpieczny placeholder / inicjalizacja Plotly jezeli jest zaladowane
-  if (!window.Plotly || !state.displayBars?.length) return;
-  try {
-    const bars = state.displayBars.slice(-60);
-    const el = $("#market-cloud");
-    if (el && el.childElementCount === 0) {
-      window.Plotly.newPlot(el, [{
-        x: bars.map((_, i) => i),
-        y: bars.map((b) => b.close),
-        z: bars.map((b) => b.volume || 0),
-        mode: "markers",
+function renderHeatmapsAndForecast(activeFocus = null) {
+  const root = $("#heatmap-view");
+  if (!root || !window.Plotly) return;
+  const bars = state.rawBars?.length ? state.rawBars : (state.displayBars || []);
+  if (!bars.length) return;
+
+  const ticker = state.selected?.ticker || "GPW";
+  const name = state.selected?.name || ticker;
+
+  const findPlot = (focusKey, fallbackSel) => {
+    const sec = root.querySelector(`section[data-lab-focus="${focusKey}"]`);
+    return sec?.querySelector(".chart-analytic-plot") || (fallbackSel ? $(fallbackSel) : null);
+  };
+
+  // 1. HEATMAPA ZWROTOW MIESIECZNYCH & SEZONOWOSC GPW
+  const hmPlot = $("#returns-heatmap") || findPlot("monthly-heatmap", "#monthly-heatmap-plot");
+  if (hmPlot && !hmPlot.closest("section")?.hidden) {
+    const monthsPl = ["Sty", "Lut", "Mar", "Kwi", "Maj", "Cze", "Lip", "Sie", "Wrz", "Paź", "Lis", "Gru"];
+    const monthEndClose = new Map();
+    for (const b of bars) {
+      const ym = String(b.time || "").slice(0, 7);
+      if (/^\d{4}-\d{2}$/.test(ym) && Number.isFinite(b.close) && b.close > 0) {
+        monthEndClose.set(ym, b.close);
+      }
+    }
+    const sortedYm = [...monthEndClose.keys()].sort();
+    const years = [...new Set(sortedYm.map((ym) => ym.slice(0, 4)))].sort();
+    const grid = years.map(() => new Array(12).fill(null));
+    const colSums = new Array(12).fill(0);
+    const colCnts = new Array(12).fill(0);
+
+    for (let i = 1; i < sortedYm.length; i += 1) {
+      const prevC = monthEndClose.get(sortedYm[i - 1]);
+      const currC = monthEndClose.get(sortedYm[i]);
+      const yr = sortedYm[i].slice(0, 4);
+      const mo = Number(sortedYm[i].slice(5, 7)) - 1;
+      const yi = years.indexOf(yr);
+      if (yi >= 0 && mo >= 0 && mo < 12 && prevC > 0) {
+        const ret = Math.round(((currC / prevC) - 1) * 1000) / 10;
+        grid[yi][mo] = ret;
+        colSums[mo] += ret;
+        colCnts[mo] += 1;
+      }
+    }
+    const avgRow = colSums.map((s, m) => (colCnts[m] > 0 ? Math.round((s / colCnts[m]) * 10) / 10 : null));
+    const yLabels = [...years, "Średnia"];
+    const zAll = [...grid, avgRow];
+    const txtAll = zAll.map((row) => row.map((v) => (v == null ? "" : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`)));
+
+    window.Plotly.newPlot(
+      hmPlot,
+      [{
+        type: "heatmap",
+        x: monthsPl,
+        y: yLabels,
+        z: zAll,
+        text: txtAll,
+        texttemplate: "%{text}",
+        textfont: { color: "#f8fafc", size: 12 },
+        colorscale: [[0, "#991b1b"], [0.35, "#f4506a"], [0.5, "#151a24"], [0.7, "#0f766e"], [1, "#14b89a"]],
+        zmid: 0,
+        xgap: 3,
+        ygap: 3,
+        colorbar: { title: "Zwrot %", tickfont: { color: "#9aa4b5" }, titlefont: { color: "#d5dae5" } },
+        hovertemplate: `<b>${name} (${ticker})</b><br>Okres: %{x} %{y}<br>Stopa zwrotu: %{text}<extra></extra>`,
+      }],
+      {
+        title: { text: `${name} (${ticker}) — Heatmapa zwrotów miesięcznych i sezonowość`, font: { color: "#f4f6f9", size: 14 }, x: 0.02 },
+        paper_bgcolor: "#0b0e14",
+        plot_bgcolor: "#0b0e14",
+        font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 12 },
+        hoverlabel: PLOTLY_DARK_HOVER,
+        margin: { l: 74, r: 24, t: 46, b: 36 },
+        height: 440,
+        xaxis: { side: "top", color: "#cbd5e1" },
+        yaxis: { autorange: "reversed", color: "#cbd5e1" },
+      },
+      { responsive: true, displaylogo: false },
+    );
+  }
+
+
+  // 1B. SEZONOWOSC DNI TYGODNIA (#weekday-heatmap: Pon..Pt)
+  const wdPlot = $("#weekday-heatmap");
+  if (wdPlot && !wdPlot.closest("section")?.hidden) {
+    const daysPl = ["Pon", "Wt", "Śr", "Czw", "Pt"];
+    const sums = [0, 0, 0, 0, 0];
+    const wins = [0, 0, 0, 0, 0];
+    const cnts = [0, 0, 0, 0, 0];
+    for (let i = 1; i < bars.length; i += 1) {
+      const prev = bars[i - 1].close;
+      const curr = bars[i].close;
+      if (!(prev > 0 && curr > 0)) continue;
+      const dt = new Date(bars[i].time);
+      const dow = dt.getDay(); // 1=Mon..5=Fri
+      if (dow < 1 || dow > 5) continue;
+      const r = ((curr / prev) - 1) * 100;
+      sums[dow - 1] += r;
+      if (r > 0) wins[dow - 1] += 1;
+      cnts[dow - 1] += 1;
+    }
+    const avgRet = sums.map((s, i) => (cnts[i] ? Math.round((s / cnts[i]) * 1000) / 1000 : 0));
+    const winPct = wins.map((w, i) => (cnts[i] ? Math.round((w / cnts[i]) * 1000) / 10 : 0));
+    window.Plotly.newPlot(
+      wdPlot,
+      [{
+        type: "bar",
+        x: daysPl,
+        y: avgRet,
+        text: avgRet.map((v, i) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}% (${winPct[i]}%↑)`),
+        textposition: "outside",
+        textfont: { color: "#cbd5e1", size: 11 },
+        marker: { color: avgRet.map((v) => (v >= 0 ? "#14b89a" : "#f4506a")) },
+        hovertemplate: `<b>${name} (${ticker}) · %{x}</b><br>Średni zwrot dzienny: %{y:+.3f}%<br>Szczegóły: %{text}<extra></extra>`,
+      }],
+      {
+        title: { text: `${name} (${ticker}) — Sezonowość dni tygodnia (średni zwrot dzienny i % sesji wzrostowych)`, font: { color: "#f4f6f9", size: 13 }, x: 0.02 },
+        paper_bgcolor: "#0b0e14",
+        plot_bgcolor: "#0b0e14",
+        font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 11 },
+        hoverlabel: PLOTLY_DARK_HOVER,
+        margin: { l: 54, r: 20, t: 44, b: 34 },
+        height: 300,
+        xaxis: { color: "#cbd5e1" },
+        yaxis: { title: "Śr. zwrot %", gridcolor: "#1d2330", color: "#9aa4b5", zerolinecolor: "#334155" },
+      },
+      { responsive: true, displaylogo: false },
+    );
+  }
+
+  // 2. ARIMA(1,1,0) FORECAST FAN
+  const fcPlot = findPlot("arima-fan", "#forecast-plot");
+  if (fcPlot && !fcPlot.closest("section")?.hidden) {
+    const hist = bars.slice(-90);
+    const logRets = [];
+    for (let i = 1; i < hist.length; i += 1) {
+      if (hist[i - 1].close > 0 && hist[i].close > 0) {
+        logRets.push(Math.log(hist[i].close / hist[i - 1].close));
+      }
+    }
+    const mean = logRets.reduce((a, b) => a + b, 0) / Math.max(1, logRets.length);
+    let num = 0, den = 0;
+    for (let i = 1; i < logRets.length; i += 1) {
+      num += (logRets[i] - mean) * (logRets[i - 1] - mean);
+      den += (logRets[i - 1] - mean) ** 2;
+    }
+    const phi = den > 0 ? Math.max(-0.5, Math.min(0.5, num / den)) : 0;
+    const resid = logRets.slice(1).map((r, i) => r - (mean + phi * (logRets[i] - mean)));
+    const sigma = Math.sqrt(resid.reduce((a, b) => a + b * b, 0) / Math.max(1, resid.length));
+
+    const lastBar = hist.at(-1);
+    const lastDate = new Date(lastBar.time);
+    const horizon = 20;
+    const fDates = [lastBar.time];
+    const fMean = [lastBar.close];
+    const fHi80 = [lastBar.close], fLo80 = [lastBar.close];
+    const fHi95 = [lastBar.close], fLo95 = [lastBar.close];
+
+    let curLog = Math.log(lastBar.close);
+    let curRet = logRets.at(-1) || mean;
+    const d = new Date(lastDate);
+    for (let h = 1; h <= horizon; h += 1) {
+      do { d.setDate(d.getDate() + 1); } while (d.getDay() === 0 || d.getDay() === 6);
+      curRet = mean + phi * (curRet - mean);
+      curLog += curRet;
+      const sdH = sigma * Math.sqrt(h);
+      fDates.push(d.toISOString().slice(0, 10));
+      fMean.push(Math.round(Math.exp(curLog) * 100) / 100);
+      fHi80.push(Math.round(Math.exp(curLog + 1.2816 * sdH) * 100) / 100);
+      fLo80.push(Math.round(Math.exp(curLog - 1.2816 * sdH) * 100) / 100);
+      fHi95.push(Math.round(Math.exp(curLog + 1.96 * sdH) * 100) / 100);
+      fLo95.push(Math.round(Math.exp(curLog - 1.96 * sdH) * 100) / 100);
+    }
+
+    const sumEl = $("#forecast-summary");
+    if (sumEl) {
+      sumEl.textContent = `${name} (${ticker}) · Horyzont 20 sesji · Mediana: ${fMean.at(-1).toFixed(2)} zł | Przedział 80%: ${fLo80.at(-1).toFixed(2)} – ${fHi80.at(-1).toFixed(2)} zł | Dzienna zmienność σ = ${(sigma * 100).toFixed(2)}%.`;
+    }
+
+    window.Plotly.newPlot(
+      fcPlot,
+      [
+        { x: fDates, y: fHi95, mode: "lines", line: { width: 0 }, showlegend: false, hoverinfo: "skip" },
+        { x: fDates, y: fLo95, mode: "lines", fill: "tonexty", fillcolor: "rgba(201,168,106,0.12)", line: { width: 0 }, name: "Przedział 95%", hovertemplate: "Dolne 95%: %{y:.2f} zł<extra></extra>" },
+        { x: fDates, y: fHi80, mode: "lines", line: { width: 0 }, showlegend: false, hoverinfo: "skip" },
+        { x: fDates, y: fLo80, mode: "lines", fill: "tonexty", fillcolor: "rgba(20,184,154,0.20)", line: { width: 0 }, name: "Przedział 80%", hovertemplate: "Dolne 80%: %{y:.2f} zł<extra></extra>" },
+        { x: hist.map((b) => b.time), y: hist.map((b) => b.close), mode: "lines", name: `${ticker} (historia)`, line: { color: "#e2e8f0", width: 2 }, hovertemplate: "%{x}<br>Kurs: %{y:.2f} zł<extra></extra>" },
+        { x: fDates, y: fMean, mode: "lines", name: "Ścieżka ARIMA(1,1,0)", line: { color: "#c9a86a", width: 2.2, dash: "dash" }, hovertemplate: "%{x}<br>Prognoza: %{y:.2f} zł<extra></extra>" },
+      ],
+      {
+        title: { text: `${name} (${ticker}) — ARIMA(1,1,0) Forecast Fan (20 sesji)`, font: { color: "#f4f6f9", size: 14 }, x: 0.02 },
+        paper_bgcolor: "#0b0e14",
+        plot_bgcolor: "#0b0e14",
+        font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 11 },
+        hoverlabel: PLOTLY_DARK_HOVER,
+        legend: { orientation: "h", y: 1.06, x: 0.02 },
+        margin: { l: 58, r: 22, t: 54, b: 36 },
+        height: 440,
+        xaxis: { gridcolor: "#1d2330", color: "#9aa4b5" },
+        yaxis: { title: "Kurs (PLN)", gridcolor: "#1d2330", color: "#9aa4b5" },
+      },
+      { responsive: true, displaylogo: false },
+    );
+  }
+
+  // 3. PODOBNE WZORCE CENOWE
+  const pmPlot = findPlot("pattern-match", "#pattern-match-plot");
+  if (pmPlot && !pmPlot.closest("section")?.hidden && bars.length > 60) {
+    const win = 20, fwd = 10;
+    const cur = bars.slice(-win).map((b) => b.close);
+    const norm = (arr) => { const b0 = arr[0] || 1; return arr.map((v) => (v / b0) * 100); };
+    const corr = (a, b) => {
+      const n = a.length;
+      const ma = a.reduce((s, x) => s + x, 0) / n;
+      const mb = b.reduce((s, x) => s + x, 0) / n;
+      let num = 0, da = 0, db = 0;
+      for (let i = 0; i < n; i += 1) {
+        const xa = a[i] - ma, xb = b[i] - mb;
+        num += xa * xb; da += xa * xa; db += xb * xb;
+      }
+      return da > 0 && db > 0 ? num / Math.sqrt(da * db) : 0;
+    };
+
+    const curN = norm(cur);
+    const cands = [];
+    for (let i = 0; i <= bars.length - win * 2 - fwd; i += 5) {
+      const seg = bars.slice(i, i + win).map((b) => b.close);
+      const r = corr(curN, norm(seg));
+      if (Number.isFinite(r)) cands.push({ idx: i, r, date: bars[i].time });
+    }
+    cands.sort((a, b) => b.r - a.r);
+    const top3 = cands.slice(0, 3);
+    const xCur = Array.from({ length: win }, (_, i) => i - win + 1);
+    const xAll = Array.from({ length: win + fwd }, (_, i) => i - win + 1);
+    const palette = ["#14b89a", "#38bdf8", "#a78bfa"];
+
+    window.Plotly.newPlot(
+      pmPlot,
+      [
+        ...top3.map((m, k) => ({
+          x: xAll,
+          y: norm(bars.slice(m.idx, m.idx + win + fwd).map((b) => b.close)),
+          mode: "lines",
+          name: `Analog ${m.date} (r=${m.r.toFixed(2)})`,
+          line: { color: palette[k], width: 1.7, dash: "dot" },
+          hovertemplate: `Analog ${m.date}<br>Dzień: %{x}<br>Indeks: %{y:.1f}<extra></extra>`,
+        })),
+        {
+          x: xCur,
+          y: curN,
+          mode: "lines",
+          name: `Bieżące 20 sesji (${ticker})`,
+          line: { color: "#c9a86a", width: 2.8 },
+          hovertemplate: `${ticker} teraz<br>Dzień: %{x}<br>Indeks: %{y:.1f}<extra></extra>`,
+        },
+      ],
+      {
+        title: { text: `${name} (${ticker}) — 3 najbardziej podobne układy z historii + 10 sesji kontynuacji`, font: { color: "#f4f6f9", size: 14 }, x: 0.02 },
+        paper_bgcolor: "#0b0e14",
+        plot_bgcolor: "#0b0e14",
+        font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 11 },
+        hoverlabel: PLOTLY_DARK_HOVER,
+        shapes: [{ type: "line", x0: 0, x1: 0, y0: 0, y1: 1, yref: "paper", line: { color: "rgba(255,255,255,0.28)", dash: "dash" } }],
+        margin: { l: 54, r: 20, t: 48, b: 36 },
+        height: 440,
+        xaxis: { title: "Sesje względem dziś (0 = dziś)", gridcolor: "#1d2330", color: "#9aa4b5" },
+        yaxis: { title: "Baza = 100", gridcolor: "#1d2330", color: "#9aa4b5" },
+      },
+      { responsive: true, displaylogo: false },
+    );
+  }
+
+  // 4. KORELACJE SEKTOROWE I BLUE-CHIPY GPW
+  const corrPlot = findPlot("correlation-heatmap", "#correlation-heatmap-plot");
+  if (corrPlot && !corrPlot.closest("section")?.hidden) {
+    const peers = [...new Set([ticker.toUpperCase(), "PKN", "PKO", "KGH", "ALE", "LPP", "PZU", "CDR", "XTB"])].slice(0, 8);
+    Promise.all(peers.map((t) => fetchStockBarsCached(t))).then((seriesList) => {
+      const validPairs = peers
+        .map((t, i) => ({ t, data: seriesList[i] }))
+        .filter((p) => Array.isArray(p.data) && p.data.length > 40);
+      if (validPairs.length < 2) return;
+
+      const retMaps = validPairs.map(({ t, data }) => {
+        const m = new Map();
+        const sl = data.slice(-140);
+        for (let i = 1; i < sl.length; i += 1) m.set(sl[i].time, (sl[i].close / sl[i - 1].close) - 1);
+        return { t, m };
+      });
+
+      const n = retMaps.length;
+      const mat = Array.from({ length: n }, () => new Array(n).fill(1));
+      for (let i = 0; i < n; i += 1) {
+        for (let j = i + 1; j < n; j += 1) {
+          const xs = [], ys = [];
+          for (const [dt, v] of retMaps[i].m.entries()) {
+            if (retMaps[j].m.has(dt)) { xs.push(v); ys.push(retMaps[j].m.get(dt)); }
+          }
+          let r = 0;
+          if (xs.length >= 15) {
+            const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+            const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+            let num = 0, dx = 0, dy = 0;
+            for (let k = 0; k < xs.length; k += 1) {
+              const a = xs[k] - mx, b = ys[k] - my;
+              num += a * b; dx += a * a; dy += b * b;
+            }
+            r = dx > 0 && dy > 0 ? Math.round((num / Math.sqrt(dx * dy)) * 100) / 100 : 0;
+          }
+          mat[i][j] = r;
+          mat[j][i] = r;
+        }
+      }
+
+      const labels = retMaps.map((x) => x.t);
+      window.Plotly.newPlot(
+        corrPlot,
+        [{
+          type: "heatmap",
+          x: labels,
+          y: labels,
+          z: mat,
+          zmin: -1,
+          zmax: 1,
+          text: mat.map((row) => row.map((v) => v.toFixed(2))),
+          texttemplate: "%{text}",
+          textfont: { color: "#f8fafc", size: 12 },
+          colorscale: [[0, "#f4506a"], [0.5, "#141923"], [1, "#14b89a"]],
+          xgap: 3,
+          ygap: 3,
+          colorbar: { title: "Pearson r", tickfont: { color: "#9aa4b5" }, titlefont: { color: "#d5dae5" } },
+          hovertemplate: "<b>%{y} × %{x}</b><br>Korelacja zwrotów (120D): %{z:.2f}<extra></extra>",
+        }],
+        {
+          title: { text: `Macierz korelacji dziennych zwrotów GPW · aktywna: ${name} (${ticker})`, font: { color: "#f4f6f9", size: 14 }, x: 0.02 },
+          paper_bgcolor: "#0b0e14",
+          plot_bgcolor: "#0b0e14",
+          font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 12 },
+          hoverlabel: PLOTLY_DARK_HOVER,
+          margin: { l: 64, r: 24, t: 46, b: 36 },
+          height: 460,
+          xaxis: { side: "top", color: "#cbd5e1" },
+          yaxis: { autorange: "reversed", color: "#cbd5e1" },
+        },
+        { responsive: true, displaylogo: false },
+      );
+    });
+  }
+}
+
+const PLOTLY_DARK_HOVER = {
+  bgcolor: "#141923",
+  bordercolor: "#c9a86a",
+  font: { color: "#f4f6f9", family: "Inter, system-ui, sans-serif", size: 12 },
+  align: "left",
+};
+
+async function loadGpwStocksFor3D() {
+  if (window.__hetmanStocks3DCache) return window.__hetmanStocks3DCache;
+  const rel = "data/stocks_bundle.json";
+  if (rel) {
+    try {
+      const resp = await fetch(rel);
+      if (resp.ok) {
+        const data = await resp.json();
+        const arr = Array.isArray(data?.companies) ? data.companies : (Array.isArray(data) ? data : []);
+        if (arr.length) {
+          window.__hetmanStocks3DCache = arr;
+          return arr;
+        }
+      }
+    } catch (_err) {}
+  }
+  const fromRecords = [...(state.records?.values?.() || [])].filter((r) => r && r.kind === "stocks");
+  window.__hetmanStocks3DCache = fromRecords;
+  return fromRecords;
+}
+
+function render3DProfiles(activeFocus = null) {
+  const root = $("#profile-3d-view");
+  if (!root || !window.Plotly) return;
+  const bars = state.rawBars?.length ? state.rawBars : (state.displayBars || []);
+  if (!bars.length) return;
+
+  const ticker = state.selected?.ticker || "GPW";
+  const name = state.selected?.name || ticker;
+  const plots = [...root.querySelectorAll(".chart-analytic-plot")];
+  const volPlot = plots[0] || null;
+  const terrainPlot = plots[1] || null;
+  const cloudPlot = plots[2] || null;
+
+  const focusOrder = ["volume-surface-3d", "momentum-terrain-3d", "market-cloud-3d"];
+  const subSections = [...root.querySelectorAll(":scope > section")];
+  if (subSections.length === 3 && activeFocus && focusOrder.includes(activeFocus)) {
+    subSections.forEach((sec, idx) => {
+      sec.hidden = focusOrder[idx] !== activeFocus;
+    });
+  } else {
+    const showAll = !activeFocus || !focusOrder.includes(activeFocus);
+    plots.forEach((pEl, idx) => {
+      const visible = showAll || focusOrder[idx] === activeFocus;
+      pEl.hidden = !visible;
+      let prev = pEl.previousElementSibling;
+      let steps = 0;
+      while (prev && !prev.classList.contains("chart-analytic-plot") && steps < 3) {
+        prev.hidden = !visible;
+        if (prev.tagName === "H2" || prev.tagName === "H3") break;
+        prev = prev.previousElementSibling;
+        steps += 1;
+      }
+    });
+  }
+
+  const baseScene = (xT, yT, zT) => ({
+    bgcolor: "#0b0e14",
+    camera: { eye: { x: 1.55, y: 1.45, z: 1.05 } },
+    xaxis: { title: { text: xT, font: { color: "#c9a86a", size: 11 } }, gridcolor: "#1d2330", color: "#9aa4b5", zerolinecolor: "#2a3142" },
+    yaxis: { title: { text: yT, font: { color: "#c9a86a", size: 11 } }, gridcolor: "#1d2330", color: "#9aa4b5", zerolinecolor: "#2a3142" },
+    zaxis: { title: { text: zT, font: { color: "#c9a86a", size: 11 } }, gridcolor: "#1d2330", color: "#9aa4b5", zerolinecolor: "#2a3142" },
+  });
+
+  // 1. PROFIL WOLUMENU W CZASIE 3D
+  if (volPlot && !volPlot.hidden) {
+    const slice = bars.slice(-120);
+    const nTime = Math.min(12, Math.max(4, Math.floor(slice.length / 8)));
+    const nPrice = 18;
+    const minP = Math.min(...slice.map((b) => b.low));
+    const maxP = Math.max(...slice.map((b) => b.high));
+    const pStep = Math.max(1e-6, (maxP - minP) / nPrice);
+    const tChunk = Math.max(1, Math.floor(slice.length / nTime));
+
+    const xDates = [];
+    const yPrices = Array.from({ length: nPrice }, (_, i) => Math.round((minP + (i + 0.5) * pStep) * 100) / 100);
+    const zGrid = Array.from({ length: nPrice }, () => new Array(nTime).fill(0));
+
+    for (let ti = 0; ti < nTime; ti += 1) {
+      const seg = slice.slice(ti * tChunk, ti === nTime - 1 ? slice.length : (ti + 1) * tChunk);
+      xDates.push(seg[0]?.time || `T${ti + 1}`);
+      for (const b of seg) {
+        const vol = Math.max(0, Number(b.volume) || 0);
+        if (!vol) continue;
+        const bLo = Math.max(0, Math.min(nPrice - 1, Math.floor((b.low - minP) / pStep)));
+        const bHi = Math.max(bLo, Math.min(nPrice - 1, Math.floor((b.high - minP) / pStep)));
+        const share = vol / (bHi - bLo + 1);
+        for (let pi = bLo; pi <= bHi; pi += 1) zGrid[pi][ti] += share;
+      }
+    }
+
+    window.Plotly.newPlot(
+      volPlot,
+      [{
+        type: "surface",
+        x: xDates,
+        y: yPrices,
+        z: zGrid,
+        colorscale: [[0, "#0d1320"], [0.3, "#1d4ed8"], [0.65, "#c9a86a"], [1, "#14b89a"]],
+        colorbar: { title: "Wolumen", tickfont: { color: "#9aa4b5" }, titlefont: { color: "#d5dae5" } },
+        hovertemplate: `<b>${name} (${ticker})</b><br>Okres: %{x}<br>Strefa ceny: %{y:.2f} zł<br>Wolumen: %{z:,.0f} szt.<extra></extra>`,
+      }],
+      {
+        title: { text: `${name} (${ticker}) — Profil wolumenu w czasie 3D (120 sesji)`, font: { color: "#f4f6f9", size: 13 }, x: 0.02 },
+        paper_bgcolor: "#0b0e14",
+        plot_bgcolor: "#0b0e14",
+        font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 11 },
+        hoverlabel: PLOTLY_DARK_HOVER,
+        margin: { l: 0, r: 0, t: 36, b: 8 },
+        height: 480,
+        scene: baseScene("Okres", "Cena (PLN)", "Wolumen (szt.)"),
+      },
+      { responsive: true, displaylogo: false },
+    );
+  }
+
+  // 2. MOMENTUM TERRAIN 3D
+  if (terrainPlot && !terrainPlot.hidden) {
+    const horizons = [5, 10, 15, 20, 30, 45, 60];
+    const maxH = 60;
+    const endIdx = bars.length;
+    const startIdx = Math.max(maxH, endIdx - 60);
+    const xDates = [];
+    for (let i = startIdx; i < endIdx; i += 1) xDates.push(bars[i].time);
+
+    const zGrid = horizons.map((h) => {
+      const row = [];
+      for (let i = startIdx; i < endIdx; i += 1) {
+        const prev = bars[i - h]?.close;
+        const curr = bars[i]?.close;
+        row.push(prev > 0 ? Math.round(((curr / prev) - 1) * 10000) / 100 : 0);
+      }
+      return row;
+    });
+
+    window.Plotly.newPlot(
+      terrainPlot,
+      [{
+        type: "surface",
+        x: xDates,
+        y: horizons,
+        z: zGrid,
+        colorscale: [[0, "#991b1b"], [0.35, "#f4506a"], [0.5, "#1f2937"], [0.75, "#c9a86a"], [1, "#14b89a"]],
+        cmid: 0,
+        colorbar: { title: "Zwrot %", tickfont: { color: "#9aa4b5" }, titlefont: { color: "#d5dae5" } },
+        hovertemplate: `<b>${name} (${ticker})</b><br>Data: %{x}<br>Horyzont: %{y} sesji<br>Stopa zwrotu: %{z:+.2f}%<extra></extra>`,
+      }],
+      {
+        title: { text: `${name} (${ticker}) — Momentum Terrain 3D (zwroty dla okien 5–60 sesji)`, font: { color: "#f4f6f9", size: 13 }, x: 0.02 },
+        paper_bgcolor: "#0b0e14",
+        plot_bgcolor: "#0b0e14",
+        font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 11 },
+        hoverlabel: PLOTLY_DARK_HOVER,
+        margin: { l: 0, r: 0, t: 36, b: 8 },
+        height: 480,
+        scene: baseScene("Data sesji", "Horyzont (dni)", "Zwrot (%)"),
+      },
+      { responsive: true, displaylogo: false },
+    );
+  }
+
+  // 3. CHMURA GPW 3D
+  if (cloudPlot && !cloudPlot.hidden) {
+    loadGpwStocksFor3D().then((companies) => {
+      const valid = companies
+        .map((c) => {
+          const ret = Number(c.ret_3m_pct ?? c.return_3m_pct ?? c.ret_1m_pct ?? c.return_1m_pct ?? c.change_1m_pct ?? c.change_pct ?? c.ret_1d_pct ?? 0);
+          const atrPct = Number(c.atr_pct ?? c.atr_14_pct ?? c.volatility_20d_pct ?? c.volatility_pct ?? c.range_52w_pct ?? 2.5);
+          const rawTurn = c.avg_turnover_20d_mln ?? c.turnover_20d_mln ?? c.turnover_mln ??
+            (Number.isFinite(Number(c.avg_turnover_20d)) ? Number(c.avg_turnover_20d) / 1e6 : null) ??
+            (Number.isFinite(Number(c.turnover_pln)) ? Number(c.turnover_pln) / 1e6 : null) ??
+            (Number.isFinite(Number(c.volume)) && Number.isFinite(Number(c.price)) ? (Number(c.volume) * Number(c.price)) / 1e6 : 0);
+          const turn = Number(rawTurn);
+          return {
+            ticker: String(c.ticker || ""),
+            name: String(c.name || c.ticker || ""),
+            sector: String(c.sector || "GPW"),
+            ret,
+            atrPct,
+            turn,
+          };
+        })
+        .filter((r) => r.ticker && Number.isFinite(r.ret) && Number.isFinite(r.atrPct) && Number.isFinite(r.turn) && r.turn >= 0);
+
+      const others = valid.filter((r) => r.ticker.toUpperCase() !== ticker.toUpperCase());
+      const active = valid.filter((r) => r.ticker.toUpperCase() === ticker.toUpperCase());
+
+      const traces = [{
         type: "scatter3d",
-        marker: { size: 3, color: bars.map((b) => b.close), colorscale: "Viridis" },
-      }], {
-        paper_bgcolor: "rgba(0,0,0,0)",
-        plot_bgcolor: "rgba(0,0,0,0)",
-        margin: { l: 0, r: 0, t: 0, b: 0 },
-        font: { color: "#9aa4b5" },
-      }, { displayModeBar: false, responsive: true });
-    }
-  } catch { /* ignore */ }
+        mode: "markers",
+        name: "Spółki GPW",
+        x: others.map((r) => r.ret),
+        y: others.map((r) => r.atrPct),
+        z: others.map((r) => Math.round(r.turn * 100) / 100),
+        customdata: others.map((r) => [r.ticker, r.name, r.sector]),
+        marker: {
+          size: 5,
+          color: others.map((r) => r.ret),
+          colorscale: [[0, "#f4506a"], [0.5, "#94a3b8"], [1, "#14b89a"]],
+          cmid: 0,
+          opacity: 0.85,
+          line: { color: "rgba(255,255,255,0.2)", width: 0.5 },
+        },
+        hovertemplate: "<b>%{customdata[0]} — %{customdata[1]}</b><br>Sektor: %{customdata[2]}<br>Zwrot: %{x:+.2f}%<br>ATR / Zmienność: %{y:.2f}%<br>Obrót: %{z:.2f} mln zł<extra></extra>",
+      }];
+
+      if (active.length) {
+        traces.push({
+          type: "scatter3d",
+          mode: "markers+text",
+          name: `Aktywna: ${ticker}`,
+          x: active.map((r) => r.ret),
+          y: active.map((r) => r.atrPct),
+          z: active.map((r) => Math.round(r.turn * 100) / 100),
+          text: active.map((r) => r.ticker),
+          textposition: "top center",
+          textfont: { color: "#facc15", size: 13 },
+          customdata: active.map((r) => [r.ticker, r.name, r.sector]),
+          marker: { size: 9, symbol: "diamond", color: "#facc15", line: { color: "#ffffff", width: 1.5 } },
+          hovertemplate: "<b>★ %{customdata[0]} — %{customdata[1]}</b><br>Sektor: %{customdata[2]}<br>Zwrot: %{x:+.2f}%<br>ATR / Zmienność: %{y:.2f}%<br>Obrót: %{z:.2f} mln zł<extra></extra>",
+        });
+      }
+
+      window.Plotly.newPlot(
+        cloudPlot,
+        traces,
+        {
+          title: { text: `Rynek GPW 3D (${valid.length} spółek) · podświetlona: ${name} (${ticker})`, font: { color: "#f4f6f9", size: 13 }, x: 0.02 },
+          paper_bgcolor: "#0b0e14",
+          plot_bgcolor: "#0b0e14",
+          font: { color: "#cbd5e1", family: "Inter, system-ui, sans-serif", size: 11 },
+          hoverlabel: PLOTLY_DARK_HOVER,
+          legend: { orientation: "h", y: 1.02, x: 0.65, font: { color: "#cbd5e1" } },
+          margin: { l: 0, r: 0, t: 38, b: 8 },
+          height: 500,
+          scene: baseScene("Zwrot (%)", "ATR / Zmienność (%)", "Obrót (mln zł)"),
+        },
+        { responsive: true, displaylogo: false },
+      );
+    });
+  }
 }
 
 function refreshMainChart() {
@@ -3144,3 +3994,12 @@ async function initialize() {
 }
 
 initialize();
+
+if (typeof window !== "undefined" && !window.__hetmanAnalyticsEscBound) {
+  window.__hetmanAnalyticsEscBound = true;
+  window.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && state.analysisView && state.analysisView !== "main") {
+      setAnalysisView("main");
+    }
+  });
+}
