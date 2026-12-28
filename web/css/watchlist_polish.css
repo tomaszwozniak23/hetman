@@ -1,8 +1,14 @@
-/* HETMAN Watchlist Polish — spokojna estetyka terminalowa, koniec z bialym paskiem na cala szerokosc */
+/* HETMAN Watchlist v2 — koniec ze slopem: czysty design system assets/styles.css */
+body.watchlist-page {
+  background: var(--bg, #000000) !important;
+  color: var(--text, #f4f6f9) !important;
+}
+
 body.watchlist-page main.wl-shell {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 20px 24px 48px;
+  padding: 20px 24px 52px;
+  box-sizing: border-box;
 }
 
 body.watchlist-page .wl-header {
@@ -20,36 +26,77 @@ body.watchlist-page .wl-header h1 {
 
 body.watchlist-page .wl-pill-meta,
 body.watchlist-page .wl-pill-edu {
-  background: var(--surface, #0c0d10);
-  border: 1px solid var(--line, #22262e);
-  border-radius: 4px;
-  color: var(--text-muted, #aeb4bf);
-  font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 11px;
+  background: var(--surface, #0c0d10) !important;
+  border: 1px solid var(--line, #22262e) !important;
+  border-radius: 4px !important;
+  color: var(--text-muted, #aeb4bf) !important;
+  font-family: var(--font-mono, "JetBrains Mono", monospace) !important;
+  font-size: 11px !important;
 }
 
+/* Zdejmujemy jaskrawy niebieski neon i kolorowe ramki wokol kart */
 body.watchlist-page .wl-controls,
-body.watchlist-page .wl-regime-card,
 body.watchlist-page .wl-kpi,
 body.watchlist-page .wl-hero-card,
+body.watchlist-page .wl-hero,
 body.watchlist-page .wl-table-card,
-body.watchlist-page .wl-side-card {
+body.watchlist-page .wl-side-card,
+body.watchlist-page .wl-detail-card,
+body.watchlist-page [class*="wl-"][class*="card"] {
   background: var(--surface, #0c0d10) !important;
-  border-color: var(--line, #22262e) !important;
+  border: 1px solid var(--line, #22262e) !important;
   border-radius: 4px !important;
   box-shadow: none !important;
 }
 
+/* Karty rezimu WIG20/mWIG40/sWIG80: cienki dyskretny akcent tylko z lewej */
+body.watchlist-page .wl-regime-card {
+  background: var(--surface, #0c0d10) !important;
+  border: 1px solid var(--line, #22262e) !important;
+  border-left-width: 3px !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+/* Aktywne przyciski horyzontu: elegancka biel na czerni zamiast krzykliwego niebieskiego */
+body.watchlist-page button.is-active,
+body.watchlist-page .wl-tab.is-active,
+body.watchlist-page .wl-seg button.is-active,
+body.watchlist-page .wl-horizon button.is-active,
+body.watchlist-page [data-horizon].is-active {
+  background: var(--text, #f4f6f9) !important;
+  border-color: var(--text, #f4f6f9) !important;
+  color: var(--bg, #000000) !important;
+  box-shadow: none !important;
+}
+
+body.watchlist-page [data-dir="long"].is-active,
+body.watchlist-page [data-side="long"].is-active {
+  background: rgba(8, 153, 129, 0.16) !important;
+  border-color: var(--pos, #089981) !important;
+  color: var(--pos, #089981) !important;
+}
+
+body.watchlist-page [data-dir="short"].is-active,
+body.watchlist-page [data-side="short"].is-active {
+  background: rgba(242, 54, 69, 0.16) !important;
+  border-color: var(--neg, #f23645) !important;
+  color: var(--neg, #f23645) !important;
+}
+
+/* Koniec z wielkim bialym paskiem "Zobacz pelny breakdown" na 100% szerokosci */
+body.watchlist-page .wl-hero button,
+body.watchlist-page .wl-hero-card button,
 body.watchlist-page .wl-breakdown-toggle,
 body.watchlist-page .wl-hero-breakdown-btn,
 body.watchlist-page button[id*="breakdown"],
 body.watchlist-page button[class*="breakdown"] {
   width: auto !important;
+  max-width: max-content !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 7px 14px !important;
-  margin: 12px 8px 0 0 !important;
   background: var(--surface-2, #121418) !important;
   border: 1px solid var(--line-strong, #343a46) !important;
   border-radius: 4px !important;
@@ -57,36 +104,84 @@ body.watchlist-page button[class*="breakdown"] {
   font-family: var(--font-mono, "JetBrains Mono", monospace) !important;
   font-size: 11.5px !important;
   font-weight: 500 !important;
-  letter-spacing: 0.02em !important;
+  box-shadow: none !important;
 }
 
-body.watchlist-page .wl-breakdown-toggle:hover,
-body.watchlist-page .wl-hero-breakdown-btn:hover,
-body.watchlist-page button[id*="breakdown"]:hover,
+body.watchlist-page .wl-hero button:hover,
+body.watchlist-page .wl-hero-card button:hover,
 body.watchlist-page button[class*="breakdown"]:hover {
   border-color: var(--pos, #089981) !important;
   color: var(--pos, #089981) !important;
 }
 
-body.watchlist-page .wl-hero-actions {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  gap: 8px !important;
-  margin-top: 12px !important;
-}
-
-body.watchlist-page .wl-score-badge,
-body.watchlist-page .wl-hero-score {
-  background: rgba(8, 153, 129, 0.12) !important;
-  border: 1px solid rgba(8, 153, 129, 0.45) !important;
+body.watchlist-page .wl-hero a,
+body.watchlist-page .wl-hero-card a {
   border-radius: 4px !important;
-  color: var(--pos, #089981) !important;
+  border: 1px solid var(--line-strong, #343a46) !important;
+  background: var(--surface-2, #121418) !important;
+  color: var(--text-muted, #aeb4bf) !important;
+  font-family: var(--font-mono, "JetBrains Mono", monospace) !important;
+  font-size: 11.5px !important;
 }
 
-body.watchlist-page .wl-seg button.is-active,
-body.watchlist-page .wl-horizon button.is-active {
-  background: var(--text, #f4f6f9) !important;
+body.watchlist-page .wl-hero a:hover,
+body.watchlist-page .wl-hero-card a:hover {
   border-color: var(--text, #f4f6f9) !important;
-  color: var(--bg, #000000) !important;
+  color: var(--text, #f4f6f9) !important;
+}
+
+/* Nowy boks "Po ludzku: dlaczego ta spolka jest na liscie?" */
+.wl-human-brief {
+  margin: 14px 0 12px;
+  padding: 12px 14px;
+  background: var(--surface-2, #121418);
+  border: 1px solid var(--line, #22262e);
+  border-left: 2px solid var(--pos, #089981);
+  border-radius: 4px;
+}
+
+.wl-human-brief-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pos, #089981);
+}
+
+.wl-human-brief p {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: #d7dde6;
+}
+
+.wl-human-brief-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wl-human-report-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(8, 153, 129, 0.5);
+  background: rgba(8, 153, 129, 0.12);
+  color: #089981 !important;
+  text-decoration: none;
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+}
+
+.wl-human-report-link:hover {
+  background: rgba(8, 153, 129, 0.24);
+  color: #f4f6f9 !important;
 }

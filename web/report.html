@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="assets/styles.css?v=48" />
   <link rel="stylesheet" href="css/ultra_studio.css?v=5" />
   <link rel="stylesheet" href="css/report_terminal.css?v=2" />
+  <link rel="stylesheet" href="css/help_tooltips.css?v=1" />
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 </head>
 <body class="app-revealed terminal-body">
@@ -167,11 +168,12 @@
           <div class="rep-table-scroll">
             <table class="rep-table">
               <thead>
-                <tr><th>Kwartał</th><th>Przychody</th><th>EBIT</th><th>Marża EBIT</th><th>Zysk netto</th><th>CFO</th><th>CAPEX</th><th>Gotówka</th></tr>
+                <tr><th>Kwartał</th><th>Przychody</th><th>EBIT</th><th>Marża</th><th>Zysk netto</th><th>CFO</th><th>FCF</th><th>Gotówka</th></tr>
               </thead>
               <tbody id="rep-s2-quarters-body"></tbody>
             </table>
           </div>
+          <p id="rep-s2-quarters-note" class="rep-muted" style="margin:6px 0 0;"></p>
         </div>
 
         <div class="rep-grid-even">
@@ -182,7 +184,7 @@
             </table>
           </div>
           <div>
-            <h2>Audyt Maker-Checker (8 bramek weryfikacji)</h2>
+            <h2>Audyt Maker-Checker (8 bramek weryfikacji)<button type="button" class="hq-help-btn" data-help-key="maker_checker" aria-label="Wyjaśnienie Maker-Checker" aria-expanded="false">?</button></h2>
             <ul id="rep-s2-audit-notes"></ul>
           </div>
         </div>
@@ -212,13 +214,13 @@
         </div>
 
         <div class="rep-callout" style="margin-top:0;margin-bottom:14px;">
-          <h2>Jak czytać rozbieżność między modelami wyceny</h2>
+          <h2>Jak czytać rozbieżność między modelami wyceny<button type="button" class="hq-help-btn" data-help-key="mc_fund" aria-label="Wyjaśnienie Monte Carlo" aria-expanded="false">?</button><button type="button" class="hq-help-btn" data-help-key="mc_price" aria-label="Wyjaśnienie Block Bootstrap" aria-expanded="false">?</button></h2>
           <p>Symulacja fundamentalna losuje WACC, tempo wzrostu FCF i wzrost terminalny, badając realny margines bezpieczeństwa wobec bieżącej ceny. Symulacja cenowa (Block Bootstrap 1Y) losuje 10-sesyjne bloki historycznych stóp zwrotu, zachowując grupowanie zmienności. Dla decyzji 12M nadrzędna jest spójność wyceny fundamentalnej, Reverse DCF i scenariuszy ważonych prawdopodobieństwem.</p>
         </div>
 
         <div class="rep-grid-even">
           <div>
-            <h2>Drzewo Dwumianowe CRR 1Y (12 kroków)</h2>
+            <h2>Drzewo Dwumianowe CRR 1Y (12 kroków)<button type="button" class="hq-help-btn" data-help-key="crr_tree" aria-label="Wyjaśnienie CRR" aria-expanded="false">?</button></h2>
             <table class="rep-table">
               <tbody id="rep-s3-tree-body"></tbody>
             </table>
@@ -254,7 +256,7 @@
 
         <div class="rep-grid-even">
           <div>
-            <h2>Podsumowanie sezonowości (3 najlepsze i 3 najsłabsze miesiące)</h2>
+            <h2>Podsumowanie sezonowości (3 najlepsze i 3 najsłabsze miesiące)<button type="button" class="hq-help-btn" data-help-key="seasonality" aria-label="Wyjaśnienie sezonowości" aria-expanded="false">?</button></h2>
             <table class="rep-table">
               <thead><tr><th>Miesiąc</th><th>Śr. zwrot</th><th>Mediana</th><th>Win rate</th></tr></thead>
               <tbody id="rep-s4-season-body"></tbody>
@@ -298,7 +300,7 @@
         </div>
 
         <div style="margin-bottom:14px;">
-          <h2>Testy warunków skrajnych (Stress-Testy)</h2>
+          <h2>Testy warunków skrajnych (Stress-Testy)<button type="button" class="hq-help-btn" data-help-key="stress_tests" aria-label="Wyjaśnienie Stress-Testów" aria-expanded="false">?</button></h2>
           <table class="rep-table">
             <thead><tr><th>Scenariusz szoku</th><th>Szacowany wpływ</th></tr></thead>
             <tbody id="rep-s5-stress-body"></tbody>
@@ -306,7 +308,7 @@
         </div>
 
         <div>
-          <h2>Quality Gate &mdash; werdykt systemu Maker-Checker</h2>
+          <h2>Quality Gate &mdash; werdykt systemu Maker-Checker<button type="button" class="hq-help-btn" data-help-key="maker_checker" aria-label="Wyjaśnienie Quality Gate" aria-expanded="false">?</button></h2>
           <div id="rep-s5-quality-gate" class="rep-gate-pass">Weryfikacja w toku&hellip;</div>
         </div>
 
@@ -319,6 +321,7 @@
   </main>
 
   <script type="module" src="js/site_nav.js?v=17"></script>
-  <script type="module" src="js/company_report_engine.js?v=2"></script>
+  <script type="module" src="js/help_tooltips.js?v=1"></script>
+  <script type="module" src="js/company_report_engine.js?v=3"></script>
 </body>
 </html>

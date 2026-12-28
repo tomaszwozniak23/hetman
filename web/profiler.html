@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Profil Inwestora — HETMAN</title>
+  <title>Profil Inwestora PRO — HETMAN</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css?v=48" />
   <link rel="stylesheet" href="css/ultra_studio.css?v=5" />
-  <link rel="stylesheet" href="css/profiler.css?v=3" />
+  <link rel="stylesheet" href="css/profiler.css?v=4" />
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 </head>
 <body class="app-revealed terminal-body">
@@ -21,8 +21,9 @@
       <span class="cmd-module">Profil Inwestora</span>
     </div>
     <nav class="cmd-tabs" aria-label="Sekcje Profilu Inwestora">
-      <a class="cmd-tab is-active" href="#profiler-questions-host">01 Test 6 Osi</a>
-      <a class="cmd-tab" href="#profiler-results-section">02 Wynik &amp; Spółki GPW</a>
+      <a class="cmd-tab is-active" href="#profiler-questions-host">01 Test 36 Pytań</a>
+      <a class="cmd-tab" href="#profiler-results-section">02 Portret &amp; Lektury</a>
+      <a class="cmd-tab" href="#profiler-gpw-match">03 Spółki GPW</a>
     </nav>
     <div class="cmd-right"></div>
   </header>
@@ -30,18 +31,18 @@
   <main id="investor-profiler-app" class="term-workspace profiler-workspace">
     <section class="profiler-head">
       <div>
-        <p class="eyebrow">HETMAN / INVESTOR PROFILER · 6 OSI · LIVE GPW 140 &amp; ETF</p>
-        <h1>Profil Inwestora &amp; Dobór Strategii GPW</h1>
-        <p>6 bloków po 3 pytania (horyzont, psychologia obsunięć, filozofia rynkowa, warsztat, specyfika GPW i zarządzanie ryzykiem). Silnik wyznacza Twój archetyp, dobiera wskaźniki fundamentalne oraz techniczne i na żywo dopasowuje spółki ze skanera GPW.</p>
+        <p class="eyebrow">HETMAN / INVESTOR PROFILER PRO · 36 PYTAŃ · 6 OSI · MENTORZY · KSIĄŻKI · LIVE GPW 140</p>
+        <h1>Profil Inwestora &amp; Mapa Twojego Stylu na GPW</h1>
+        <p>6 pogłębionych bloków po 6 pytań (horyzont, psychologia obsunięć, filozofia rynkowa, warsztat, specyfika GPW i zarządzanie ryzykiem). Otrzymasz pełny portret psychologiczny, przykłady słynnych inwestorów i książek pod Twój styl, porównanie dobrej i złej analizy fundamentalnej oraz technicznej, a także live screening 140 spółek GPW.</p>
       </div>
       <div class="profiler-actions-group">
         <a id="profiler-home-link" href="index.html" class="btn-term" style="text-decoration:none;">&larr; Strona główna</a>
-        <button type="button" id="profiler-view-mode-btn" class="btn-term">Pokaż wszystkie pytania</button>
+        <button type="button" id="profiler-view-mode-btn" class="btn-term">Pokaż wszystkie 36 pytań</button>
       </div>
     </section>
 
     <div class="profiler-progress-wrap">
-      <span id="profiler-progress-label" class="profiler-progress-label">Postęp ankiety: 0 / 18 pytań (0%)</span>
+      <span id="profiler-progress-label" class="profiler-progress-label">Postęp ankiety: 0 / 36 pytań (0%)</span>
       <div class="profiler-progress-bar">
         <div id="profiler-progress-fill" class="profiler-progress-fill"></div>
       </div>
@@ -57,39 +58,76 @@
         <button type="button" id="profiler-next-btn" class="btn-term-solid">Następny krok &rarr;</button>
       </div>
       <div class="profiler-actions-group">
-        <button type="button" id="profiler-submit-btn" class="btn-term-solid">Wyznacz profil i dobierz spółki GPW</button>
+        <button type="button" id="profiler-submit-btn" class="btn-term-solid">Wyznacz pełny profil i dobierz spółki GPW</button>
         <button type="button" id="profiler-demo-fill-btn" class="btn-term">Szybki podgląd (demo)</button>
+        <button type="button" id="profiler-print-btn" class="btn-term">Drukuj / PDF</button>
         <button type="button" id="profiler-reset-btn" class="btn-term">Wyczyść</button>
       </div>
     </div>
 
     <section id="profiler-results-section" hidden>
+      <!-- 1. KIM JESTES + RADAR -->
       <div class="profiler-result-grid">
         <div id="profiler-archetype-card" class="profiler-card"></div>
         <div class="profiler-card">
           <h3>Radar 6 osi Twojego profilu</h3>
           <div id="profiler-radar-chart" class="profiler-radar-host"></div>
+          <div id="profiler-axis-bars" class="profiler-axis-bars"></div>
         </div>
       </div>
 
-      <div class="profiler-3col">
+      <!-- 2. SLYNNI INWESTORZY + POLECANE KSIAZKI -->
+      <div class="profiler-2col">
         <div class="profiler-card">
-          <h3>Kluczowe wskaźniki fundamentalne</h3>
-          <ul id="profiler-fa-list" class="profiler-list"></ul>
+          <h3>Słynni inwestorzy w Twoim stylu (od kogo się uczyć)</h3>
+          <div id="profiler-mentors-grid" class="profiler-mentors-grid"></div>
         </div>
         <div class="profiler-card">
-          <h3>Kluczowe wskaźniki techniczne</h3>
-          <ul id="profiler-ta-list" class="profiler-list"></ul>
+          <h3>Polecane książki dopasowane do tego profilu</h3>
+          <div id="profiler-books-grid" class="profiler-books-grid"></div>
         </div>
-        <div class="profiler-card">
-          <h3>Pułapki i szum do ignorowania</h3>
+      </div>
+
+      <!-- 3. DOBRA VS ZLA ANALIZA FUNDAMENTALNA -->
+      <div class="profiler-2col">
+        <div class="profiler-card is-good">
+          <h3>Dobra analiza fundamentalna dla Ciebie (na co patrzeć w FA)</h3>
+          <ul id="profiler-good-fa-list" class="profiler-list"></ul>
+        </div>
+        <div class="profiler-card is-bad">
+          <h3>Zła analiza fundamentalna (pułapki FA do odrzucenia)</h3>
+          <ul id="profiler-bad-fa-list" class="profiler-list"></ul>
+        </div>
+      </div>
+
+      <!-- 4. DOBRE VS ZLE WSKAZNIKI TECHNICZNE -->
+      <div class="profiler-2col">
+        <div class="profiler-card is-good">
+          <h3>Dobre wskaźniki techniczne dla Ciebie (co realnie pomaga w TA)</h3>
+          <ul id="profiler-good-ta-list" class="profiler-list"></ul>
+        </div>
+        <div class="profiler-card is-bad">
+          <h3>Złe nawyki i szum techniczny (wyrzuć z wykresu)</h3>
+          <ul id="profiler-bad-ta-list" class="profiler-list"></ul>
+        </div>
+      </div>
+
+      <!-- 5. CHECKLISTA OPERACYJNA: NA CO PATRZEC VS CZEGO UNIKAC -->
+      <div class="profiler-2col">
+        <div class="profiler-card is-good">
+          <h3>Twoja checklista: na co patrzeć regularnie</h3>
+          <ul id="profiler-watch-list" class="profiler-list"></ul>
+        </div>
+        <div class="profiler-card is-bad">
+          <h3>Czego kategorycznie unikać przy tym charakterze</h3>
           <ul id="profiler-avoid-list" class="profiler-list"></ul>
         </div>
       </div>
 
-      <div class="profiler-card" style="margin-bottom:14px;">
-        <h3>Top 10 spółek GPW dopasowanych do Twojego profilu</h3>
-        <div class="ultra-table-wrap" style="max-height:360px;">
+      <!-- 6. DOBRE I ZLE SPOLKI GPW (LIVE 140) -->
+      <div id="profiler-gpw-match" class="profiler-card is-good" style="margin-bottom:14px;">
+        <h3>Dobre spółki GPW dla Twojego profilu (Top 10 dopasowania na żywo)</h3>
+        <div class="ultra-table-wrap" style="max-height:380px;">
           <table class="ultra-table">
             <thead>
               <tr>
@@ -109,8 +147,8 @@
         </div>
       </div>
 
-      <div class="profiler-card" style="margin-bottom:14px;">
-        <h3>Top 10 spółek GPW odradzanych dla Twojego profilu</h3>
+      <div class="profiler-card is-bad" style="margin-bottom:14px;">
+        <h3>Złe / odradzane spółki GPW dla Twojego profilu (Top 10 niezgodności)</h3>
         <div class="ultra-table-wrap" style="max-height:340px;">
           <table class="ultra-table">
             <thead>
@@ -137,6 +175,6 @@
   </main>
 
   <script type="module" src="js/site_nav.js?v=17"></script>
-  <script type="module" src="js/investor_profiler.js?v=4"></script>
+  <script type="module" src="js/investor_profiler.js?v=5"></script>
 </body>
 </html>

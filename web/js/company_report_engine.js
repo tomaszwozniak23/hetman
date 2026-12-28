@@ -10,6 +10,7 @@ import {
   resolveCashFlowBase,
   solveReverseDcfImpliedGrowth,
 } from "./stocks_valuation_lab.js";
+import { helpBtnHtml } from "./help_tooltips.js";
 
 function toNum(v, fallback = null) {
   if (v === null || v === undefined || v === "") return fallback;
@@ -766,7 +767,9 @@ export function buildCompanyReportModel(company, detail, options = {}) {
   const fyList = Array.isArray(detail?.fundamentals_pit?.fy) ? detail.fundamentals_pit.fy : [];
   const fyByYear = new Map();
   for (const row of fyList) {
-    const yr = String(row.year ?? row.fiscal_year ?? row.period ?? row.date ?? "").slice(0, 4);
+    const rawLbl = String(row.period_label ?? row.year ?? row.fiscal_year ?? row.period ?? row.date ?? "");
+    const yrM = rawLbl.match(/20\d{2}/);
+    const yr = yrM ? yrM[0] : rawLbl.slice(0, 4);
     if (yr) fyByYear.set(yr, row);
   }
   const histByYear = new Map();
@@ -799,22 +802,30 @@ export function buildCompanyReportModel(company, detail, options = {}) {
     };
   });
 
-  // Quarterly rows (last 8 quarters)
+  // Quarterly rows (last 8 quarters — z obsluga period_label, FCF i marzy netto gdy brak EBIT)
   const qRaw = Array.isArray(detail?.fundamentals_pit?.quarters) ? detail.fundamentals_pit.quarters : [];
   const quarterlyRows = qRaw.slice(-8).reverse().map((q) => {
     const rev = pickNum(q, ["revenue_mln", "total_revenue_mln", "revenue", "net_revenue_mln"]);
     const ebit = pickNum(q, ["ebit_mln", "operating_income_mln", "ebit"]);
+    const netInc = pickNum(q, ["net_income_mln", "net_income"]);
+    const cfo = pickNum(q, ["cfo_mln", "operating_cash_flow_mln", "cfo"]);
+    const capex = pickNum(q, ["capex_mln", "capex", "cfi_mln"]);
+    const fcfDirect = pickNum(q, ["fcf_mln", "fcf"]);
+    const fcf = fcfDirect !== null ? fcfDirect : (cfo !== null && capex !== null ? roundN(cfo - Math.abs(capex), 1) : null);
     return {
-      period: String(q.period ?? q.quarter ?? q.date ?? "\u2014"),
+      period: String(q.period_label ?? q.period ?? q.quarter ?? q.filing_date ?? q.date ?? "\u2014"),
       revenue: rev,
       ebit,
       ebitMargin: rev && ebit !== null ? roundN((ebit / rev) * 100, 1) : null,
-      netIncome: pickNum(q, ["net_income_mln", "net_income"]),
-      cfo: pickNum(q, ["cfo_mln", "operating_cash_flow_mln", "cfo"]),
-      capex: pickNum(q, ["capex_mln", "capex", "cfi_mln"]),
+      netMargin: rev && netInc !== null ? roundN((netInc / rev) * 100, 1) : null,
+      netIncome: netInc,
+      cfo,
+      capex,
+      fcf,
       cash: pickNum(q, ["cash_mln", "cash_short_term_mln", "cash"]),
     };
   });
+  const missingQuarterlyFields = quarterlyRows.length > 0 && quarterlyRows.every((q) => q.ebit === null || q.cash === null);
 
   // Deterministic Kill Criteria, Weakest Assumptions, Socratic Questions & Stress-Tests
   const nd = toNum(company?.net_debt_ebitda, null);
@@ -859,10 +870,38 @@ export function buildCompanyReportModel(company, detail, options = {}) {
     { scenario: "Ogon rozk\u0142adu 1Y (CVaR 95% MC)", impact: mcPrice.valid ? `${mcPrice.cvar95Price.toFixed(2)} z\u0142 (${roundN(((mcPrice.cvar95Price / px) - 1) * 100, 1)}%)` : `-${qt.es95Pct}% (1D ES)` },
   ];
 
-  const execSummary = `${company.name} (${company.ticker}, sektor ${company.sector_16 || "GPW"}) notowana jest po ${px.toFixed(2)} z\u0142 wobec warto\u015bci oczekiwanej 12M ${evPrice12m.toFixed(2)} z\u0142 (${upsideEvPct >= 0 ? "+" : ""}${upsideEvPct}%). `
-    + `Model Reverse DCF (10Y, WACC ${waccPct.toFixed(1)}%) wskazuje ${rdcf.impliedGrowthPct !== null ? `implikowany wzrost FCF ${rdcf.impliedGrowthPct.toFixed(1)}%/rok` : "brak dodatniej bazy FCF (wycena mno\u017cnikowa)"}. `
-    + `Audyt ilo\u015bciowy qtmath (${qt.windowLabel}): Sharpe ${qt.sharpeAnn}, zmienno\u015b\u0107 ${qt.annVolPct}%, Max DD -${qt.maxDdPct}%. `
-    + `Bramka Maker-Checker: ${audit.overall} (${audit.passCount}/8 PASS, ${audit.warnCount} WARN, ${audit.failCount} FAIL).`;
+  // Ludzka interpretacja wyceny, oczekiwan rynku, ryzyka i audytu
+  let valSentence = "";
+  if (upsideEvPct >= 20) {
+    valSentence = `Na dzi\u015b ${company.name} (${company.ticker}) wygl\u0105da atrakcyjnie wycenowo: kurs ${px.toFixed(2)} z\u0142 daje ok. +${upsideEvPct}% potencja\u0142u do naszego wa\u017conego celu 12M (${evPrice12m.toFixed(2)} z\u0142), czyli rynek zostawia tu wyra\u017any margines bezpiecze\u0144stwa.`;
+  } else if (upsideEvPct >= 5) {
+    valSentence = `${company.name} (${company.ticker}, kurs ${px.toFixed(2)} z\u0142) jest wyceniana lekko poni\u017cej naszej warto\u015bci oczekiwanej 12M (${evPrice12m.toFixed(2)} z\u0142, czyli +${upsideEvPct}%) \u2014 to rozs\u0105dna cena, ale nie g\u0142\u0119boka promocja, wi\u0119c kluczowa b\u0119dzie poprawa wynik\u00f3w.`;
+  } else if (upsideEvPct > -10) {
+    valSentence = `Rynek wycenia ${company.name} (${company.ticker}, ${px.toFixed(2)} z\u0142) praktycznie w punkt wobec celu 12M (${evPrice12m.toFixed(2)} z\u0142, r\u00f3\u017cnica ${upsideEvPct >= 0 ? "+" : ""}${upsideEvPct}%). Przy tej cenie nie ma ju\u017c prostego dyskonta \u2014 zysk zale\u017cy od dalszego dowo\u017cenia wzrostu.`;
+  } else {
+    valSentence = `Uwaga na cen\u0119: ${company.name} (${company.ticker}) kosztuje obecnie ${px.toFixed(2)} z\u0142, czyli o ${Math.abs(upsideEvPct).toFixed(1)}% wi\u0119cej ni\u017c wynika z naszych wa\u017conych scenariuszy 12M (${evPrice12m.toFixed(2)} z\u0142). Margines bezpiecze\u0144stwa jest ujemny \u2014 ka\u017cde potkni\u0119cie w wynikach mo\u017ce bole\u0107.`;
+  }
+
+  let rdcfSentence = "";
+  if (rdcf.impliedGrowthPct !== null) {
+    if (rdcf.impliedGrowthPct <= 2) {
+      rdcfSentence = `Z Reverse DCF wynika, \u017ce w cenie zaszyty jest bardzo niski wzrost got\u00f3wki (${rdcf.impliedGrowthPct.toFixed(1)}%/rok) \u2014 sp\u00f3\u0142ka nie musi dokonywa\u0107 cud\u00f3w, wystarczy \u017ce utrzyma obecny poziom biznesu.`;
+    } else if (rdcf.impliedGrowthPct <= 12) {
+      rdcfSentence = `Reverse DCF pokazuje, \u017ce bie\u017c\u0105cy kurs zak\u0142ada umiarkowany, realny wzrost wolnej got\u00f3wki o ok. ${rdcf.impliedGrowthPct.toFixed(1)}% rocznie przez dekad\u0119.`;
+    } else {
+      rdcfSentence = `Reverse DCF ostrzega przed wysokimi oczekiwaniami: dzisiejsza cena wymaga wzrostu wolnej got\u00f3wki a\u017c o ${rdcf.impliedGrowthPct.toFixed(1)}% rocznie przez 10 lat.`;
+    }
+  } else {
+    rdcfSentence = `Sp\u00f3\u0142ka nie ma dodatniej bazy wolnej got\u00f3wki (lub jest instytucj\u0105 finansow\u0105), dlatego zamiast klasycznego DCF liczy si\u0119 tu wycena mno\u017cnikowa, ROE i bilans.`;
+  }
+
+  const volWord = qt.annVolPct > 42 ? "mocno nerwowy papier" : qt.annVolPct > 28 ? "typowo zmienny walor GPW" : "relatywnie spokojny papier";
+  const riskSentence = `Pod k\u0105tem ryzyka to ${volWord} (zmienno\u015b\u0107 ${qt.annVolPct}%/rok, najwi\u0119kszy historyczny zjazd -${qt.maxDdPct}%). `
+    + (audit.failCount === 0
+      ? `Nasz 8-bramkowy audyt danych Maker-Checker nie wykry\u0142 b\u0142\u0119d\u00f3w krytycznych (${audit.passCount}/8 PASS).`
+      : `Audyt Maker-Checker zapali\u0142 ${audit.failCount} czerwone lampki (szczeg\u00f3\u0142y na Stronie 2) \u2014 zanim podejmiesz decyzj\u0119, sprawd\u017a konkretnie, kt\u00f3re bramki nie przesz\u0142y.`);
+
+  const execSummary = `${valSentence} ${rdcfSentence} ${riskSentence}`;
 
   return {
     ticker: company.ticker,
@@ -880,11 +919,12 @@ export function buildCompanyReportModel(company, detail, options = {}) {
     verdictLabel,
     biasClass,
     execSummary,
-    thesis12m: `Cel wa\u017cony prawdopodobie\u0144stwem wynosi ${evPrice12m.toFixed(2)} z\u0142 (${upsideEvPct >= 0 ? "+" : ""}${upsideEvPct}%) przy Stop-Loss 2\u00d7ATR na poziomie ${qt.sl2AtrPrice.toFixed(2)} z\u0142.`,
-    horizonGap: `Scenariusz 3Y Hetman (Base ${toNum(company.fv_3y_base, base12m).toFixed(2)} z\u0142, Bull ${toNum(company.fv_3y_bull, sHi).toFixed(2)} z\u0142) weryfikowany jest przez konwersj\u0119 got\u00f3wki i ROIC (${roic !== null ? `${roic.toFixed(1)}%` : "N/D"}).`,
+    thesis12m: `W horyzoncie roku nasz wa\u017cony punkt odniesienia to ${evPrice12m.toFixed(2)} z\u0142 (${upsideEvPct >= 0 ? "+" : ""}${upsideEvPct}%). Je\u015bli grasz pozycj\u0119 aktywnie, logiczny poziom obronny (2\u00d7ATR) wypada przy ${qt.sl2AtrPrice.toFixed(2)} z\u0142 \u2014 poni\u017cej tej ceny psuje si\u0119 kr\u00f3tkoterminowa struktura.`,
+    horizonGap: `W d\u0142u\u017cszym terminie (3 lata+) kluczowe nie b\u0119d\u0105 pojedyncze kwarta\u0142y, tylko to, czy firma utrzyma zwrot z kapita\u0142u (ROIC: ${roic !== null ? `${roic.toFixed(1)}%` : "b.d."}) i dowiezie bazowy scenariusz 3Y (${toNum(company.fv_3y_base, base12m).toFixed(2)} z\u0142, w wariancie optymistycznym ${toNum(company.fv_3y_bull, sHi).toFixed(2)} z\u0142).`,
     scenarios,
     statsRows,
     quarterlyRows,
+    missingQuarterlyFields,
     killCriteria,
     weakestAssumptions,
     socraticQuestions,
@@ -1117,13 +1157,13 @@ export function mountCompanyReportStudio() {
     setHtml(
       "rep-s1-kpis",
       [
-        ["Kurs", `${m.price.toFixed(2)} z\u0142`],
-        ["Kapitalizacja", m.mcapMln !== null ? `${m.mcapMln.toFixed(0)} mln` : "\u2014"],
-        ["Warto\u015b\u0107 ocz. 12M", `${m.evPrice12m.toFixed(2)} z\u0142`],
-        ["Reverse DCF (10Y)", m.rdcf.impliedGrowthPct !== null ? `${m.rdcf.impliedGrowthPct.toFixed(1)}%/r` : "N/D"],
-        [`Zmienno\u015b\u0107`, `${m.qt.annVolPct.toFixed(1)}%`],
-        ["Max DD", `-${m.qt.maxDdPct.toFixed(1)}%`],
-      ].map(([l, v]) => `<div class="rep-kpi"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join(""),
+        ["Kurs", `${m.price.toFixed(2)} z\u0142`, null],
+        ["Kapitalizacja", m.mcapMln !== null ? `${m.mcapMln.toFixed(0)} mln` : "\u2014", null],
+        ["Warto\u015b\u0107 ocz. 12M", `${m.evPrice12m.toFixed(2)} z\u0142`, "ev_12m"],
+        ["Reverse DCF (10Y)", m.rdcf.impliedGrowthPct !== null ? `${m.rdcf.impliedGrowthPct.toFixed(1)}%/r` : "N/D", "reverse_dcf"],
+        ["Zmienno\u015b\u0107", `${m.qt.annVolPct.toFixed(1)}%`, "volatility"],
+        ["Max DD", `-${m.qt.maxDdPct.toFixed(1)}%`, "max_dd"],
+      ].map(([l, v, hk]) => `<div class="rep-kpi"><div class="lbl">${l}${hk ? helpBtnHtml(hk) : ""}</div><div class="val">${v}</div></div>`).join(""),
     );
 
     setTxt("rep-s1-exec", m.execSummary);
@@ -1140,17 +1180,17 @@ export function mountCompanyReportStudio() {
     setHtml(
       "rep-s1-qt-body",
       [
-        ["Sharpe (roczny / t-stat)", `${m.qt.sharpeAnn} / ${m.qt.tStat}`],
-        ["PSR (&gt;0) / MinTRL", `${m.qt.psrPct}% / ${m.qt.minTrlYears !== null ? `${m.qt.minTrlYears} lat` : ">100 lat"}`],
-        ["Deflated Sharpe (N=10)", `${m.qt.dsrPct}%`],
-        ["Werdykt qtmath.check", `<strong>${escHtml(m.qt.verdict)}</strong>`],
-        ["Re\u017cim (OU Half-Life)", escHtml(m.qt.regimeLabel)],
-        ["Volatility Drag (\u00bd\u03c3\u00b2)", `-${m.qt.volDragPct}% / rok`],
-        ["VaR 95% / ES 95% (1D)", `-${m.qt.var95Pct}% / -${m.qt.es95Pct}%`],
-        ["Koszt wej\u015bcia (50k z\u0142)", `${m.qt.impact50kBps} bps`],
-        ["Sizing (\u00bc Kelly cap 25%)", `${m.qt.kellyQuarterPct}% (raw ${m.qt.kellyRawPct}%)`],
-        ["Stop-Loss AT (2\u00d7ATR)", `${m.qt.sl2AtrPrice.toFixed(2)} z\u0142 (ATR ${m.qt.atr14.toFixed(2)})`],
-      ].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join(""),
+        ["Sharpe (roczny / t-stat)", `${m.qt.sharpeAnn} / ${m.qt.tStat}`, "sharpe_tstat"],
+        ["PSR (&gt;0) / MinTRL", `${m.qt.psrPct}% / ${m.qt.minTrlYears !== null ? `${m.qt.minTrlYears} lat` : ">100 lat"}`, "psr_mintrl"],
+        ["Deflated Sharpe (N=10)", `${m.qt.dsrPct}%`, "dsr"],
+        ["Werdykt qtmath.check", `<strong>${escHtml(m.qt.verdict)}</strong>`, "sharpe_tstat"],
+        ["Re\u017cim (OU Half-Life)", escHtml(m.qt.regimeLabel), "ou_halflife"],
+        ["Volatility Drag (\u00bd\u03c3\u00b2)", `-${m.qt.volDragPct}% / rok`, "vol_drag"],
+        ["VaR 95% / ES 95% (1D)", `-${m.qt.var95Pct}% / -${m.qt.es95Pct}%`, "var_es"],
+        ["Koszt wej\u015bcia (50k z\u0142)", `${m.qt.impact50kBps} bps`, "sqrt_impact"],
+        ["Sizing (\u00bc Kelly cap 25%)", `${m.qt.kellyQuarterPct}% (raw ${m.qt.kellyRawPct}%)`, "kelly"],
+        ["Stop-Loss AT (2\u00d7ATR)", `${m.qt.sl2AtrPrice.toFixed(2)} z\u0142 (ATR ${m.qt.atr14.toFixed(2)})`, "sl_atr"],
+      ].map(([k, v, hk]) => `<tr><td>${k}${hk ? helpBtnHtml(hk) : ""}</td><td>${v}</td></tr>`).join(""),
     );
     setHtml("rep-s1-weak", m.weakestAssumptions.map((w) => `<li>${escHtml(w)}</li>`).join(""));
 
@@ -1164,20 +1204,31 @@ export function mountCompanyReportStudio() {
     setHtml(
       "rep-s2-kpis",
       [
-        ["ROIC", fmt(roic, 1, "%")],
-        ["ROIC - WACC", roic !== null ? `${(roic - m.waccPct >= 0 ? "+" : "")}${(roic - m.waccPct).toFixed(1)} pp` : "\u2014"],
-        ["FCF / Zysk n.", fcfConv],
-        ["Piotroski F-Score", c.piotroski_f_score !== null && c.piotroski_f_score !== undefined ? `${c.piotroski_f_score}/9` : "\u2014"],
-        ["Altman Z-Score", fmt(c.altman_z_score, 2)],
-        ["D\u0142ug netto / EBITDA", fmt(c.net_debt_ebitda, 2, "x")],
-      ].map(([l, v]) => `<div class="rep-kpi"><div class="lbl">${l}</div><div class="val">${v}</div></div>`).join(""),
+        ["ROIC", fmt(roic, 1, "%"), "roic"],
+        ["ROIC - WACC", roic !== null ? `${(roic - m.waccPct >= 0 ? "+" : "")}${(roic - m.waccPct).toFixed(1)} pp` : "\u2014", "roic"],
+        ["FCF / Zysk n.", fcfConv, "fcf_conv"],
+        ["Piotroski F-Score", c.piotroski_f_score !== null && c.piotroski_f_score !== undefined ? `${c.piotroski_f_score}/9` : "\u2014", "piotroski"],
+        ["Altman Z-Score", fmt(c.altman_z_score, 2), "altman"],
+        ["D\u0142ug netto / EBITDA", fmt(c.net_debt_ebitda, 2, "x"), "nd_ebitda"],
+      ].map(([l, v, hk]) => `<div class="rep-kpi"><div class="lbl">${l}${hk ? helpBtnHtml(hk) : ""}</div><div class="val">${v}</div></div>`).join(""),
     );
     setHtml(
       "rep-s2-quarters-body",
       m.quarterlyRows.length
-        ? m.quarterlyRows.map((q) => `<tr><td><strong>${escHtml(q.period)}</strong></td><td>${fmt(q.revenue, 1)}</td><td>${fmt(q.ebit, 1)}</td><td>${fmt(q.ebitMargin, 1, "%")}</td><td>${fmt(q.netIncome, 1)}</td><td>${fmt(q.cfo, 1)}</td><td>${fmt(q.capex, 1)}</td><td>${fmt(q.cash, 1)}</td></tr>`).join("")
+        ? m.quarterlyRows.map((q) => {
+          const marginCell = q.ebitMargin !== null
+            ? fmt(q.ebitMargin, 1, "%")
+            : (q.netMargin !== null ? `<span title="Mar\u017ca netto (brak EBIT w raporcie kwartalnym)">${fmt(q.netMargin, 1, "%")} (n.)</span>` : "b.d.");
+          return `<tr><td><strong>${escHtml(q.period)}</strong></td><td>${fmt(q.revenue, 1)}</td><td>${q.ebit !== null ? fmt(q.ebit, 1) : "b.d."}</td><td>${marginCell}</td><td>${fmt(q.netIncome, 1)}</td><td>${fmt(q.cfo, 1)}</td><td>${fmt(q.fcf, 1)}</td><td>${q.cash !== null ? fmt(q.cash, 1) : "b.d."}</td></tr>`;
+        }).join("")
         : '<tr><td colspan="8" style="text-align:center;color:#929c98;">Brak rozbicia kwartalnego w pliku detali dla tej sp\u00f3\u0142ki.</td></tr>',
     );
+    const qNoteEl = document.getElementById("rep-s2-quarters-note");
+    if (qNoteEl) {
+      qNoteEl.textContent = m.missingQuarterlyFields
+        ? "Uwaga do danych kwartalnych: dla tej sp\u00f3\u0142ki lokalne \u017ar\u00f3d\u0142o kwartalne nie zawiera osobno EBIT lub stanu got\u00f3wki (oznaczone jako b.d.) \u2014 w kolumnie mar\u017cy podajemy wtedy mar\u017c\u0119 netto (n.) oraz twarde przep\u0142ywy CFO i FCF."
+        : "Dane kwartalne point-in-time w mln PLN (FCF = CFO \u2212 CAPEX).";
+    }
     setHtml(
       "rep-s2-multiples-body",
       [
@@ -1230,8 +1281,8 @@ export function mountCompanyReportStudio() {
       "rep-s4-ta-body",
       [
         ["Werdykt techniczny (MA / Osc.)", `<strong>${escHtml(c.ma_rating || c.tech_gate_status || "\u2014")}</strong> / ${escHtml(c.oscillator_rating || "\u2014")}`],
-        ["Volume Profile POC (1Y)", m.poc1y !== null ? `${m.poc1y.toFixed(2)} z\u0142` : "\u2014"],
-        ["Stop-Loss Long (2\u00d7ATR)", `${m.qt.sl2AtrPrice.toFixed(2)} z\u0142`],
+        [`Volume Profile POC (1Y)${helpBtnHtml("poc_1y")}`, m.poc1y !== null ? `${m.poc1y.toFixed(2)} z\u0142` : "\u2014"],
+        [`Stop-Loss Long (2\u00d7ATR)${helpBtnHtml("sl_atr")}`, `${m.qt.sl2AtrPrice.toFixed(2)} z\u0142`],
         ["RSI (14) / Dystans EMA200", `${fmt(c.rsi_14, 1)} / ${fmt(c.dist_ema200_pct, 1, "%")}`],
         ["Stoch RSI K / D", `${fmt(c.stoch_rsi_k, 1)} / ${fmt(c.stoch_rsi_d, 1)}`],
         ["Zmienno\u015b\u0107 1Y vs EWMA 21d", `${m.qt.vol1yPct}% / ${m.qt.ewma21Pct}%`],

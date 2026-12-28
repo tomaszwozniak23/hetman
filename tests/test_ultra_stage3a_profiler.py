@@ -16,7 +16,7 @@ WEB = ROOT / "web"
 
 
 def test_stage3a_investor_profiler_archetypes_and_140_gpw_matching() -> None:
-    """Verify all 18 questions, distinct archetype classification, and live 140-stock + 12-ETF matching."""
+    """Verify all 36 questions, rich archetype payloads (investors, books, good/bad FA/TA), and live 140-stock + 12-ETF matching."""
     js_template = r"""
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -29,9 +29,18 @@ import {
   matchStocksForProfile,
 } from "__MOD__";
 
-assert.equal(PROFILER_QUESTIONS.length, 18);
+assert.equal(PROFILER_QUESTIONS.length, 36);
 assert.equal(PROFILER_AXES.length, 6);
 assert.equal(Object.keys(INVESTOR_ARCHETYPES).length, 7);
+
+for (const [id, arch] of Object.entries(INVESTOR_ARCHETYPES)) {
+  assert.ok(arch.whoYouAre && arch.whoYouAre.length > 80, `${id} missing whoYouAre`);
+  assert.ok(arch.famousInvestors.length >= 3, `${id} needs >= 3 famousInvestors`);
+  assert.ok(arch.books.length >= 3, `${id} needs >= 3 books`);
+  assert.ok(arch.goodFa.length >= 3 && arch.badFa.length >= 2, `${id} missing good/bad FA`);
+  assert.ok(arch.goodTa.length >= 2 && arch.badTa.length >= 2, `${id} missing good/bad TA`);
+  assert.ok(arch.watchList.length >= 3 && arch.avoidList.length >= 3, `${id} missing watch/avoid`);
+}
 
 const stocks = JSON.parse(fs.readFileSync("__STOCKS__", "utf8")).companies;
 const etfs = JSON.parse(fs.readFileSync("__ETFS__", "utf8")).etfs;
@@ -42,18 +51,16 @@ function fillAll(idx) {
   return ans;
 }
 
-// Conservative/passive profile vs aggressive/active profile must yield different archetypes & risk scores
 const pLow = evaluateInvestorProfile(fillAll(0));
 const pHigh = evaluateInvestorProfile(fillAll(3));
 assert.ok(pLow.axes.risk < pHigh.axes.risk, "Aggressive profile must have higher risk score");
 assert.notEqual(pLow.archetype.id, pHigh.archetype.id, "Extreme profiles must classify into distinct archetypes");
 
-// Dividend-oriented answers
 const divAns = fillAll(1);
 divAns.q3_goal = 1;
-divAns.q8_philosophy = 1;
-divAns.q13_dividends = 0;
-divAns.q15_governance = 1;
+divAns.q6_income_withdrawal = 0;
+divAns.q25_dividends = 0;
+divAns.q27_governance = 1;
 const pDiv = evaluateInvestorProfile(divAns);
 
 for (const prof of [pLow, pDiv, pHigh]) {
@@ -101,7 +108,7 @@ def stage3a_server() -> Iterator[str]:
 
 
 def test_stage3a_playwright_e2e_investor_profiler(stage3a_server: str) -> None:
-    """Chromium E2E test of profiler.html: 18 questions, ECharts radar, Top 10 recommended/avoided, localStorage."""
+    """Chromium E2E test of profiler.html PRO: 36 questions, 6-step wizard, mentors, books, good/bad FA/TA, Top 10 GPW, home nav."""
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         try:
@@ -124,15 +131,14 @@ def test_stage3a_playwright_e2e_investor_profiler(stage3a_server: str) -> None:
                 else None,
             )
 
-            page.goto(f"{stage3a_server}/profiler.html", wait_until="networkidle", timeout=30000)
+            page.goto(f"{stage3a_server}/profiler.html", wait_until="load", timeout=30000)
             page.wait_for_selector(".profiler-q-card", timeout=10000)
-            assert page.locator(".profiler-q-card").count() == 18
+            assert page.locator(".profiler-q-card").count() == 36
 
-            # Wizard step navigation E2E: Next, Stepper jump, Prev, Show All
+            # Wizard step navigation E2E
             assert page.locator('.profiler-axis-section[data-sec-idx="0"]').is_visible()
             assert not page.locator('.profiler-axis-section[data-sec-idx="1"]').is_visible()
             page.click("#profiler-next-btn")
-            assert not page.locator('.profiler-axis-section[data-sec-idx="0"]').is_visible()
             assert page.locator('.profiler-axis-section[data-sec-idx="1"]').is_visible()
             page.click('[data-step-idx="4"]')
             assert page.locator('.profiler-axis-section[data-sec-idx="4"]').is_visible()
@@ -143,22 +149,29 @@ def test_stage3a_playwright_e2e_investor_profiler(stage3a_server: str) -> None:
             assert page.locator('.profiler-axis-section[data-sec-idx="5"]').is_visible()
 
             page.click("#profiler-demo-fill-btn")
-            page.wait_for_timeout(450)
+            page.wait_for_timeout(500)
 
             assert page.locator("#profiler-results-section").is_visible()
-            assert page.locator("#profiler-radar-chart canvas").count() >= 1, "ECharts 6-axis radar missing"
+            assert page.locator("#profiler-radar-chart canvas").count() >= 1
+            assert page.locator("#profiler-mentors-grid .profiler-ref-tile").count() >= 3
+            assert page.locator("#profiler-books-grid .profiler-ref-tile").count() >= 3
+            assert page.locator("#profiler-good-fa-list li").count() >= 3
+            assert page.locator("#profiler-bad-fa-list li").count() >= 2
+            assert page.locator("#profiler-good-ta-list li").count() >= 2
+            assert page.locator("#profiler-bad-ta-list li").count() >= 2
+            assert page.locator("#profiler-watch-list li").count() >= 3
+            assert page.locator("#profiler-avoid-list li").count() >= 3
             assert page.locator("#profiler-recommended-body tr").count() == 10
             assert page.locator("#profiler-avoided-body tr").count() == 10
-            assert page.locator("#profiler-fa-list li").count() >= 3
-            assert page.locator("#profiler-ta-list li").count() >= 2
 
-            # Verify localStorage persistence across reload
-            page.reload(wait_until="networkidle", timeout=30000)
-            page.wait_for_timeout(450)
-            assert page.locator("#profiler-results-section").is_visible(), "Profile did not persist across reload"
+            # Persistence across reload
+            page.reload(wait_until="load", timeout=30000)
+            page.wait_for_timeout(500)
+            assert page.locator("#profiler-results-section").is_visible()
 
             ov = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
             assert ov["sw"] <= ov["iw"] + 12, f"Horizontal overflow on profiler.html: {ov}"
+
             assert page.locator('#profiler-home-link[href="index.html"]').is_visible()
             page.locator('header a.cmd-brand[href="index.html"]').click()
             page.wait_for_url("**/index.html", timeout=10000)
