@@ -1,0 +1,62 @@
+#hetman-logo-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, rgba(201, 168, 106, 0.14), rgba(8, 10, 15, 0.96) 65%);
+  backdrop-filter: blur(6px);
+  opacity: 1;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+  pointer-events: auto;
+}
+
+#hetman-logo-intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#hetman-logo-intro .hli-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 28px 36px;
+  border-radius: 16px;
+  animation: hliLogoCycle 1.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#hetman-logo-intro img {
+  width: min(260px, 62vw);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 0 24px rgba(201, 168, 106, 0.35));
+}
+
+#hetman-logo-intro .hli-glint {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 232, 180, 0.42) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: hliGlintSweep 1.15s ease-out 0.18s forwards;
+  pointer-events: none;
+}
+
+@keyframes hliLogoCycle {
+  0% { opacity: 0; transform: scale(0.92); }
+  22% { opacity: 1; transform: scale(1.02); }
+  68% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.97); }
+}
+
+@keyframes hliGlintSweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hetman-logo-intro {
+    display: none !important;
+  }
+}
