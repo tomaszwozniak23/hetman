@@ -1,4 +1,23 @@
-/* HETMAN Home Polish — usuwa niebieska poswiate i ramki sekcji, poprawia kontrast i wymusza ruch paska zakresu */
+/* HETMAN Home Polish v3 — bez orla, czyste sekcje, bezszwowy ruch paska zakresu W PRAWO */
+.gpw-emblem-wrap,
+img.gpw-emblem {
+  display: none !important;
+}
+
+/* Wygaszenie orla z intro bez zrywania ewentualnych animacji CSS/JS */
+.eagle-hunter,
+.eagle-hunter-svg {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Po usunieciu orla HETMAN schodzi lekko w dol i jest czystszy */
+.hero-wordmark-wrap,
+.hero-content .hero-wordmark {
+  margin-top: 28px !important;
+}
+
 section#moduly,
 section#wiedza,
 section#dlaczego {
@@ -21,44 +40,60 @@ section#dlaczego::after {
   display: none !important;
 }
 
-/* Czytelne tlo tylko dla tekstu w sekcji "Dlaczego powstaje Hetman?" (bez zewnetrznej ramki) */
 section#dlaczego > * {
   background: rgba(5, 7, 8, 0.88);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 18px 22px;
 }
 
-/* Pewna, plynna animacja paska "Zakres silnika obliczeniowego" (odporna na Windows prefers-reduced-motion) */
-@keyframes hetmanScopeRibbon {
+/* Bezszwowy ruch W PRAWO: -50% -> 0 (nadpisuje potrójne !important ze styles.css) */
+@keyframes hetmanScopeMoveRight {
   0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
     transform: translate3d(-50%, 0, 0);
   }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
 }
 
-.hero-metrics-marquee-wrap {
+section.hero-metrics-marquee-wrap .hero-metrics-viewport {
   overflow: hidden !important;
+  width: 100% !important;
 }
 
-.hero-metrics-track {
+section.hero-metrics-marquee-wrap .hero-metrics-viewport .hero-metrics-track {
   display: inline-flex !important;
   flex-wrap: nowrap !important;
   width: max-content !important;
-  animation: hetmanScopeRibbon 36s linear infinite !important;
+  transform: translate3d(-50%, 0, 0);
+  animation-name: hetmanScopeMoveRight !important;
+  animation-duration: 34s !important;
+  animation-timing-function: linear !important;
+  animation-iteration-count: infinite !important;
   animation-play-state: running !important;
-  will-change: transform;
+  animation-direction: normal !important;
+  will-change: transform !important;
 }
 
-.hero-metrics-marquee-wrap:hover .hero-metrics-track,
-.hero-metrics-track:hover {
+section.hero-metrics-marquee-wrap .hero-metrics-viewport .hero-metrics-group {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+section.hero-metrics-marquee-wrap:hover .hero-metrics-viewport .hero-metrics-track,
+section.hero-metrics-marquee-wrap .hero-metrics-viewport:hover .hero-metrics-track {
   animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-metrics-track {
-    animation: hetmanScopeRibbon 36s linear infinite !important;
+  section.hero-metrics-marquee-wrap .hero-metrics-viewport .hero-metrics-track {
+    animation-name: hetmanScopeMoveRight !important;
+    animation-duration: 34s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
     animation-play-state: running !important;
   }
 }

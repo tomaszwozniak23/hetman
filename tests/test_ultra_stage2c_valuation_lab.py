@@ -219,6 +219,16 @@ def test_stage2c_playwright_e2e_reverse_dcf_and_football_field(stage2c_server: s
 
             # Verify live WACC sensitivity reacts monotonically in UI
             kpi_before = page.locator("#val-kpi-grid .ultra-kpi-card").nth(1).inner_text()
+            if not page.locator("#val-wacc").is_visible():
+                if not page.locator("#ultra-valuation-lab").is_visible():
+                    page.click('[data-tab="company"]')
+                    page.wait_for_timeout(300)
+                    page.click('[data-company-subtab="finances"]')
+                    page.wait_for_timeout(350)
+                if not page.locator("#val-wacc").is_visible() and page.locator("#val-toggle-collapse").count():
+                    page.click("#val-toggle-collapse")
+                    page.wait_for_timeout(300)
+                page.wait_for_selector("#val-wacc", state="visible", timeout=10000)
             page.fill("#val-wacc", "12.5")
             page.click("#val-run-btn")
             page.wait_for_timeout(250)

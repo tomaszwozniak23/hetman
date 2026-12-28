@@ -549,9 +549,33 @@ export function mountUltraValuationLab() {
     }
   }
 
+  // HETMAN_DEFAULT_OPEN_FINANCES
+  if (collapseBody) collapseBody.hidden = false;
+  if (collapseBtn) collapseBtn.textContent = "Zwiń panel wycen";
   collapseBtn?.addEventListener("click", () => {
     setLabExpanded(Boolean(collapseBody?.hidden));
   });
+  // Resize ECharts po przelaczeniu na Karta spolki -> Finanse
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest('[data-company-subtab="finances"], [data-tab="company"]');
+    if (t) {
+      setTimeout(() => {
+        if (ffChart && !ffChart.isDisposed()) ffChart.resize();
+        if (rdcfChart && !rdcfChart.isDisposed()) rdcfChart.resize();
+      }, 80);
+    }
+  });
+  const finPanelEl = document.getElementById("company-panel-finances");
+  if (finPanelEl && typeof MutationObserver !== "undefined") {
+    new MutationObserver(() => {
+      if (!finPanelEl.hidden) {
+        setTimeout(() => {
+          if (ffChart && !ffChart.isDisposed()) ffChart.resize();
+          if (rdcfChart && !rdcfChart.isDisposed()) rdcfChart.resize();
+        }, 60);
+      }
+    }).observe(finPanelEl, { attributes: true, attributeFilter: ["hidden", "class"] });
+  }
   if (new URLSearchParams(window.location.search).get("ticker") || window.location.hash === "#valuation") {
     setLabExpanded(true);
   }

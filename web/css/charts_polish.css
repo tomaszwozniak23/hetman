@@ -1,0 +1,71 @@
+/* HETMAN Charts Polish — pełnowymiarowy wykres terminalowy + czysty dock Replay & Backtest */
+body.chart-terminal-body main.chart-terminal {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 54px);
+}
+
+#chart-workspace.chart-workspace-grid {
+  flex: 1 0 auto !important;
+  min-height: calc(100vh - 112px) !important;
+}
+
+.chart-main-column,
+#chart-canvas-wrap.chart-canvas-wrap {
+  min-height: calc(100vh - 134px) !important;
+}
+
+#price-chart.price-chart {
+  min-height: calc(100vh - 164px) !important;
+  height: calc(100vh - 164px) !important;
+}
+
+#chart-toolbar #open-ultra-studio {
+  border-color: rgba(8, 153, 129, 0.55);
+  color: var(--text, #f4f6f9);
+  background: rgba(8, 153, 129, 0.12);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#chart-toolbar #open-ultra-studio[aria-expanded="true"],
+#chart-toolbar #open-ultra-studio:hover {
+  border-color: var(--pos, #089981);
+  background: rgba(8, 153, 129, 0.24);
+}
+
+/* Czysty dolny dock — nigdy nie wjezdza na glowny wykres */
+#ultra-replay-strategy-studio.ultra-studio {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid var(--pos, #089981);
+  background: var(--surface, #0c0d10);
+  box-sizing: border-box;
+  padding: 16px 20px 24px;
+}
+
+#ultra-replay-strategy-studio[hidden] {
+  display: none !important;
+}
+
+#ultra-replay-strategy-studio .ultra-studio-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+#ultra-replay-strategy-studio .ultra-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

@@ -170,6 +170,11 @@ def test_stage2a_playwright_e2e_bar_replay_and_strategy_tester(stage2a_server: s
             )
 
             page.goto(f"{stage2a_server}/charts.html?ticker=PKO", wait_until="networkidle", timeout=30000)
+            page.wait_for_selector("#open-ultra-studio", timeout=10000)
+            if not page.locator("#ultra-replay-strategy-studio").is_visible():
+                page.click("#open-ultra-studio")
+                page.wait_for_selector("#ultra-replay-strategy-studio", state="visible", timeout=10000)
+                page.wait_for_timeout(450)
             page.wait_for_selector("#ultra-replay-strategy-studio", timeout=10000)
             page.wait_for_timeout(600)
 

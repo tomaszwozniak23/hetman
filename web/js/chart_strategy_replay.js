@@ -1155,3 +1155,43 @@ export function mountUltraChartStudio() {
     syncFromChartEvent(window.__hetmanLastChartData);
   }
 }
+
+// HETMAN_DOCK_TOGGLE_FIX_V2
+if (typeof document !== "undefined") {
+  const _bindDockV2 = () => {
+    const openBtn = document.getElementById("open-ultra-studio");
+    const closeBtn = document.getElementById("close-ultra-studio");
+    const studio = document.getElementById("ultra-replay-strategy-studio");
+    if (!studio || studio.dataset.dockFixV2 === "1") return;
+    studio.dataset.dockFixV2 = "1";
+    openBtn?.addEventListener("click", (ev) => {
+      const wasHidden = Boolean(studio.hidden);
+      if (wasHidden) {
+        // Przy otwieraniu NIE blokujemy propagacji, zeby oryginalny init/render Replay normalnie ruszyl
+        studio.hidden = false;
+        openBtn.setAttribute("aria-expanded", "true");
+        setTimeout(() => {
+          studio.scrollIntoView({ behavior: "smooth", block: "start" });
+          window.dispatchEvent(new Event("resize"));
+        }, 60);
+      } else {
+        // Przy zamykaniu blokujemy, zeby stary handler nie przewijal do ukrytego docka
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        studio.hidden = true;
+        openBtn.setAttribute("aria-expanded", "false");
+        setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
+      }
+    }, true);
+    closeBtn?.addEventListener("click", () => {
+      studio.hidden = true;
+      if (openBtn) openBtn.setAttribute("aria-expanded", "false");
+      setTimeout(() => window.dispatchEvent(new Event("resize")), 40);
+    });
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", _bindDockV2);
+  } else {
+    _bindDockV2();
+  }
+}

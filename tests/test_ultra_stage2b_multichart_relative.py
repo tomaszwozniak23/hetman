@@ -175,6 +175,11 @@ def test_stage2b_playwright_e2e_multichart_relative_and_3d_surface(stage2b_serve
             )
 
             page.goto(f"{stage2b_server}/charts.html?ticker=PKO", wait_until="networkidle", timeout=30000)
+            page.wait_for_selector("#open-ultra-studio", timeout=10000)
+            if not page.locator("#ultra-replay-strategy-studio").is_visible():
+                page.click("#open-ultra-studio")
+                page.wait_for_selector("#ultra-replay-strategy-studio", state="visible", timeout=10000)
+                page.wait_for_timeout(400)
             page.wait_for_selector("#ultra-tab-multichart", timeout=10000)
             page.click("#ultra-tab-multichart")
             page.wait_for_timeout(800)

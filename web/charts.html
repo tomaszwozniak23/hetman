@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css?v=27" />
   <link rel="stylesheet" href="css/ultra_studio.css?v=5" />
+  <link rel="stylesheet" href="css/charts_polish.css?v=1" />
 </head>
 <body class="app-revealed terminal-body chart-terminal-body">
   <header class="cmd-bar chart-command-bar">
@@ -45,7 +46,8 @@
       <button id="open-indicators" class="chart-tool-button chart-primary-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h4l3-10 3 12 3-7h5"/></svg><span>Wskaźniki</span></button>
       <button id="toggle-structure" class="chart-tool-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 13l4 2 7-9M15 6h4v4"/></svg><span>Struktura</span></button>
       <button id="refresh-patterns" class="chart-tool-button" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 8 6l4 9 4-6 5 9M3 18h18"/></svg><span>Formacje</span></button>
-      <span class="chart-toolbar-spacer"></span>
+      <button type="button" id="open-ultra-studio" class="chart-tool-button" title="Otwórz Bar Replay, Strategy Tester i Multi-Chart 3D" aria-controls="ultra-replay-strategy-studio" aria-expanded="false">Replay &amp; Backtest</button>
+        <span class="chart-toolbar-spacer"></span>
       <label class="chart-preset-select"><span class="chart-preset-label">Workspace</span><select id="chart-preset" aria-label="Presety i workspace">
         <option value="clean">Czysty wykres</option>
         <option value="trend">Trend</option>
@@ -67,7 +69,7 @@
     <section id="chart-workspace" class="chart-workspace-grid is-watchlist-open">
       <nav class="chart-draw-tools" aria-label="Narzędzia wykresu">
         <button id="assistant-toggle" class="chart-icon-button" type="button" aria-expanded="false" aria-controls="quant-assistant" title="Quant Assistant" aria-label="Quant Assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5"/></svg></button>
-          <button type="button" id="open-ultra-studio" class="ultra-studio-trigger" title="Bar Replay (trening) i Strategy Tester">Replay &amp; Backtest</button>
+          
         <button class="chart-icon-button is-active" type="button" data-draw-mode="cursor" title="Kursor / Krzyż" aria-label="Kursor / Krzyż" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg></button>
         <button class="chart-icon-button" type="button" data-draw-mode="trend" title="Linia trendu" aria-label="Linia trendu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 20 5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/></svg></button>
         <button class="chart-icon-button" type="button" data-draw-mode="horizontal" title="Linia pozioma S/R" aria-label="Linia pozioma S/R" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="12" cy="12" r="2"/></svg></button>
@@ -193,7 +195,7 @@
       <button id="chart-zoom-in" class="chart-icon-button" type="button" aria-label="Przybliż wykres">+</button><button id="chart-zoom-out" class="chart-icon-button" type="button" aria-label="Oddal wykres">−</button><button id="chart-fit" class="chart-tool-button" type="button">Dopasuj</button><span id="chart-last-session" class="chart-last-session">—</span>
     </footer>
   
-    <section id="ultra-replay-strategy-studio" class="ultra-studio" aria-label="Bar Replay i Strategy Tester">
+    <section id="ultra-replay-strategy-studio" class="ultra-studio" aria-label="Bar Replay i Strategy Tester" hidden>
       <div class="ultra-studio-header">
         <div>
           <h2 class="ultra-studio-title">Bar Replay &amp; Strategy Tester</h2>
@@ -203,7 +205,8 @@
           <button type="button" id="ultra-tab-replay" class="ultra-tab-btn is-active" role="tab">Bar Replay (Trening)</button>
           <button type="button" id="ultra-tab-strategy" class="ultra-tab-btn" role="tab">Strategy Tester</button>
           <button type="button" id="ultra-tab-multichart" class="ultra-tab-btn" role="tab">Multi-Chart &amp; Relatywny 3D</button>
-        </div>
+          <button type="button" id="close-ultra-studio" class="ultra-btn">&times; Zamknij</button>
+      </div>
       </div>
 
       <div id="ultra-panel-replay" class="ultra-panel">

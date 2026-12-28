@@ -1,0 +1,92 @@
+/* HETMAN Watchlist Polish — spokojna estetyka terminalowa, koniec z bialym paskiem na cala szerokosc */
+body.watchlist-page main.wl-shell {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+}
+
+body.watchlist-page .wl-header {
+  border-bottom: 1px solid var(--line, #22262e);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+body.watchlist-page .wl-header h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text, #f4f6f9);
+}
+
+body.watchlist-page .wl-pill-meta,
+body.watchlist-page .wl-pill-edu {
+  background: var(--surface, #0c0d10);
+  border: 1px solid var(--line, #22262e);
+  border-radius: 4px;
+  color: var(--text-muted, #aeb4bf);
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+}
+
+body.watchlist-page .wl-controls,
+body.watchlist-page .wl-regime-card,
+body.watchlist-page .wl-kpi,
+body.watchlist-page .wl-hero-card,
+body.watchlist-page .wl-table-card,
+body.watchlist-page .wl-side-card {
+  background: var(--surface, #0c0d10) !important;
+  border-color: var(--line, #22262e) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+body.watchlist-page .wl-breakdown-toggle,
+body.watchlist-page .wl-hero-breakdown-btn,
+body.watchlist-page button[id*="breakdown"],
+body.watchlist-page button[class*="breakdown"] {
+  width: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 7px 14px !important;
+  margin: 12px 8px 0 0 !important;
+  background: var(--surface-2, #121418) !important;
+  border: 1px solid var(--line-strong, #343a46) !important;
+  border-radius: 4px !important;
+  color: var(--text, #f4f6f9) !important;
+  font-family: var(--font-mono, "JetBrains Mono", monospace) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em !important;
+}
+
+body.watchlist-page .wl-breakdown-toggle:hover,
+body.watchlist-page .wl-hero-breakdown-btn:hover,
+body.watchlist-page button[id*="breakdown"]:hover,
+body.watchlist-page button[class*="breakdown"]:hover {
+  border-color: var(--pos, #089981) !important;
+  color: var(--pos, #089981) !important;
+}
+
+body.watchlist-page .wl-hero-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+}
+
+body.watchlist-page .wl-score-badge,
+body.watchlist-page .wl-hero-score {
+  background: rgba(8, 153, 129, 0.12) !important;
+  border: 1px solid rgba(8, 153, 129, 0.45) !important;
+  border-radius: 4px !important;
+  color: var(--pos, #089981) !important;
+}
+
+body.watchlist-page .wl-seg button.is-active,
+body.watchlist-page .wl-horizon button.is-active {
+  background: var(--text, #f4f6f9) !important;
+  border-color: var(--text, #f4f6f9) !important;
+  color: var(--bg, #000000) !important;
+}
