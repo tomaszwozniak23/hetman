@@ -12,6 +12,11 @@ import {
 } from "./stocks_valuation_lab.js";
 import { helpBtnHtml } from "./help_tooltips.js";
 
+function toPosNum(v, fallback = null) {
+  const n = toNum(v, null);
+  return n !== null && n > 0 ? n : fallback;
+}
+
 function toNum(v, fallback = null) {
   if (v === null || v === undefined || v === "") return fallback;
   const n = Number(v);
@@ -737,18 +742,20 @@ export function buildCompanyReportModel(company, detail, options = {}) {
   const poc1y = computeVolumeProfilePoc(hist);
   const audit = runMakerCheckerAudit(company, detail, qt, rdcf, mcFund);
 
-  // Scenarios 12M (Bear 25%, Base 50%, Bull 25%)
-  const px = cap.price || 1;
-  const base12m = toNum(company?.fv_pro_12m ?? company?.fv_std_12m ?? company?.fv_3y_base, px);
-  const bear12m = toNum(company?.mos_low ?? company?.fv_3y_bear, base12m * 0.78);
-  const bull12m = toNum(company?.mos_high ?? company?.fv_3y_bull, base12m * 1.24);
-  const sLo = Math.min(bear12m, base12m, bull12m);
-  const sHi = Math.max(bear12m, base12m, bull12m);
-  const sMid = [bear12m, base12m, bull12m].sort((a, b) => a - b)[1];
+  // Scenarios 12M (Bear 25%, Base 50%, Bull 25%) — bezpieczny fallback dla spolek ze strata (fv <= 0)
+  const px = toPosNum(cap.price, toPosNum(hist.length ? hist[hist.length - 1].close : null, 1));
+  const rawBase = toPosNum(company?.fv_pro_12m) ?? toPosNum(company?.fv_std_12m) ?? toPosNum(company?.fv_3y_base);
+  const hasModelFv = rawBase !== null;
+  const base12m = rawBase ?? px;
+  const bear12m = toPosNum(company?.mos_low) ?? toPosNum(company?.fv_3y_bear) ?? base12m * (hasModelFv ? 0.78 : 0.72);
+  const bull12m = toPosNum(company?.mos_high) ?? toPosNum(company?.fv_3y_bull) ?? base12m * (hasModelFv ? 1.24 : 1.22);
+  const sLo = Math.max(0.01, Math.min(bear12m, base12m, bull12m));
+  const sHi = Math.max(sLo, Math.max(bear12m, base12m, bull12m));
+  const sMid = Math.max(sLo, [bear12m, base12m, bull12m].sort((a, b) => a - b)[1]);
   const scenarios = [
-    { name: "Bear (pesymistyczny)", probability: 0.25, targetPrice: roundN(sLo, 2), rationale: "Presja mar\u017c / wy\u017cszy WACC / dyskonto sektora" },
-    { name: "Base (bazowy 12M)", probability: 0.50, targetPrice: roundN(sMid, 2), rationale: "Realizacja bazowej \u015bcie\u017cki FV Pro i konsensusu" },
-    { name: "Bull (optymistyczny)", probability: 0.25, targetPrice: roundN(sHi, 2), rationale: "D\u017awignia operacyjna i ekspansja mno\u017cnik\u00f3w" },
+    { name: "Bear (pesymistyczny)", probability: 0.25, targetPrice: roundN(sLo, 2), rationale: hasModelFv ? "Presja mar\u017c / wy\u017cszy WACC / dyskonto sektora" : "Kontynuacja strat / presja bilansowa (brak dodatniego FV)" },
+    { name: "Base (bazowy 12M)", probability: 0.50, targetPrice: roundN(sMid, 2), rationale: hasModelFv ? "Realizacja bazowej \u015bcie\u017cki FV Pro i konsensusu" : "Brak dodatniego modelu FV Pro \u2014 wycena odniesiona do kursu rynkowego" },
+    { name: "Bull (optymistyczny)", probability: 0.25, targetPrice: roundN(sHi, 2), rationale: hasModelFv ? "D\u017awignia operacyjna i ekspansja mno\u017cnik\u00f3w" : "Restrukturyzacja / poprawa cyklu i powr\u00f3t do rentowno\u015bci" },
   ];
   const evPrice12m = roundN(scenarios.reduce((acc, s) => acc + s.probability * s.targetPrice, 0), 2);
   const upsideEvPct = roundN(((evPrice12m - px) / px) * 100, 1);
@@ -1434,7 +1441,22 @@ export function mountCompanyReportStudio() {
     .then(([sb, eb]) => {
       companies = (sb?.companies || []).slice().sort((a, b) => String(a.ticker).localeCompare(String(b.ticker)));
       const wigEtf = (eb?.etfs || []).find((e) => String(e.ticker || "").toUpperCase() === "ETFBW20TR");
-      if (wigEtf) wig20History = normalizeHistory(wigEtf.history || wigEtf.bars || []);
+      if (wigEtf) {
+        const inlineHist = normalizeHistory(wigEtf.history || wigEtf.bars || []);
+        if (inlineHist.length) {
+          wig20History = inlineHist;
+        } else if (wigEtf.history_file) {
+          const hUrl = wigEtf.history_file.startsWith("data/") ? wigEtf.history_file : `data/${wigEtf.history_file}`;
+          fetch(hUrl)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((hd) => {
+              const arr = Array.isArray(hd) ? hd : (hd?.history || hd?.bars || hd?.series || []);
+              wig20History = normalizeHistory(arr);
+              if (lastModel) renderCharts(lastModel);
+            })
+            .catch(() => {});
+        }
+      }
 
       const urlTicker = new URLSearchParams(window.location.search).get("ticker")?.toUpperCase();
       selectedCompany =
