@@ -1,9 +1,10 @@
 (() => {
-  const STORAGE_KEY = "hetman_logo_intro_seen_v1";
-  const DURATION_MS = 1650;
+  let timerId = null;
 
-  function buildOverlay() {
-    if (document.getElementById("hetman-logo-intro")) return document.getElementById("hetman-logo-intro");
+  function runIntro() {
+    if (timerId) clearTimeout(timerId);
+    document.querySelectorAll("#hetman-logo-intro").forEach((n) => n.remove());
+
     const el = document.createElement("div");
     el.id = "hetman-logo-intro";
     el.setAttribute("role", "presentation");
@@ -12,34 +13,21 @@
       '  <img src="assets/hetman-logo.svg" alt="HETMAN" />' +
       '  <span class="hli-glint" aria-hidden="true"></span>' +
       '</div>';
-    el.addEventListener("click", () => dismiss(el));
-    document.body.appendChild(el);
-    return el;
+
+    el.addEventListener("click", () => el.remove());
+    el.addEventListener("animationend", (e) => {
+      if (e.animationName === "hliOverlayFade") el.remove();
+    });
+
+    (document.body || document.documentElement).appendChild(el);
+    timerId = setTimeout(() => el.remove(), 2600);
   }
 
-  function dismiss(el) {
-    if (!el || el.dataset.done === "1") return;
-    el.dataset.done = "1";
-    el.classList.add("is-leaving");
-    window.setTimeout(() => el.remove(), 500);
-  }
-
-  function runIntro(force = false) {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    try {
-      if (!force && sessionStorage.getItem(STORAGE_KEY) === "1") return;
-      sessionStorage.setItem(STORAGE_KEY, "1");
-    } catch (_err) {}
-
-    const el = buildOverlay();
-    window.setTimeout(() => dismiss(el), DURATION_MS);
-  }
-
-  window.HetmanLogoIntro = { replay: () => runIntro(true) };
+  window.HetmanLogoIntro = { replay: runIntro };
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => runIntro(false), { once: true });
+    document.addEventListener("DOMContentLoaded", runIntro, { once: true });
   } else {
-    runIntro(false);
+    runIntro();
   }
 })();
