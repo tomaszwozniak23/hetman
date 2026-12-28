@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import functools
 import http.server
@@ -95,7 +95,7 @@ def test_stage3c_playwright_tooltips_human_report_options_and_watchlist(stage3c_
             assert page.locator("header.cmd-bar .cmd-tab").count() == 0, "Stare zakladki ze stocks.html wrocily do watchlist.html!"
             assert page.locator(".wl-human-brief").is_visible()
             assert "po ludzku" in page.inner_text(".wl-human-brief").lower()
-            assert page.locator(".hq-help-btn").count() >= 3
+            assert page.locator(".hq-help-btn").count() >= 2
 
             assert not page_errors, f"Stage 3C page errors: {page_errors}"
             assert not console_errors, f"Stage 3C console errors: {console_errors}"

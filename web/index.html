@@ -18,9 +18,12 @@
   <link rel="stylesheet" href="assets/styles.css?v=49" />
   <link rel="stylesheet" href="css/home_polish.css?v=3" />
   <link rel="stylesheet" href="css/swiss_quant.css?v=1" />
+  <link rel="stylesheet" href="css/hetman_obsidian.css?v=2" />
+  <link rel="stylesheet" href="css/home_obsidian_upgrade.css?v=1" />
 </head>
 <body>
   <!-- INTRO: HETMAN -> Orzel fizycznie pozera logo i odslania strone -->
+  <script>if(location.search.includes("intro=1")){try{for(const k of Object.keys(sessionStorage)){if(/splash|intro|hetman/i.test(k))sessionStorage.removeItem(k);}}catch(_e){}}</script>
   <div id="splash" class="splash" aria-hidden="true">
     <div class="splash-wipe-layer">
       <div class="splash-inner">
@@ -36,27 +39,7 @@
     </div>
 
     <div class="eagle-hunter" aria-hidden="true">
-      <svg class="eagle-hunter-svg" viewBox="0 0 640 360" fill="none">
-        <defs>
-          <linearGradient id="wingLight" x1="0%" y1="0%" x2="100%" y2="50%">
-            <stop offset="0%" stop-color="#3F3F46"/>
-            <stop offset="55%" stop-color="#E4E4E7"/>
-            <stop offset="100%" stop-color="#FFFFFF"/>
-          </linearGradient>
-          <linearGradient id="trailFade" x1="0%" y1="50%" x2="100%" y2="50%">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
-            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.22"/>
-          </linearGradient>
-        </defs>
-        <polygon points="0,120 340,145 340,215 0,245" fill="url(#trailFade)"/>
-        <path d="M285 155 L175 44 L45 12 L138 78 L22 68 L135 122 L52 138 L220 175 Z" fill="url(#wingLight)"/>
-        <path d="M285 205 L182 318 L60 348 L150 282 L36 290 L146 238 L68 220 L226 190 Z" fill="url(#wingLight)" opacity="0.9"/>
-        <path d="M180 165 L350 135 L465 130 L495 155 L455 215 L330 222 L195 202 Z" fill="#F4F4F5"/>
-        <path d="M405 132 L416 106 L432 124 L446 98 L458 124 L474 108 L478 134 Z" fill="#FFFFFF"/>
-        <polygon points="468,150 494,146 484,158" fill="#050507"/>
-        <path class="eagle-jaw-top" d="M486 136 L582 142 L626 172 L592 178 L560 164 L492 168 Z" fill="#FFFFFF"/>
-        <path class="eagle-jaw-bottom" d="M482 176 L568 182 L596 206 L536 212 L472 204 Z" fill="#D4D4D8"/>
-      </svg>
+      <img src="assets/eagle_swoop_alpha.webp" alt="" class="eagle-hunter-img" width="612" height="437" decoding="async" />
     </div>
   </div>
 
@@ -75,8 +58,8 @@
         </a>
 
         <nav class="nav-links" aria-label="Moduły">
-          <a href="#card-akcje">Akcje</a>
-          <a href="#card-etf">ETF</a>
+          <a href="stocks.html">Akcje</a>
+          <a href="etf.html">ETF</a>
           <a href="portfolio.html">Portfel</a>
           <a href="https://github.com/tomaszwozniak23/hetman" target="_blank" rel="noopener noreferrer" class="nav-github">
             GitHub <span>↗</span>
@@ -110,6 +93,86 @@
             Zbudowany od podstaw z myślą o polskim inwestorze i realiach Giełdy Papierów Wartościowych w Warszawie.
             Otwarty kod, przejrzysta metodologia, zero paywalli.
           </p>
+        
+          <div class="hero-quick-cta reveal-step" style="--step: 4.5">
+            <a href="charts.html?ticker=PKN" class="hero-cta-ivory">Otwórz Wykresy</a>
+            <a href="stocks.html" class="hero-cta-ghost">Skaner 139 spółek</a>
+            <a href="portfolio.html" class="hero-cta-ghost">Budowa portfela</a>
+            <a href="?intro=1" class="hero-cta-ghost" title="Odtwórz animację orła">Intro</a>
+          </div>
+        </div>
+
+        <div id="podglad-terminala" class="hero-showcase-col hetman-showcase reveal-step" style="--step: 4" aria-label="Podgląd modułów terminala HETMAN">
+          <div class="hero-showcase-top">
+            <h2 class="hero-showcase-title">Wszystko w jednym oknie przeglądarki.</h2>
+            
+          </div>
+
+          <div class="hetman-showcase-tabs" role="tablist" aria-label="Wybierz podgląd modułu">
+            <button type="button" class="hetman-sc-tab is-active" role="tab" aria-selected="true"
+              data-sc-key="charts" data-sc-url="hetman / charts.html · PKN 1D" data-sc-href="charts.html"
+              data-sc-title="Wykresy świecowe, Bar Replay i Strategy Tester"
+              data-sc-desc="Ponad 100 wskaźników technicznych, trening bez lookahead bias i backtest z prowizją GPW."
+              data-sc-links="Wykresy::charts.html|Watchlista Okazji::watchlist.html|Opcje BSM::options.html">Wykresy</button>
+            <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
+              data-sc-key="stocks" data-sc-url="hetman / stocks.html · 139 spółek GPW + 12 ETF" data-sc-href="stocks.html"
+              data-sc-title="Skaner spółek GPW i funduszy ETF"
+              data-sc-desc="Filtry fundamentalne i techniczne, wycena FV Pro, Reverse DCF, obligacje MF oraz eksport CSV/XLSX."
+              data-sc-links="Skaner 139 spółek::stocks.html|Skaner 12 ETF::etf.html|Obligacje MF::bonds.html">Akcje &amp; ETF</button>
+            <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
+              data-sc-key="portfolio" data-sc-url="hetman / portfolio.html · Max Sharpe &amp; Backtest" data-sc-href="portfolio.html"
+              data-sc-title="Budowa portfela i backtesting"
+              data-sc-desc="Alokacja Max Sharpe / Risk Parity, prowizje, podatek Belki, rebalansing i analiza obsunięć."
+              data-sc-links="Budowa portfela::portfolio.html|Profil Inwestora::profiler.html">Portfel</button>
+            <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
+              data-sc-key="report" data-sc-url="hetman / report.html · 5 stron A4" data-sc-href="report.html?ticker=PKN"
+              data-sc-title="5-stronicowy Raport Spółki A4"
+              data-sc-desc="Pakiet qtmath (PSR/DSR, VaR/ES), Monte Carlo, drzewo CRR i 8-bramkowy audyt Maker-Checker."
+              data-sc-links="Raport PKN::report.html?ticker=PKN|Raport KGHM::report.html?ticker=KGH|Raport XTB::report.html?ticker=XTB">Raport A4</button>
+            <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
+              data-sc-key="macro" data-sc-url="hetman / macro_lab.html · 394 szeregi" data-sc-href="macro_lab.html"
+              data-sc-title="Makro &amp; Statystyka (104 testy)"
+              data-sc-desc="Szeregi GPW, GUS i Eurostat, korelogram Lead/Lag, regresje OLS i testy kointegracji."
+              data-sc-links="Makro Lab::macro_lab.html|Cykl koniunkturalny::stocks.html">Makro</button>
+            <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
+              data-sc-key="edu" data-sc-url="hetman / training.html · Edukacja, Kalendarz &amp; Forum" data-sc-href="training.html"
+              data-sc-title="Informacja i edukacja: Szkolenia, Harmonogram, Forum"
+              data-sc-desc="Interaktywne kursy krok po kroku (Maklerski MPW + QUANT), terminarz RPP/FOMC/GPW i archiwum analiz."
+              data-sc-links="Szkolenia::training.html|Harmonogram::calendar.html|Forum::forum.html">Edukacja &amp; Info</button>
+          </div>
+
+          <div class="hetman-showcase-frame">
+            <div class="hetman-showcase-chrome">
+              <span class="hetman-sc-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              
+              <a id="sc-chrome-open" class="hetman-sc-open" href="charts.html">Otwórz moduł &rarr;</a>
+            </div>
+            <div class="hetman-sc-viewport">
+              <div class="hetman-sc-slide is-active" data-sc-slide="charts">
+                <img src="assets/showcase_charts.webp" alt="Terminal wykresów HETMAN — świece PKN i watchlista" width="1440" height="810" decoding="async" />
+              </div>
+              <div class="hetman-sc-slide" data-sc-slide="stocks">
+                <img src="assets/showcase_stocks.webp" alt="Skaner spółek GPW HETMAN z wyceną FV Pro" width="1440" height="810" loading="lazy" decoding="async" />
+              </div>
+              <div class="hetman-sc-slide" data-sc-slide="portfolio">
+                <img src="assets/showcase_portfolio.webp" alt="Budowa portfela i optymalizacja alokacji HETMAN" width="1440" height="810" loading="lazy" decoding="async" />
+              </div>
+              <div class="hetman-sc-slide" data-sc-slide="report">
+                <img src="assets/showcase_report.webp" alt="5-stronicowy Raport Spółki A4 z Reverse DCF i audytem Maker-Checker" width="1440" height="810" loading="lazy" decoding="async" />
+              </div>
+              <div class="hetman-sc-slide" data-sc-slide="macro">
+                <img src="assets/showcase_macro.webp" alt="Laboratorium Makro i Statystyka HETMAN — WIG20 vs EUR/PLN i korelogram" width="1440" height="810" loading="lazy" decoding="async" />
+              </div>
+              <div class="hetman-sc-slide" data-sc-slide="edu">
+                <img src="assets/showcase_training.webp" alt="Akademia HETMAN — Kurs Maklerski MPW i ścieżka QUANT" width="1440" height="810" loading="lazy" decoding="async" />
+              </div>
+            </div>
+            <div class="hetman-showcase-caption">
+              <strong id="sc-cap-title">Wykresy świecowe, Bar Replay i Strategy Tester</strong>
+              <span id="sc-cap-desc">Ponad 100 wskaźników technicznych, trening bez lookahead bias i backtest z prowizją GPW.</span>
+            </div>
+            <div id="sc-quick-links" class="sc-quick-links"></div>
+          </div>
         </div>
       </section>
 
@@ -431,5 +494,6 @@
   <script type="module" src="js/site_nav.js?v=16"></script>
 
   <footer class="swq-legal-footer"><span>HETMAN · Narzędzie badawczo-edukacyjne dla rynku GPW · Dane zapisywane lokalnie w przeglądarce</span><a href="prawne.html">Informacja prawna i prywatność</a></footer>
+  <script type="module" src="js/home_showcase.js?v=2"></script>
 </body>
 </html>

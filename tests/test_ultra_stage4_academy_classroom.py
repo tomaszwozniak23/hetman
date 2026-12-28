@@ -102,6 +102,10 @@ def test_stage4_academy_two_active_courses_click_syllabus_and_step_by_step_class
             assert "HETMAN MENTOR" in page.inner_text("#hetman-classroom-host")
             page.click("#hc-next-step-btn")
             assert "TWOJA KOLEJ" in page.inner_text("#hetman-classroom-host")
+            # Przeklikaj tez krok W3 (wzory w broker_course) i sprawdz ze nigdzie nie ma [object Object]
+            for j_idx in range(min(5, page.locator("[data-hc-jump]").count())):
+                page.locator(f'[data-hc-jump="{j_idx}"]').click()
+                assert "[object Object]" not in page.inner_text("#hetman-classroom-host"), f"[object Object] w broker_course krok {j_idx}"
 
             assert not page_errors, f"Stage 4 page errors: {page_errors}"
             assert not console_errors, f"Stage 4 console errors: {console_errors}"

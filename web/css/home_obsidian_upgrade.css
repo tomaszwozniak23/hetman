@@ -1,0 +1,286 @@
+/* ============================================================================
+   HETMAN HOME OBSIDIAN UPGRADE — zachowuje oryginalne tlo, logo i marquee
+   ============================================================================ */
+
+/* 1. PRAWDZIWY ORZEL W #splash — pikuje z prawego gornego rogu i pozera HETMAN */
+#splash .eagle-hunter {
+  position: fixed !important;
+  top: -22% !important;
+  right: -20% !important;
+  left: auto !important;
+  width: min(620px, 78vw) !important;
+  height: auto !important;
+  transform: translate(0, 0) scale(0.18) rotate(-14deg) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  z-index: 30 !important;
+  will-change: transform, opacity, top, right;
+  animation: hetmanRealEagleSwoop 1.55s cubic-bezier(0.68, 0, 0.24, 1) 0.55s forwards !important;
+}
+
+#splash .eagle-hunter-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 36px rgba(201, 168, 106, 0.32));
+}
+
+#splash .splash-logo {
+  animation: hetmanLogoEaten 1.65s ease-in-out 0.45s forwards;
+}
+
+@keyframes hetmanRealEagleSwoop {
+  0% {
+    top: -22%;
+    right: -20%;
+    transform: scale(0.16) rotate(-16deg);
+    opacity: 0;
+  }
+  18% {
+    top: -4%;
+    right: 2%;
+    transform: scale(0.65) rotate(-8deg);
+    opacity: 1;
+  }
+  62% {
+    top: 24%;
+    right: 26%;
+    transform: scale(1.75) rotate(2deg);
+    opacity: 1;
+  }
+  84% {
+    top: 30%;
+    right: 34%;
+    transform: scale(2.85) rotate(8deg);
+    opacity: 0.96;
+  }
+  100% {
+    top: 36%;
+    right: 44%;
+    transform: scale(4.2) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hetmanLogoEaten {
+  0%, 58% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+  76% {
+    opacity: 0;
+    transform: scale(0.74);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* 2. UKLAD 2-KOLUMNOWY HERO (wg konspektu) — oryginalne tlo i slowo HETMAN nienaruszone */
+main.page-content > section.hero.container {
+  display: grid !important;
+  grid-template-columns: minmax(320px, 0.84fr) minmax(0, 1.16fr) !important;
+  gap: 32px !important;
+  align-items: center !important;
+  min-height: 0 !important;
+  padding-top: 26px !important;
+  padding-bottom: 18px !important;
+}
+
+main.page-content > section.hero.container > .hero-content {
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.hero-quick-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.hero-quick-cta a {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 15px;
+  border-radius: 4px;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.hero-cta-ivory {
+  background: #f4f6f9;
+  color: #08090c;
+  border: 1px solid #f4f6f9;
+}
+
+.hero-cta-ivory:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+.hero-cta-ghost {
+  background: rgba(14, 16, 21, 0.82);
+  color: #d6dde6;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.hero-cta-ghost:hover {
+  border-color: rgba(201, 168, 106, 0.65);
+  color: #ffffff;
+}
+
+/* Prawa kolumna: kompaktowy Obsidian Showcase */
+.hero-showcase-col {
+  min-width: 0;
+  width: 100%;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.hero-showcase-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hero-showcase-kicker {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c9a86a;
+}
+
+.hero-showcase-title {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f4f6f9;
+}
+
+.hero-showcase-col .hetman-showcase-tabs {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 3px;
+  gap: 3px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  background: rgba(13, 15, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.hero-showcase-col .hetman-sc-tab {
+  padding: 6px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.hero-showcase-col .hetman-showcase-frame {
+  background: rgba(11, 13, 18, 0.92);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.hero-showcase-col .hetman-showcase-chrome {
+  padding: 8px 13px;
+}
+
+.hero-showcase-col .hetman-showcase-caption {
+  padding: 10px 14px;
+  gap: 4px 12px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-showcase-col .hetman-showcase-caption strong {
+  font-size: 13px;
+}
+
+.hero-showcase-col .hetman-showcase-caption span {
+  font-size: 12px;
+}
+
+.sc-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 12px;
+  background: #0e1016;
+}
+
+.sc-pill-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 3px;
+  background: #161a24;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #c9d1d9;
+  font-family: "Inter", sans-serif;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.sc-pill-link:hover {
+  border-color: rgba(201, 168, 106, 0.65);
+  color: #ffffff;
+}
+
+/* 3. PODWYŻSZONY ORYGINALNY PASEK "Zakres silnika obliczeniowego" */
+main.page-content > section.hero-metrics-marquee-wrap {
+  margin-top: 6px !important;
+  margin-bottom: 18px !important;
+}
+
+/* 4. OSZCZEDNOSC MIEJSCA — zwiniecie wielkich blokow #moduly i #wiedza (wszystko jest juz w Showcase!) */
+#moduly,
+#wiedza {
+  display: none !important;
+}
+
+#dlaczego {
+  padding-top: 24px !important;
+  padding-bottom: 24px !important;
+}
+
+#autor {
+  padding-top: 20px !important;
+  padding-bottom: 36px !important;
+}
+
+@media (max-width: 1080px) {
+  main.page-content > section.hero.container {
+    grid-template-columns: 1fr !important;
+    gap: 22px !important;
+  }
+}
+
+.hero-quick-cta {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  align-items: center !important;
+}
+.hero-quick-cta a {
+  padding: 8px 10px !important;
+  font-size: 11.5px !important;
+  white-space: nowrap !important;
+}

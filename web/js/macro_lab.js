@@ -11,7 +11,7 @@ const setText = (id, text) => { const el = $(id); if (el) el.textContent = text;
 const on = (id, event, handler) => { $(id)?.addEventListener(event, handler); };
 const format = value => Number.isFinite(value) ? new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 3 }).format(value) : (typeof value === "string" ? value : "—");
 
-const SERIES_COLORS = ["#2962ff", "#00c087", "#ff9800", "#a855f7", "#38bdf8", "#f23645", "#eab308", "#ec4899"];
+const SERIES_COLORS = ["#c9a86a", "#089981", "#6ea8fe", "#e6edf3", "#f23645", "#b48ead", "#d08770", "#4cc9f0"];
 const SLOT_KEYS = ["one", "two", "three", "four"];
 const MAX_SERIES = 8;
 
@@ -526,13 +526,13 @@ function update() {
     legend: { data: chartSeries.map(s => s.name), textStyle: { color: "#ccd5e2" }, top: 4 },
     xAxis: { ...chartOption.xAxis, data: dates },
     yAxis: [{ ...chartOption.yAxis, name: "Baza = 100", min: "dataMin" }],
-    dataZoom: [{ type: "inside" }, { type: "slider", bottom: 4, height: 16 }],
+    dataZoom: [{ type: "inside" }, { type: "slider", showDetail: false, bottom: 4, height: 16 }],
     series: chartSeries,
   });
 
   showChart("lag-chart", {
     xAxis: { ...chartOption.xAxis, data: lags.map(v => v.lag) },
-    series: [{ type: "bar", data: lags.map(v => v.r), itemStyle: { color: "#2962ff" } }],
+    series: [{ type: "bar", data: lags.map(v => v.r), itemStyle: { color: (p) => (Number(p?.value) >= 0 ? "#089981" : "#f23645") } }],
   });
 
   const model = runMultiFactorOLS(x, [shifted]);
@@ -675,7 +675,7 @@ async function init() {
     renderSeriesPickerList();
 
     const unavailable = Object.values(data.source_status || {}).filter(value => value !== "online" && value !== "cache").length;
-    setText("macro-status", `${series.length} serii · eksport ${data.generated_at_utc} · źródła offline: ${unavailable}.${portfolioError}`);
+    setText("macro-status", `${series.length} serii · stan na ${String(data.generated_at_utc || "").slice(0, 10)} · źródła offline: ${unavailable}.${portfolioError}`);
     setTable($("series-table"), ["Seria", "Częstotliwość", "Ostatnia data", "Źródło"],
       series.map(s => [s.name, s.frequency, s.last_date, s.source]));
 

@@ -3,10 +3,7 @@ const numFmt = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 2 });
 const intFmt = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 });
 const moneyFmt = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
 
-const PALETTE = [
-  "#2962ff", "#00c087", "#7c9cbf", "#3b7a8c", "#f59e0b",
-  "#a78bfa", "#ec4899", "#38bdf8", "#84cc16", "#f97316",
-];
+const PALETTE = ["#089981", "#3B82A6", "#D29922", "#7C8BA1", "#A371F7", "#E06C75", "#2EA043", "#58A6FF", "#B083F0", "#C97A40"];
 const BENCH_COLOR = "#00c087";
 const PORT_COLOR = "#2962ff";
 

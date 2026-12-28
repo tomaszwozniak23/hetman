@@ -1,30 +1,120 @@
 /* ============================================================================
-   HETMAN · Swiss Quant Terminal Design System (v1)
-   Zero AI slopu: 3 matowe warstwy czerni, linie 1px, 4px/2px, tabular-nums,
-   kolor zarezerwowany wylacznie dla danych rynkowych.
+   HETMAN · TradingView Dark Slate & Inter Typography System (v2)
+   - Strona glowna (index.html) zachowuje swoj zatwierdzony hero/wyglad.
+   - Wszystkie moduly terminala uzywaja glebokiego grafitu (#0E1117 / #161B22),
+     czystego Intera z tabular-nums i spokojnych, nieoslepiajacych kontrolek.
    ============================================================================ */
 
-:root {
-  --bg: #000000;
-  --surface: #0c0d10;
-  --surface-2: #121418;
-  --line: #22262e;
-  --line-strong: #343a46;
-  --text: #f4f6f9;
-  --text-muted: #aeb4bf;
-  --text-dim: #858c98;
+/* 1. PALETA TERMINALOWA (Dark Slate — zero smolistej czerni #000000) */
+body.terminal-body,
+body.terminal-page,
+body.stocks-page,
+body.chart-terminal-body,
+body.watchlist-page,
+body.portfolio-page,
+body.forum-page,
+body.report-page {
+  --bg: #0e1117;
+  --surface: #161b22;
+  --surface-2: #1c222b;
+  --surface-hover: #232b37;
+  --line: #262c36;
+  --line-strong: #363e4b;
+  --text: #e6edf3;
+  --text-muted: #9aa4b2;
+  --text-dim: #737d8c;
   --pos: #089981;
   --neg: #f23645;
-  --warn: #d6a84a;
+  --warn: #d29922;
   --ultra-accent: #089981;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  background-color: #0e1117 !important;
+  color: #e6edf3 !important;
+  font-family: var(--font-sans) !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* Globalna dyscyplina liczbowa (zero skaczacych kolumn) */
+/* 2. REWOLUCJA TYPOGRAFICZNA — koniec z robotycznym JetBrains Mono na UI */
+body.terminal-body button,
+body.terminal-body input,
+body.terminal-body select,
+body.terminal-body textarea,
+body.terminal-body label,
+body.terminal-body p,
+body.terminal-body li,
+body.terminal-body td,
+body.terminal-body th,
+body.terminal-body a,
+body.terminal-body h1,
+body.terminal-body h2,
+body.terminal-body h3,
+body.terminal-body h4,
+body.terminal-page button,
+body.terminal-page input,
+body.terminal-page select,
+body.terminal-page textarea,
+body.terminal-page label,
+body.terminal-page p,
+body.terminal-page li,
+body.terminal-page td,
+body.terminal-page th,
+body.terminal-page a,
+body.terminal-page h1,
+body.terminal-page h2,
+body.terminal-page h3,
+body.terminal-page h4,
+body.stocks-page button,
+body.stocks-page td,
+body.stocks-page th,
+body.stocks-page p,
+body.stocks-page span,
+body.watchlist-page button,
+body.watchlist-page p,
+body.watchlist-page span,
+body.watchlist-page td,
+body.watchlist-page th,
+body.watchlist-page div,
+body.chart-terminal-body button,
+body.chart-terminal-body input,
+body.chart-terminal-body select,
+body.chart-terminal-body span,
+.cmd-bar,
+.cmd-bar a,
+.cmd-bar button,
+.cmd-bar span,
+.profiler-workspace,
+.profiler-workspace *,
+.academy-workspace,
+.academy-workspace *,
+.hc-shell,
+.hc-shell *,
+.rep-shell,
+.rep-shell *,
+.hq-popover,
+.hq-popover * {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Monospace zostaje TYLKO na kod, wzory i skroty klawiszowe */
+code,
+pre,
+kbd,
+.hq-pop-formula,
+.code-block,
+.quant-code,
+.quant-code * {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+}
+
+/* Cyfrowa dyscyplina: Inter z tabular-nums (cyfry stoja w pionie bez przekreslonych zer!) */
 table,
 th,
 td,
+input,
 .kpi,
 .val,
 .value,
@@ -33,224 +123,464 @@ td,
 .quote,
 .ultra-kpi-value,
 .rep-kpi .val,
-.cmd-module,
-[class*="mono"],
-code {
+.company-quote,
+.wl-kpi,
+.wl-hero-score,
+.wl-score-badge,
+.opt-price,
+.chart-watchlist-items,
+.academy-stat strong {
   font-variant-numeric: tabular-nums;
 }
 
-/* Ostre, techniczne krawedzie na kartach, panelach, przyciskach i etykietach */
-button,
-input,
-select,
-textarea,
-.btn-term,
-.btn-term-solid,
-.ultra-btn,
-.ultra-link-pill,
-.chart-tool-button,
-.chart-icon-button,
-.chart-segment,
-.chart-symbol-button,
-.cmd-tab,
-.cmd-util {
-  border-radius: 2px !important;
+/* 3. GORNA BELKA (.cmd-bar) — czysta, spokojna, bez podkreslen linkow */
+header.cmd-bar {
+  background: #131722 !important;
+  border-bottom: 1px solid #262c36 !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
 }
 
-.ultra-studio,
-.ultra-panel,
-.ultra-kpi-card,
-.profiler-card,
-.academy-course-card,
-.academy-syllabus-section,
-.wl-controls,
-.wl-regime-card,
-.wl-kpi,
-.wl-hero-card,
-.wl-hero,
-.wl-table-card,
-.wl-side-card,
-.company-insight-card,
-.company-profile-card,
-.company-rail-card,
-.stocks-data-panel,
-.stocks-chart-panel,
-.stocks-lab-panel,
-.calendar-panel,
-.calendar-card {
+header.cmd-bar a,
+header.cmd-bar .cmd-tab,
+header.cmd-bar .cmd-util {
+  text-decoration: none !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.005em !important;
+}
+
+header.cmd-bar .cmd-tab {
+  color: #9aa4b2 !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  padding: 5px 10px !important;
+  border-radius: 4px !important;
+}
+
+header.cmd-bar .cmd-tab:hover {
+  color: #e6edf3 !important;
+  background: #1c222b !important;
+}
+
+header.cmd-bar .cmd-tab.is-active,
+header.cmd-bar .cmd-tab[aria-selected="true"] {
+  color: #ffffff !important;
+  background: #212836 !important;
+  border-color: #363e4b !important;
+}
+
+/* 4. OSTRE, SPOKOJNE KONTROLKI — koniec z 5 bialymi reflektorami naraz */
+body.terminal-body button,
+body.terminal-page button,
+body.stocks-page button,
+body.watchlist-page button,
+body.chart-terminal-body button,
+body.terminal-body input,
+body.terminal-page input,
+body.terminal-body select,
+body.terminal-page select {
   border-radius: 4px !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-/* === CHARTS.HTML — płaski, chirurgiczny terminal algo-tradera === */
+body.terminal-body input,
+body.terminal-page input,
+body.terminal-body select,
+body.terminal-page select,
+body.stocks-page input,
+body.stocks-page select,
+body.watchlist-page input,
+body.watchlist-page select {
+  background-color: #0e1117 !important;
+  border-color: #2d3542 !important;
+  color: #e6edf3 !important;
+}
+
+body.terminal-body input:focus,
+body.terminal-page input:focus,
+body.terminal-body select:focus,
+body.terminal-page select:focus {
+  border-color: #089981 !important;
+  outline: none !important;
+}
+
+/* Zwykle karty i panele na Dark Slate */
+body.terminal-body .ultra-studio,
+body.terminal-body .ultra-panel,
+body.terminal-body .ultra-kpi-card,
+body.terminal-body .profiler-card,
+body.terminal-body .profiler-axis-section,
+body.terminal-body .profiler-progress-wrap,
+body.terminal-body .profiler-wizard-nav,
+body.terminal-body .academy-course-card,
+body.terminal-body .academy-syllabus-section,
+body.terminal-body .hc-progress-card,
+body.terminal-body .hc-stage-card,
+body.terminal-body .hc-mode-bar,
+body.terminal-page .stocks-data-panel,
+body.terminal-page .stocks-chart-panel,
+body.terminal-page .stocks-lab-panel,
+body.terminal-page .company-insight-card,
+body.terminal-page .company-profile-card,
+body.terminal-page .company-rail-card,
+body.watchlist-page .wl-controls,
+body.watchlist-page .wl-regime-card,
+body.watchlist-page .wl-kpi,
+body.watchlist-page .wl-hero-card,
+body.watchlist-page .wl-hero,
+body.watchlist-page .wl-table-card,
+body.watchlist-page .wl-side-card,
+body.terminal-body .rep-controls,
+body.terminal-body .rep-sheet {
+  background-color: #161b22 !important;
+  border-color: #262c36 !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Zdejmowanie rażących bialych blokow z zakladek, presetow i przyciskow pomocniczych */
+.btn-term,
+.ultra-btn,
+body.stocks-page .preset-chip,
+body.stocks-page .scanner-preset,
+body.stocks-page .scanner-view-btn,
+body.stocks-page .scanner-filter-builder-toggle,
+body.stocks-page .view-tab,
+body.stocks-page .table-mode-btn,
+body.terminal-page .scanner-filter-builder-toggle,
+body.terminal-page [data-preset],
+body.terminal-page [data-view-tab],
+body.terminal-page [data-tab-group] button,
+body.watchlist-page [data-horizon],
+body.watchlist-page .wl-seg button {
+  background: #1c222b !important;
+  border: 1px solid #2e3643 !important;
+  color: #c9d1d9 !important;
+  font-weight: 500 !important;
+  font-size: 12.5px !important;
+}
+
+.btn-term:hover,
+.ultra-btn:hover,
+body.terminal-page [data-preset]:hover,
+body.terminal-page .scanner-filter-builder-toggle:hover,
+body.watchlist-page [data-horizon]:hover {
+  background: #232b37 !important;
+  border-color: #465164 !important;
+  color: #ffffff !important;
+}
+
+/* Aktywne filtry/zakladki: elegancki podniesiony grafit + cienki akcent (nie bialy reflektor!) */
+body.stocks-page button.is-active,
+body.terminal-page button.is-active:not(.btn-term-solid):not(.ultra-btn-primary),
+body.watchlist-page button.is-active,
+body.watchlist-page [data-horizon].is-active,
+body.terminal-body .opt-tab.is-active,
+body.terminal-body .cal-tab.is-active,
+body.terminal-body .cal-filter.is-active,
+body.terminal-body .cal-view-btn.is-active,
+body.terminal-body [data-cal-view].is-active,
+body.terminal-body [data-cal-cat].is-active,
+body.terminal-body .hc-mode-btn.is-active {
+  background: #232c3b !important;
+  border-color: #089981 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+/* Jedyny wyrazny przycisk glowny (CTA): spokojna zielen rynkowa, ZAWSZE kompaktowy */
+.btn-term-solid,
+.ultra-btn-primary {
+  background: #089981 !important;
+  border: 1px solid #089981 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  width: auto !important;
+}
+
+.btn-term-solid:hover,
+.ultra-btn-primary:hover {
+  background: #0aa88e !important;
+  border-color: #0aa88e !important;
+  color: #ffffff !important;
+}
+
+/* 5. AKCJE & ETF — kompaktowy gorny pasek KPI, zeby tabela zaczynala sie wyzej */
+body.stocks-page .term-spot-strip,
+body.stocks-page .scanner-kpi-grid,
+body.stocks-page .stocks-kpi-grid,
+body.stocks-page .etf-kpi-grid,
+body.terminal-page .scanner-kpis,
+body.terminal-page .kpi-grid-4 {
+  gap: 10px !important;
+  margin-bottom: 12px !important;
+}
+
+body.stocks-page .term-spot-strip > *,
+body.stocks-page .scanner-kpi-grid > *,
+body.stocks-page .stocks-kpi-grid > *,
+body.stocks-page .etf-kpi-grid > *,
+body.terminal-page .scanner-kpis > *,
+body.terminal-page .kpi-grid-4 > * {
+  padding: 10px 14px !important;
+  min-height: 0 !important;
+  background: #161b22 !important;
+  border-color: #262c36 !important;
+}
+
+/* Subtelne, ciche etykiety w tabelach GPW/ETF */
+body.stocks-page table,
+body.terminal-page table {
+  border-color: #262c36 !important;
+}
+
+body.stocks-page thead th,
+body.terminal-page thead th {
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  color: #8b949e !important;
+  letter-spacing: 0.01em !important;
+  background: #131722 !important;
+}
+
+body.stocks-page tbody tr:hover,
+body.terminal-page tbody tr:hover {
+  background: #1c222b !important;
+}
+
+/* Wyciszenie technicznej notki przy EBP */
+.hetman-user-map-note {
+  display: none !important;
+}
+
+/* 6. RAPORT SPOLKI — kompaktowy przycisk Generuj raport (koniec z bialym pasem na 100%) */
+#rep-generate-btn,
+.rep-controls button[type="submit"],
+.rep-controls #rep-run-btn {
+  width: auto !important;
+  max-width: max-content !important;
+  padding: 8px 18px !important;
+  background: #089981 !important;
+  border: 1px solid #089981 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  justify-self: start !important;
+  align-self: end !important;
+}
+
+.rep-controls #rep-generate-btn:hover {
+  background: #0aa88e !important;
+}
+
+.rep-sheet {
+  background: #131722 !important;
+  border-color: #262c36 !important;
+}
+
+.rep-kpi {
+  background: #161b22 !important;
+  border-color: #262c36 !important;
+}
+
+/* 7. WATCHLISTA OKAZJI — spokojne kolory, zero neonowego niebieskiego, czysty Inter */
+body.watchlist-page .wl-hero-eyebrow,
+body.watchlist-page .wl-hero-kicker,
+body.watchlist-page .wl-hero-card [class*="eyebrow"],
+body.watchlist-page .wl-hero-card [class*="kicker"],
+body.watchlist-page .wl-hero-card > div:first-child {
+  color: #9aa4b2;
+}
+
+body.watchlist-page [style*="#3b82f6"],
+body.watchlist-page [style*="#60a5fa"],
+body.watchlist-page [style*="#2563eb"] {
+  color: #089981 !important;
+}
+
+body.watchlist-page [class*="pill"],
+body.watchlist-page [class*="badge"],
+body.watchlist-page [class*="tag"],
+body.watchlist-page [class*="chip"] {
+  border-radius: 3px !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+body.watchlist-page .wl-human-brief {
+  background: #1c222b !important;
+  border-color: #2d3542 !important;
+  border-left: 3px solid #089981 !important;
+}
+
+body.watchlist-page .wl-human-brief p {
+  font-size: 13.5px !important;
+  line-height: 1.62 !important;
+  color: #d6dde6 !important;
+}
+
+/* 8. PORTFEL & BACKTESTING — kompaktowy przycisk "+ Nowy portfel" zamiast bialego klocka */
+body.portfolio-page #portfolio-new-btn,
+body.portfolio-page #new-portfolio-btn,
+body.portfolio-page button[id*="new-portfolio"],
+body.portfolio-page .portfolio-head-actions button:first-child {
+  width: auto !important;
+  max-width: max-content !important;
+  min-width: 0 !important;
+  flex: 0 0 auto !important;
+  padding: 8px 16px !important;
+  background: #089981 !important;
+  border-color: #089981 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+body.portfolio-page [class*="pill"],
+body.portfolio-page [class*="badge"],
+body.portfolio-page [class*="chip"],
+body.portfolio-page [class*="tag"] {
+  border-radius: 3px !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+/* 9. WYKRESY (charts.html) — czysty TradingView look, koniec z bialym "Wskazniki" i ucietym dymkiem */
 body.chart-terminal-body #chart-toolbar,
 body.chart-terminal-body .chart-topbar,
 body.chart-terminal-body .chart-draw-tools,
 body.chart-terminal-body .chart-watchlist,
-body.chart-terminal-body .chart-search-popup,
-body.chart-terminal-body .chart-menu > div {
-  background: #0c0d10 !important;
+body.chart-terminal-body .chart-search-popup {
+  background: #131722 !important;
   background-image: none !important;
+  border-color: #262c36 !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-color: #22262e !important;
 }
 
 body.chart-terminal-body .chart-tool-button,
 body.chart-terminal-body .chart-icon-button,
-body.chart-terminal-body .chart-segment {
-  background: #121418 !important;
+body.chart-terminal-body .chart-segment,
+body.chart-terminal-body #open-indicators.chart-primary-button {
+  background: #1c222b !important;
   background-image: none !important;
-  border: 1px solid #22262e !important;
-  color: #aeb4bf !important;
-  box-shadow: none !important;
+  border: 1px solid #2d3542 !important;
+  color: #c9d1d9 !important;
+  font-weight: 500 !important;
 }
 
 body.chart-terminal-body .chart-tool-button:hover,
 body.chart-terminal-body .chart-icon-button:hover,
-body.chart-terminal-body .chart-segment:hover {
-  border-color: #454d5a !important;
-  color: #f4f6f9 !important;
+body.chart-terminal-body .chart-segment:hover,
+body.chart-terminal-body #open-indicators.chart-primary-button:hover {
+  background: #252e3d !important;
+  border-color: #465164 !important;
+  color: #ffffff !important;
 }
 
 body.chart-terminal-body .chart-segment.is-active,
 body.chart-terminal-body .chart-icon-button.is-active,
-body.chart-terminal-body .chart-tool-button[aria-pressed="true"],
-body.chart-terminal-body .chart-primary-button {
-  background: #f4f6f9 !important;
-  background-image: none !important;
-  border-color: #f4f6f9 !important;
-  color: #000000 !important;
+body.chart-terminal-body .chart-tool-button[aria-pressed="true"] {
+  background: #232c3b !important;
+  border-color: #089981 !important;
+  color: #ffffff !important;
   font-weight: 600 !important;
-  box-shadow: none !important;
 }
 
 body.chart-terminal-body #chart-toolbar #open-ultra-studio {
-  background: rgba(8, 153, 129, 0.12) !important;
+  background: rgba(8, 153, 129, 0.14) !important;
   border: 1px solid rgba(8, 153, 129, 0.55) !important;
-  color: #089981 !important;
+  color: #26b99f !important;
+  font-weight: 600 !important;
 }
 
 body.chart-terminal-body #chart-toolbar #open-ultra-studio:hover,
 body.chart-terminal-body #chart-toolbar #open-ultra-studio[aria-expanded="true"] {
-  background: rgba(8, 153, 129, 0.22) !important;
+  background: #089981 !important;
   border-color: #089981 !important;
-  color: #f4f6f9 !important;
+  color: #ffffff !important;
 }
 
-body.chart-terminal-body .chart-watchlist-items .is-active,
-body.chart-terminal-body .chart-active-indicators span,
-body.chart-terminal-body .chart-comparison-chips span,
-body.chart-terminal-body .chart-pattern-badge {
-  border-radius: 2px !important;
-  box-shadow: none !important;
-  background-image: none !important;
+body.chart-terminal-body #chart-status {
+  bottom: 14px !important;
+  right: 16px !important;
+  background: #161b22 !important;
+  border: 1px solid #2d3542 !important;
+  color: #9aa4b2 !important;
+  padding: 5px 10px !important;
+  border-radius: 4px !important;
 }
 
-/* === WATCHLIST.HTML — koniec ze 108 pigulkami 999px === */
-body.watchlist-page [class*="pill"],
-body.watchlist-page [class*="badge"],
-body.watchlist-page [class*="tag"],
-body.watchlist-page [class*="chip"],
-body.watchlist-page .wl-pill-meta,
-body.watchlist-page .wl-pill-edu,
-body.watchlist-page .wl-verdict,
-body.watchlist-page .wl-status,
-body.watchlist-page .wl-row-badge {
-  border-radius: 2px !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  font-variant-numeric: tabular-nums;
+/* 10. HARMONOGRAM (calendar.html) — koniec z surowym czerwonym bledem i krzykliwymi zerami */
+.cal-zero-chip {
+  opacity: 0.42 !important;
 }
 
-body.watchlist-page span,
-body.watchlist-page a,
-body.watchlist-page div {
-  box-shadow: none !important;
+.cal-source-notice-clean {
+  color: #8b949e !important;
+  font-size: 12.5px !important;
 }
 
-/* === FORUM.HTML — eliminacja 1889 gradientow i 3781 pigulek 999px === */
+/* 11. PROFIL INWESTORA — miekki Inter, brak podkreslen, ladne kroki */
+.profiler-step-pill {
+  background: #161b22 !important;
+  border-color: #262c36 !important;
+  font-size: 12.5px !important;
+}
+
+.profiler-step-pill.is-active {
+  background: #232c3b !important;
+  border-color: #089981 !important;
+}
+
+.profiler-q-card {
+  background: #1c222b !important;
+  border-color: #262c36 !important;
+}
+
+.profiler-opt-label {
+  background: #131722 !important;
+  border-color: #262c36 !important;
+  font-size: 13px !important;
+}
+
+/* 12. FORUM — plaski Dark Slate */
 body.forum-page *,
-body[class*="forum"] *,
-main[class*="forum"] * {
+body[class*="forum"] * {
   background-image: none !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-
-body.forum-page article,
-body.forum-page section,
-body.forum-page [class*="card"],
-body.forum-page [class*="post"],
-body.forum-page [class*="thread"],
-body.forum-page [class*="item"] {
-  border-radius: 4px !important;
 }
 
 body.forum-page [class*="pill"],
 body.forum-page [class*="badge"],
 body.forum-page [class*="tag"],
-body.forum-page [class*="chip"],
-body.forum-page [class*="avatar"],
-body.forum-page [class*="cat"],
-body.forum-page [class*="label"],
-body.forum-page [class*="meta"] span,
-body.forum-page span[style*="border-radius"],
-body.forum-page div[style*="border-radius"] {
-  border-radius: 2px !important;
+body.forum-page [class*="chip"] {
+  border-radius: 3px !important;
 }
 
-/* === PORTFOLIO.HTML — czyste badge zamiast 15 pigulek === */
-body.portfolio-page [class*="pill"],
-body.portfolio-page [class*="badge"],
-body.portfolio-page [class*="chip"],
-body.portfolio-page [class*="tag"] {
-  border-radius: 2px !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
-
-/* === INDEX.HTML — ostra geometria hero & sekcji bez ruszania animacji paska zakresu === */
-body:not(.terminal-body) .module-card,
-body:not(.terminal-body) .feature-card,
-body:not(.terminal-body) .hero-card,
-body:not(.terminal-body) .knowledge-card,
-body:not(.terminal-body) .why-card,
-body:not(.terminal-body) .bento-card,
-body:not(.terminal-body) main section > div > article,
-body:not(.terminal-body) main section > div > a {
-  border-radius: 4px !important;
-  background-image: none !important;
-  box-shadow: none !important;
-}
-
-/* Dyskretna stopka prawna */
+/* 13. Dyskretna stopka prawna */
 .swq-legal-footer {
   max-width: 1400px;
   margin: 36px auto 0;
   padding: 16px 24px 28px;
-  border-top: 1px solid #22262e;
+  border-top: 1px solid #262c36;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: #858c98;
+  font-size: 12px;
+  color: #8b949e;
 }
 
 .swq-legal-footer a {
-  color: #aeb4bf;
+  color: #c9d1d9;
   text-decoration: none;
-  border-bottom: 1px solid #343a46;
+  border-bottom: 1px solid #363e4b;
 }
 
 .swq-legal-footer a:hover {
@@ -258,15 +588,263 @@ body:not(.terminal-body) main section > div > a {
   border-color: #089981;
 }
 
-/* === CALENDAR.HTML — bez poswiat i gradientow === */
-body[class*="calendar"] *,
-main[class*="calendar"] * {
-  box-shadow: none !important;
-}
-
-/* === Drukowanie raportow A4 pozostaje nienaruszone === */
 @media print {
   .swq-legal-footer {
     display: none !important;
   }
+}
+
+/* ============================================================================
+   VELA DE-BOXING PASS (v3) — mniej klatek, wiecej powietrza, plaskie toolbary
+   ============================================================================ */
+
+/* A. Plaskie paski KPI bez zbednych ramek (jak pasek metryk w LuxAlgo Vela) */
+body.stocks-page .term-spot-strip,
+body.stocks-page .scanner-kpi-grid,
+body.stocks-page .stocks-kpi-grid,
+body.stocks-page .etf-kpi-grid,
+body.terminal-page .scanner-kpis,
+body.terminal-page .kpi-grid-4,
+body.watchlist-page .wl-kpis,
+body.watchlist-page .wl-stats-row {
+  background: #131722 !important;
+  border: 1px solid #222834 !important;
+  border-radius: 6px !important;
+  gap: 0 !important;
+  overflow: hidden;
+}
+
+body.stocks-page .term-spot-strip > *,
+body.stocks-page .scanner-kpi-grid > *,
+body.stocks-page .stocks-kpi-grid > *,
+body.stocks-page .etf-kpi-grid > *,
+body.terminal-page .scanner-kpis > *,
+body.terminal-page .kpi-grid-4 > *,
+body.watchlist-page .wl-kpis > *,
+body.watchlist-page .wl-stats-row > * {
+  background: transparent !important;
+  border: 0 !important;
+  border-right: 1px solid #222834 !important;
+  border-radius: 0 !important;
+  padding: 11px 16px !important;
+}
+
+body.stocks-page .term-spot-strip > *:last-child,
+body.stocks-page .scanner-kpi-grid > *:last-child,
+body.stocks-page .stocks-kpi-grid > *:last-child,
+body.stocks-page .etf-kpi-grid > *:last-child,
+body.terminal-page .scanner-kpis > *:last-child,
+body.terminal-page .kpi-grid-4 > *:last-child,
+body.watchlist-page .wl-kpis > *:last-child,
+body.watchlist-page .wl-stats-row > *:last-child {
+  border-right: 0 !important;
+}
+
+/* B. Plaskie przyciski ghost w toolbarze charts.html (jak pasek Veli — tlo dopiero na hover/active) */
+body.chart-terminal-body #chart-toolbar .chart-tool-button:not(#open-ultra-studio),
+body.chart-terminal-body #chart-toolbar .chart-icon-button,
+body.chart-terminal-body #chart-toolbar .chart-segment,
+body.chart-terminal-body .chart-draw-tools .chart-icon-button {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #9aa4b2 !important;
+}
+
+body.chart-terminal-body #chart-toolbar .chart-tool-button:not(#open-ultra-studio):hover,
+body.chart-terminal-body #chart-toolbar .chart-icon-button:hover,
+body.chart-terminal-body #chart-toolbar .chart-segment:hover,
+body.chart-terminal-body .chart-draw-tools .chart-icon-button:hover {
+  background: #1e2430 !important;
+  border-color: transparent !important;
+  color: #f0f6fc !important;
+}
+
+body.chart-terminal-body #chart-toolbar .chart-segment.is-active,
+body.chart-terminal-body .chart-draw-tools .chart-icon-button.is-active,
+body.chart-terminal-body #chart-toolbar .chart-tool-button[aria-pressed="true"] {
+  background: #222b3a !important;
+  border-color: #364154 !important;
+  color: #ffffff !important;
+}
+
+/* C. Plaskie presety w Akcjach/ETF (mniej klatek nad tabela) */
+body.stocks-page .preset-chip:not(.is-active),
+body.stocks-page .scanner-preset:not(.is-active),
+body.stocks-page .view-tab:not(.is-active),
+body.terminal-page [data-preset]:not(.is-active),
+body.terminal-page [data-view-tab]:not(.is-active) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #9aa4b2 !important;
+}
+
+body.stocks-page .preset-chip:not(.is-active):hover,
+body.stocks-page .scanner-preset:not(.is-active):hover,
+body.stocks-page .view-tab:not(.is-active):hover,
+body.terminal-page [data-preset]:not(.is-active):hover,
+body.terminal-page [data-view-tab]:not(.is-active):hover {
+  background: #1c222b !important;
+  color: #f0f6fc !important;
+}
+
+/* D. Szkolenia (interactive_classroom) — DE-BOXING: jeden czysty dokument zamiast 5 zagniezdzonych ramek */
+.hc-mode-bar {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #262c36 !important;
+  border-radius: 0 !important;
+  padding: 0 0 12px !important;
+  margin-bottom: 14px !important;
+}
+
+.hc-progress-card {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 0 8px !important;
+}
+
+.hc-step-dot {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: #7d8796 !important;
+  padding: 4px 8px !important;
+  font-weight: 500 !important;
+}
+
+.hc-step-dot:hover {
+  background: #1c222b !important;
+  color: #e6edf3 !important;
+}
+
+.hc-step-dot.is-active {
+  background: #212836 !important;
+  border-color: #363e4b !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.hc-step-dot.is-done {
+  color: #089981 !important;
+}
+
+.hc-stage-card {
+  background: #141922 !important;
+  border: 1px solid #242b36 !important;
+  border-radius: 8px !important;
+  padding: 28px 32px !important;
+}
+
+.hc-step-title {
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+  margin-bottom: 18px !important;
+}
+
+.hc-2col {
+  gap: 24px !important;
+  padding: 16px 0 !important;
+  border-top: 1px solid #222834;
+  border-bottom: 1px solid #222834;
+  margin-bottom: 18px !important;
+}
+
+.hc-box {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.hc-box h4 {
+  color: #8b949e !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  margin-bottom: 8px !important;
+}
+
+.hc-box p,
+.hc-box li {
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+  color: #d6dde6 !important;
+}
+
+.hc-formula-strip {
+  background: #0e1117 !important;
+  border: 1px solid #242b36 !important;
+  border-radius: 6px !important;
+  padding: 16px 20px !important;
+  margin-bottom: 16px !important;
+}
+
+.hc-formula-row {
+  padding: 6px 0;
+}
+
+.hc-formula-row + .hc-formula-row {
+  border-top: 1px solid #1e2430;
+  margin-top: 8px;
+  padding-top: 12px;
+}
+
+.hc-formula-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: #9aa4b2;
+  margin-bottom: 4px;
+}
+
+.hc-formula-note {
+  font-size: 12.5px;
+  color: #7d8796;
+  margin-top: 4px;
+}
+
+.hc-comp-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e6edf3;
+  margin-bottom: 6px;
+}
+
+.hc-comp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.hc-comp-table th,
+.hc-comp-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #222834;
+  color: #d6dde6;
+}
+
+.hc-comp-table th {
+  color: #8b949e;
+  font-weight: 600;
+}
+
+.hc-trap-box {
+  background: rgba(242, 54, 69, 0.06) !important;
+  border: 0 !important;
+  border-left: 3px solid #f23645 !important;
+  border-radius: 0 4px 4px 0 !important;
+  padding: 12px 16px !important;
+}
+
+.hc-mode-hint,
+.hc-role-badge,
+.hc-trap-box strong {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+/* E. Oddech w naglowkach podstron */
+.profiler-head h1,
+.academy-hero h1,
+.wl-header h1 {
+  font-size: 28px !important;
+  letter-spacing: -0.025em !important;
 }

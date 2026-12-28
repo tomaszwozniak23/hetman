@@ -45,24 +45,27 @@ export function buildHumanWatchlistExplanation(company, ctx = {}) {
     }
   }
 
-  const extras = [];
-  if (distEma !== null) {
-    extras.push(distEma >= 0 ? `kurs jest nad EMA200 (+${distEma.toFixed(1)}%, trend sprzyja)` : `kurs jest pod EMA200 (${distEma.toFixed(1)}%, zagranie kontraria\u0144skie/korekcyjne)`);
-  }
-  if (rsi !== null) {
-    extras.push(`RSI(14) = ${rsi.toFixed(0)}`);
-  }
-  if (fScore !== null) {
-    extras.push(`Piotroski F-Score = ${fScore}/9`);
-  }
-  if (turn !== null) {
-    extras.push(`p\u0142ynno\u015b\u0107 ~${(turn / 1e6).toFixed(1)} mln z\u0142/sesj\u0119`);
-  }
-  if (extras.length) {
-    parts.push(`Konkrety z silnika: ${extras.join(", ")}.`);
-  }
+  const trendFact = distEma !== null
+    ? (distEma >= 0 ? `Nad EMA200 (+${distEma.toFixed(1)}%)` : `Pod EMA200 (${distEma.toFixed(1)}%, korekta)`)
+    : "Brak EMA200";
+  const rsiFact = rsi !== null ? `RSI ${rsi.toFixed(0)}` : null;
+  const fFact = fScore !== null ? `F-Score ${fScore}/9` : null;
+  const turnFact = turn !== null ? `Obr\u00f3t ${(turn / 1e6).toFixed(1)} mln/d` : null;
+  const metricsLine = [trendFact, rsiFact, fFact, turnFact].filter(Boolean).join(" \u00b7 ");
 
-  return parts.join(" ").replace(/\\u2014/g, "\u2014");
+  const valFact = upside !== null
+    ? (upside >= 15
+      ? `Dyskonto +${upside.toFixed(1)}% do FV Pro \u2014 wykres i fundamenty graj\u0105 razem.`
+      : upside <= -10
+        ? `Kurs +${Math.abs(upside).toFixed(1)}% powy\u017cej FV Pro \u2014 czyste momentum, pilnuj sztywnego SL.`
+        : `Blisko FV Pro (${upside >= 0 ? "+" : ""}${upside.toFixed(1)}%) \u2014 decyduje si\u0142a trendu.`)
+    : "Brak pe\u0142nej wyceny FV Pro \u2014 ocena g\u0142\u00f3wnie techniczna.";
+
+  return `<ul class="wl-fact-list">`
+    + `<li><strong>Setup (${horizon} ${side}):</strong> ${name} (${ticker})${scoreTxt} spe\u0142nia kryteria trendu i p\u0142ynno\u015bci.</li>`
+    + `<li><strong>Wycena:</strong> ${valFact}</li>`
+    + `<li><strong>Liczby:</strong> ${metricsLine}.</li>`
+    + `</ul>`;
 }
 
 function mountWatchlistHumanizer() {
@@ -116,9 +119,9 @@ function mountWatchlistHumanizer() {
     const explanation = buildHumanWatchlistExplanation(comp, ctx);
     box.innerHTML =
       `<div class="wl-human-brief-title">`
-      + `<span>Po ludzku: dlaczego ta sp\u00f3\u0142ka jest na czele?${helpBtnHtml("wl_score")}${helpBtnHtml("wl_trade_plan")}</span>`
+      + `<span>Po ludzku: dlaczego ta sp\u00f3\u0142ka jest na czele?${helpBtnHtml("wl_score")}</span>`
       + `</div>`
-      + `<p>${explanation}</p>`
+      + `${explanation}`
       + `<div class="wl-human-brief-actions">`
       + `<a class="wl-human-report-link" href="report.html?ticker=${encodeURIComponent(comp.ticker)}">Otw\u00f3rz 5-stronicowy Raport A4 (${comp.ticker}) &rarr;</a>`
       + `</div>`;

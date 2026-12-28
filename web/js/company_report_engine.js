@@ -908,7 +908,7 @@ export function buildCompanyReportModel(company, detail, options = {}) {
       ? `Nasz 8-bramkowy audyt danych Maker-Checker nie wykry\u0142 b\u0142\u0119d\u00f3w krytycznych (${audit.passCount}/8 PASS).`
       : `Audyt Maker-Checker zapali\u0142 ${audit.failCount} czerwone lampki (szczeg\u00f3\u0142y na Stronie 2) \u2014 zanim podejmiesz decyzj\u0119, sprawd\u017a konkretnie, kt\u00f3re bramki nie przesz\u0142y.`);
 
-  const execSummary = `${valSentence} ${rdcfSentence} ${riskSentence}`;
+  const execSummary = `Wycena: ${valSentence}\nOczekiwania rynku: ${rdcfSentence}\nRyzyko i audyt: ${riskSentence}`;
 
   return {
     ticker: company.ticker,

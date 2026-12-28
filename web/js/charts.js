@@ -1150,7 +1150,7 @@ function mountChartLibrary() {
     onAsk: (item) => {
       if (!item) return;
       const input = $("#quant-question");
-      const panel = $("#quant-assistant");
+      const panel = $("#quant-assistant"); if (!panel) return;
       if (panel) panel.hidden = false;
       if (input) input.value = `Wyjaśnij jak interpretować ${item.title} na wykresie ${state.selected?.ticker || ""}`;
       $("#quant-question-form")?.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -2394,11 +2394,11 @@ function bindEvents() {
     requestAnimationFrame(() => { drawVolumeProfile(); drawChartAnnotations(); });
   });
   $("#assistant-toggle")?.addEventListener("click", () => {
-    const panel = $("#quant-assistant");
+    const panel = $("#quant-assistant"); if (!panel) return;
     if (panel) panel.hidden = !panel.hidden;
   });
   $("#assistant-close")?.addEventListener("click", () => {
-    const panel = $("#quant-assistant");
+    const panel = $("#quant-assistant"); if (!panel) return;
     if (panel) panel.hidden = true;
   });
   ["churn-skip-gaps", "churn-skip-expiry"].forEach((id) => $(`#${id}`)?.addEventListener("change", () => {

@@ -153,11 +153,11 @@ function renderAllocation() {
   const element = $("#pf-allocation-chart");
   if (!element || !window.echarts) return;
   chartInstances.allocation ||= echarts.init(element);
-  const data = allocationBuckets();
+  const _rawAlloc = allocationBuckets(); const _nzAlloc = _rawAlloc.filter((d) => Number(d?.value) > 0.001); const data = _nzAlloc.length ? _nzAlloc : _rawAlloc;
   chartInstances.allocation.setOption({
     backgroundColor: "transparent",
     tooltip: { trigger: "item", formatter: (item) => `${esc(item.name)}<br>${number.format(item.value)}%` },
-    color: ["#2962ff", "#089981", "#ff9800", "#38bdf8", "#f23645", "#089981", "#8b949e", "#ff9800", "#4285f4", "#d66caa"],
+    color: ["#c9a86a", "#089981", "#5e81ac", "#81a1c1", "#a3be8c", "#b48ead", "#d08770", "#737d8c", "#e5c07b", "#3b9c9c"],
     series: [{
       type: "pie", radius: ["55%", "78%"], center: ["50%", "48%"],
       itemStyle: { borderColor: "#181d27", borderWidth: 3 },

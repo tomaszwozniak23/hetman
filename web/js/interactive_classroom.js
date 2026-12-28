@@ -12,7 +12,20 @@ function esc(v) {
 
 function renderLatexInto(el) {
   if (!el) return;
-  if (typeof window.renderMathInElement === "function") {
+  if (window.katex && typeof window.katex.render === "function") {
+    el.querySelectorAll("[data-tex]").forEach((node) => {
+      const raw = String(node.dataset.tex || "").trim();
+      if (!raw) return;
+      try {
+        window.katex.render(raw, node, {
+          displayMode: node.dataset.display === "1",
+          throwOnError: false,
+        });
+      } catch (_err) {
+        node.textContent = raw;
+      }
+    });
+  } else if (typeof window.renderMathInElement === "function") {
     try {
       window.renderMathInElement(el, {
         delimiters: [
@@ -26,18 +39,60 @@ function renderLatexInto(el) {
     } catch (_err) {
       // fallback
     }
-  } else if (window.katex && typeof window.katex.render === "function") {
-    el.querySelectorAll("[data-tex]").forEach((node) => {
-      try {
-        window.katex.render(node.dataset.tex || "", node, {
-          displayMode: node.dataset.display === "1",
-          throwOnError: false,
-        });
-      } catch (_err) {
-        node.textContent = node.dataset.tex || "";
-      }
-    });
   }
+}
+
+
+function formatFormulaHtml(f) {
+  if (typeof f === "string") {
+    return `<div class="hc-formula-row"><div data-tex="${esc(f)}" data-display="1">$$${esc(f)}$$</div></div>`;
+  }
+  if (f && typeof f === "object") {
+    const label = f.label || f.name || f.title || "";
+    const tex = f.latex || f.tex || f.formula || f.expr || f.expression || "";
+    const note = f.note || f.desc || f.description || f.meaning || f.where || "";
+    const texHtml = tex ? `<div data-tex="${esc(tex)}" data-display="1">$$${esc(tex)}$$</div>` : "";
+    const lblHtml = label ? `<div class="hc-formula-lbl">${esc(label)}</div>` : "";
+    const noteHtml = note ? `<div class="hc-formula-note">${esc(note)}</div>` : "";
+    return `<div class="hc-formula-row">${lblHtml}${texHtml}${noteHtml}</div>`;
+  }
+  return "";
+}
+
+function formatComparisonHtml(comp) {
+  if (!comp) return "";
+  if (typeof comp === "string") return `<p>${esc(comp)}</p>`;
+  if (Array.isArray(comp)) {
+    const items = comp.map((item) => {
+      if (typeof item === "string") return `<li>${esc(item)}</li>`;
+      if (item && typeof item === "object") {
+        const vals = Object.values(item).filter((v) => v !== null && v !== undefined && v !== "");
+        return `<li>${vals.map((v, i) => (i === 0 ? `<strong>${esc(v)}</strong>` : esc(v))).join(" \u2014 ")}</li>`;
+      }
+      return "";
+    }).filter(Boolean);
+    return items.length ? `<ul>${items.join("")}</ul>` : "";
+  }
+  if (typeof comp === "object") {
+    const title = comp.title || comp.heading || "";
+    const headers = Array.isArray(comp.headers || comp.columns) ? (comp.headers || comp.columns) : null;
+    const rows = Array.isArray(comp.rows || comp.items) ? (comp.rows || comp.items) : null;
+    if (rows && rows.length) {
+      const ths = headers ? `<thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>` : "";
+      const trs = rows.map((r) => {
+        const cells = Array.isArray(r) ? r : Object.values(r || {});
+        return `<tr>${cells.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`;
+      }).join("");
+      return (title ? `<div class="hc-comp-title">${esc(title)}</div>` : "")
+        + `<table class="hc-comp-table">${ths}<tbody>${trs}</tbody></table>`;
+    }
+    const pairs = Object.entries(comp).filter(([k]) => !["title", "heading"].includes(k));
+    if (pairs.length) {
+      return (title ? `<div class="hc-comp-title">${esc(title)}</div>` : "")
+        + `<ul>${pairs.map(([k, v]) => `<li><strong>${esc(k)}:</strong> ${esc(Array.isArray(v) ? v.join(", ") : v)}</li>`).join("")}</ul>`;
+    }
+  }
+  return "";
 }
 
 function normalizeCalcInput(raw) {
@@ -66,7 +121,7 @@ export function buildClassroomSequence(courseType, mod) {
         tolerance: Number(ex.tolerance ?? 0.05),
         unit: ex.unit || "",
         hint1: "Wypisz dane wej\u015bciowe z tre\u015bci i sprawd\u017a jednostki (np. % vs u\u0142amek dziesi\u0119tny).",
-        hint2: ex.hint_latex || (lessons[0]?.formulas?.[0] ? `Skorzystaj ze wzoru z lekcji: ${lessons[0].formulas[0]}` : "Rozbij obliczenie na dwa proste kroki po\u015brednie."),
+        hint2: ex.hint_latex || (lessons[0]?.formulas?.[0] ? `Skorzystaj ze wzoru z lekcji: ${typeof lessons[0].formulas[0] === "string" ? lessons[0].formulas[0] : (lessons[0].formulas[0].latex || lessons[0].formulas[0].formula || lessons[0].formulas[0].label || "")}` : "Rozbij obliczenie na dwa proste kroki po\u015brednie."),
         solutionSteps: Array.isArray(ex.solution) ? ex.solution : [String(ex.solution || "Sprawd\u017a podstawienie do wzoru.")],
       });
     }
@@ -191,6 +246,7 @@ function initClassroom() {
   legacyStepsEl.parentElement.insertBefore(host, legacyStepsEl);
 
   function syncLegacyVisibility() {
+    document.body.classList.toggle("hc-classroom-active", classroomMode);
     host.hidden = !classroomMode;
     legacyStepsEl.style.display = classroomMode ? "none" : "";
     legacyStageEl.style.display = classroomMode ? "none" : "";
@@ -255,18 +311,35 @@ function initClassroom() {
       const plainText = l.plain || "";
       const whatText = l.what || l.body || "";
       const whyText = l.why || l.finance_use || "";
+      const compHtml = formatComparisonHtml(l.comparison);
       const trapText = l.trap || l.exam_trap || "";
+
+      const rightBoxTitle = whyText
+        ? "Po co to na rynku i jak dzia\u0142a"
+        : compHtml
+          ? "Por\u00f3wnanie i rozr\u00f3\u017cnienie (klucz na egzamin)"
+          : l.example
+            ? "Przyk\u0142ad praktyczny"
+            : "";
+      const rightBoxBody = whyText
+        ? `<p>${esc(whyText)}</p>`
+        : compHtml
+          ? compHtml
+          : l.example
+            ? `<p>${esc(l.example)}</p>`
+            : "";
+
+      const mainContentHtml = rightBoxBody
+        ? `<div class="hc-2col"><div class="hc-box"><h4>Co musisz wiedzie\u0107</h4><p>${esc(whatText)}</p></div><div class="hc-box"><h4>${rightBoxTitle}</h4>${rightBoxBody}</div></div>`
+        : `<div class="hc-box" style="margin-bottom:16px;"><h4>Co musisz wiedzie\u0107</h4><p>${esc(whatText)}</p></div>`;
 
       bodyHtml =
         `<span class="hc-role-badge is-mentor">HETMAN MENTOR \u00b7 KROK ${currentStepIdx + 1} Z ${seq.length} \u00b7 WYK\u0141AD</span>`
         + `<h3 class="hc-step-title">${esc(l.title || `Temat ${step.index}`)}</h3>`
         + (plainText ? `<div class="hc-plain-callout"><span>Po ludzku (esencja w 1 zdaniu)</span>${esc(plainText)}</div>` : "")
-        + `<div class="hc-2col">`
-        + `<div class="hc-box"><h4>Co musisz wiedzie\u0107</h4><p>${esc(whatText)}</p></div>`
-        + `<div class="hc-box"><h4>Po co to na rynku i jak dzia\u0142a</h4><p>${esc(whyText || l.example || "Zwr\u00f3\u0107 uwag\u0119 na praktyczne zastosowanie tego mechanizmu w kolejnych zadaniach.")}</p></div>`
-        + `</div>`
+        + mainContentHtml
         + (formulas.length
-          ? `<div class="hc-formula-strip">${formulas.map((f) => `<div style="margin:6px 0;" data-tex="${esc(f)}" data-display="1">$$${esc(f)}$$</div>`).join("")}</div>`
+          ? `<div class="hc-formula-strip">${formulas.map((f) => formatFormulaHtml(f)).join("")}</div>`
           : "")
         + (l.example && whyText ? `<div class="hc-box" style="margin-bottom:12px;"><h4>Przyk\u0142ad liczbowy Hetmana</h4><p>${esc(l.example)}</p></div>` : "")
         + (stepsArr.length ? `<div class="hc-box" style="margin-bottom:12px;"><h4>Algorytm my\u015blenia krok po kroku</h4><ol>${stepsArr.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>` : "")
@@ -404,6 +477,7 @@ function initClassroom() {
   // Obsluga interakcji wewnatrz Zajec
   host.addEventListener("click", (ev) => {
     if (!courseData?.modules?.length) return;
+    userHasInteracted = true;
     const mod = courseData.modules[activeModIdx] || courseData.modules[0];
     const seq = buildClassroomSequence(courseType, mod);
     const step = seq[currentStepIdx];
@@ -486,11 +560,13 @@ function initClassroom() {
   });
 
   // Synchronizacja po kliknieciu rozdzialu w bocznym menu
-  function syncActiveModuleFromDom() {
+  let userHasInteracted = false;
+  function syncActiveModuleFromDom(fromSidebarClick = false) {
     if (!courseData?.modules?.length || !modTitleEl) return;
     const t = (modTitleEl.textContent || "").trim();
     const idx = courseData.modules.findIndex((m) => String(m.title || "").trim() === t);
     if (idx >= 0 && idx !== activeModIdx) {
+      if (!fromSidebarClick && userHasInteracted) return;
       activeModIdx = idx;
       currentStepIdx = 0;
       renderCurrentStep();
@@ -498,7 +574,7 @@ function initClassroom() {
   }
 
   modListEl?.addEventListener("click", () => {
-    setTimeout(syncActiveModuleFromDom, 40);
+    setTimeout(() => syncActiveModuleFromDom(true), 40);
   });
 
   // Jesli uzytkownik kliknie Egzamin koncowy lub Slowniczek w bocznym menu — automatycznie przejdz do klasycznego widoku

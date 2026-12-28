@@ -14,8 +14,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css?v=49" />
   <link rel="stylesheet" href="css/ultra_studio.css?v=6" />
-  <link rel="stylesheet" href="css/charts_polish.css?v=1" />
-  <link rel="stylesheet" href="css/swiss_quant.css?v=1" />
+  <link rel="stylesheet" href="css/charts_polish.css?v=2" />
+  <link rel="stylesheet" href="css/swiss_quant.css?v=3" />
+  <link rel="stylesheet" href="css/hetman_obsidian.css?v=2" />
 </head>
 <body class="app-revealed terminal-body chart-terminal-body">
   <header class="cmd-bar chart-command-bar">
@@ -73,7 +74,6 @@
 
     <section id="chart-workspace" class="chart-workspace-grid is-watchlist-open">
       <nav class="chart-draw-tools" aria-label="Narzędzia wykresu">
-        <button id="assistant-toggle" class="chart-icon-button" type="button" aria-expanded="false" aria-controls="quant-assistant" title="Quant Assistant" aria-label="Quant Assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8M8 13h5"/></svg></button>
           
         <button class="chart-icon-button is-active" type="button" data-draw-mode="cursor" title="Kursor / Krzyż" aria-label="Kursor / Krzyż" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/></svg></button>
         <button class="chart-icon-button" type="button" data-draw-mode="trend" title="Linia trendu" aria-label="Linia trendu" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 20 5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/></svg></button>
@@ -84,25 +84,6 @@
         <details class="chart-menu chart-compare-menu"><summary class="chart-icon-button" title="Porównaj / Benchmark" aria-label="Porównaj / Benchmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></summary><div class="chart-menu-content"><label>Porównaj z<select id="compare-instrument"><option value="">Wybierz benchmark lub spółkę</option></select></label><button id="add-comparison" class="chart-tool-button" type="button">Dodaj porównanie</button></div></details>
         <button id="toggle-chart-events" class="chart-icon-button" type="button" title="Raporty i wiadomości" aria-label="Wydarzenia na wykresie" aria-pressed="false">N/R</button>
       </nav>
-      <aside id="quant-assistant" class="quant-assistant" aria-label="Hetman Quant Assistant" hidden>
-        <div class="chart-watchlist-head"><strong>Hetman Quant Assistant</strong><button id="assistant-close" class="chart-close-button" type="button" aria-label="Zamknij asystenta">×</button></div>
-        <div class="quant-engine-badge">SILNIK REGUŁOWO-STATYSTYCZNY · BRAK AI / LLM</div>
-        <p>Deterministyczna analiza lokalnych świec wykresu — <strong>to nie jest sztuczna inteligencja ani LLM</strong>. Wnioski powstają wyłącznie z matematyki (trend, zmienność ATR, struktura, RVOL, dopasowania historyczne).</p>
-        <div id="quant-metrics" class="quant-metrics"></div>
-        <div class="quant-actions">
-          <button type="button" data-quant-question="raport">Pełny raport wykresu</button>
-          <button type="button" data-quant-question="trend">Trend i struktura</button>
-          <button type="button" data-quant-question="ryzyko">Poziomy S/R, Fibo i Stop ATR</button>
-          <button type="button" data-quant-question="churn">Churn / Momentum / RVOL</button>
-          <button type="button" data-quant-question="replay">Breakdown → Reclaim</button>
-          <button type="button" data-quant-question="pattern">Dopasowanie 9 świec</button>
-          <button type="button" data-quant-question="arima">ARIMA vs naiwny</button>
-        </div>
-        <label class="quant-option"><input id="churn-skip-gaps" type="checkbox" /> Churn: pomiń luki &gt; 3%</label>
-        <label class="quant-option"><input id="churn-skip-expiry" type="checkbox" /> Churn: pomiń 3. piątki</label>
-        <form id="quant-question-form"><label for="quant-question">Zapytaj silnik o wykres</label><input id="quant-question" placeholder="Np. trend, stop ATR, wsparcia, wolumen…" /><button class="chart-tool-button" type="submit">Analizuj</button></form>
-        <div id="quant-answer" class="quant-answer" role="status">Wybierz moduł powyżej lub wpisz temat analizy (np. „raport”, „ryzyko”, „wolumen”).</div>
-      </aside>
       <div class="chart-main-column">
         <div id="chart-canvas-wrap" class="chart-canvas-wrap">
           <div id="price-chart" class="price-chart" aria-label="Wykres ceny"></div>
