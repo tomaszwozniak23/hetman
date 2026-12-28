@@ -4,52 +4,55 @@
   z-index: 2147483647 !important;
   display: grid !important;
   place-items: center !important;
-  background: radial-gradient(circle at 50% 45%, rgba(201, 168, 106, 0.16), rgba(8, 10, 15, 0.97) 68%) !important;
+  background: #000000 !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
-  animation: hliOverlayFade 2.3s ease forwards !important;
+  animation: hliBlackFade 2.4s ease forwards !important;
 }
 
 #hetman-logo-intro .hli-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  padding: 28px 36px;
-  border-radius: 16px;
-  animation: hliLogoPop 2.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  width: min(780px, 86vw) !important;
+  display: grid !important;
+  place-items: center !important;
+  gap: 18px !important;
+  animation: hliLogoFade 2.2s ease forwards !important;
 }
 
-#hetman-logo-intro img {
-  width: min(260px, 62vw);
-  height: auto;
-  display: block;
-  filter: drop-shadow(0 0 24px rgba(201, 168, 106, 0.38));
+#hetman-logo-intro .hli-mark {
+  width: 100% !important;
+  min-height: 84px !important;
+  display: grid !important;
+  place-items: center !important;
 }
 
-#hetman-logo-intro .hli-glint {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 232, 180, 0.45) 50%, transparent 70%);
-  transform: translateX(-120%);
-  animation: hliGlint 1.2s ease-out 0.25s forwards;
-  pointer-events: none;
+#hetman-logo-intro .hli-mark img,
+#hetman-logo-intro .hli-mark svg {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 180px !important;
+  object-fit: contain !important;
+  display: block !important;
+  filter: drop-shadow(0 0 26px rgba(201, 168, 106, 0.35)) !important;
 }
 
-@keyframes hliLogoPop {
-  0% { opacity: 0; transform: scale(0.92); }
-  20% { opacity: 1; transform: scale(1.03); }
-  72% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.96); }
+#hetman-logo-intro .hli-word {
+  color: #f4f6f9 !important;
+  font-family: Inter, system-ui, sans-serif !important;
+  font-size: clamp(32px, 5vw, 64px) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.28em !important;
+  text-indent: 0.28em !important;
 }
 
-@keyframes hliOverlayFade {
-  0%, 78% { opacity: 1; }
+@keyframes hliLogoFade {
+  0% { opacity: 0; transform: scale(0.94); }
+  22% { opacity: 1; transform: scale(1); }
+  74% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.97); }
+}
+
+@keyframes hliBlackFade {
+  0%, 84% { opacity: 1; }
   100% { opacity: 0; visibility: hidden; }
-}
-
-@keyframes hliGlint {
-  0% { transform: translateX(-120%); }
-  100% { transform: translateX(120%); }
 }
