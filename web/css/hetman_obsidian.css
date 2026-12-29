@@ -1716,3 +1716,21 @@ body.chart-terminal-body #pattern-summary:not([hidden]) {
   letter-spacing: normal !important;
   line-height: normal !important;
 }
+
+
+/* HETMAN_CHARTS_NAV_DROPDOWN_FIX */
+body.chart-terminal-body header.cmd-bar.chart-command-bar {
+  overflow: visible !important;
+  max-height: none !important;
+  position: relative !important;
+  z-index: 950 !important;
+}
+body.chart-terminal-body header.cmd-bar .site-navigation,
+body.chart-terminal-body header.cmd-bar .site-nav {
+  overflow: visible !important;
+}
+header.cmd-bar .site-analysis,
+header.cmd-bar .site-analysis.is-open {
+  position: relative !important;
+  z-index: 960 !important;
+}
