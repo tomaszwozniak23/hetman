@@ -1026,25 +1026,74 @@ export function mountCompanyReportStudio() {
   }
 
   function renderCharts(m) {
-    // 1. EBIT vs CFO bar chart (Page 2)
+    // 1. Fundamental Quality & Dynamics Chart (Page 2 — tryb bankowy + niefinansowy)
     const c1 = getChart("rep-chart-cfo");
     if (c1) {
-      const rows = m.statsRows.filter((r) => r.ebit !== null || r.cfo !== null || r.netIncome !== null);
-      const yrs = rows.length ? rows.map((r) => r.year) : ["TTM"];
-      const ebitData = rows.length ? rows.map((r) => r.ebit ?? 0) : [toNum(m.company.operating_income_mln, 0)];
-      const cfoData = rows.length ? rows.map((r) => r.cfo ?? 0) : [toNum(m.company.cfo_mln, 0)];
-      c1.setOption({
-        backgroundColor: "#000000",
-        tooltip: { trigger: "axis" },
-        legend: { data: ["EBIT (mln)", "CFO (mln)"], textStyle: { color: "#aeb9b2", fontSize: 11 }, top: 4 },
-        grid: { left: 54, right: 18, top: 34, bottom: 28 },
-        xAxis: { type: "category", data: yrs, axisLabel: { color: "#929c98" } },
-        yAxis: { type: "value", axisLabel: { color: "#929c98" }, splitLine: { lineStyle: { color: "#22262e" } } },
-        series: [
-          { name: "EBIT (mln)", type: "bar", data: ebitData, itemStyle: { color: "#343a46" } },
-          { name: "CFO (mln)", type: "bar", data: cfoData, itemStyle: { color: "#089981" } },
-        ],
-      }, true);
+      const isFin = Boolean(m.detail?.payload?.is_financial) || /bank|ubezpiecz|finans/i.test(String(m.detail?.payload?.sector_16 || m.company?.sector || m.companyName || ""));
+      const fp = m.detail?.fundamentals_pit || {};
+      const qList = Array.isArray(fp.quarters) ? fp.quarters.slice(-8) : [];
+      const fyList = Array.isArray(fp.fy) ? fp.fy.slice(-6) : [];
+      const capEl = document.getElementById("rep-chart-cfo")?.parentElement?.querySelector(".rep-chart-caption");
+
+      if (isFin) {
+        const src = qList.filter((x) => toNum(x.revenue, null) !== null || toNum(x.net_income, null) !== null).length >= 3 ? qList : fyList;
+        const labels = src.map((x) => String(x.period_label || x.filing_date || "—"));
+        const revData = src.map((x) => { const v = toNum(x.revenue, null); return v !== null ? Number(v.toFixed(1)) : null; });
+        const netData = src.map((x) => { const v = toNum(x.net_income, null); return v !== null ? Number(v.toFixed(1)) : null; });
+        const marginData = src.map((x) => {
+          const r = toNum(x.revenue, null), n = toNum(x.net_income, null);
+          return r && r > 1 && n !== null ? Number(((n / r) * 100).toFixed(1)) : null;
+        });
+        if (capEl) capEl.textContent = "Tryb sektorowy (Bank / Finanse): przychody i zysk netto (mln PLN) oraz marża netto (%) na prawej osi.";
+        c1.setOption({
+          backgroundColor: "#000000",
+          tooltip: { trigger: "axis" },
+          legend: { data: ["Przychody (mln)", "Zysk netto (mln)", "Marża netto (%)"], textStyle: { color: "#aeb9b2", fontSize: 11 }, top: 4 },
+          grid: { left: 56, right: 48, top: 38, bottom: 28 },
+          xAxis: { type: "category", data: labels.length ? labels : ["TTM"], axisLabel: { color: "#929c98", fontSize: 11 } },
+          yAxis: [
+            { type: "value", axisLabel: { color: "#929c98" }, splitLine: { lineStyle: { color: "#1d222b" } } },
+            { type: "value", axisLabel: { color: "#d6a84a", formatter: "{value}%" }, splitLine: { show: false } },
+          ],
+          series: [
+            { name: "Przychody (mln)", type: "bar", barMaxWidth: 34, data: revData, itemStyle: { color: "#3b475c", borderRadius: [4, 4, 0, 0] } },
+            { name: "Zysk netto (mln)", type: "bar", barMaxWidth: 34, data: netData, itemStyle: { color: "#089981", borderRadius: [4, 4, 0, 0] } },
+            { name: "Marża netto (%)", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 6, data: marginData, itemStyle: { color: "#d6a84a" }, lineStyle: { width: 2.2, color: "#d6a84a" } },
+          ],
+        }, true);
+      } else {
+        const fyValid = fyList.filter((x) => toNum(x.ebit, null) !== null || toNum(x.cfo, null) !== null || toNum(x.net_income, null) !== null);
+        const useQ = fyValid.length < 3 && qList.length >= 4;
+        const src = useQ ? qList : fyValid;
+        const labels = src.length ? src.map((x) => String(x.period_label || x.filing_date || "—")) : ["TTM"];
+        const ebitData = src.length ? src.map((x) => toNum(x.ebit, null)) : [toNum(m.company.operating_income_mln, null)];
+        const cfoData = src.length ? src.map((x) => toNum(x.cfo, null)) : [toNum(m.company.cfo_mln, null)];
+        const netData = src.length ? src.map((x) => toNum(x.net_income, null)) : [toNum(m.company.net_income_mln, null)];
+        const marginData = src.map((x) => {
+          const r = toNum(x.revenue, null), e = toNum(x.ebit, null) ?? toNum(x.net_income, null);
+          return r && r > 1 && e !== null ? Number(((e / r) * 100).toFixed(1)) : null;
+        });
+        if (capEl) capEl.textContent = useQ
+          ? "Dynamika kwartalna: EBIT, gotówka operacyjna (CFO) i zysk netto (mln PLN) oraz marża (%)."
+          : "Jakość zysków (lata obrotowe): EBIT, gotówka operacyjna (CFO) i zysk netto (mln PLN) oraz marża (%).";
+        c1.setOption({
+          backgroundColor: "#000000",
+          tooltip: { trigger: "axis" },
+          legend: { data: ["EBIT (mln)", "CFO (mln)", "Zysk netto (mln)", "Marża (%)"], textStyle: { color: "#aeb9b2", fontSize: 11 }, top: 4 },
+          grid: { left: 56, right: 48, top: 38, bottom: 28 },
+          xAxis: { type: "category", data: labels, axisLabel: { color: "#929c98", fontSize: 11 } },
+          yAxis: [
+            { type: "value", axisLabel: { color: "#929c98" }, splitLine: { lineStyle: { color: "#1d222b" } } },
+            { type: "value", axisLabel: { color: "#d6a84a", formatter: "{value}%" }, splitLine: { show: false } },
+          ],
+          series: [
+            { name: "EBIT (mln)", type: "bar", barMaxWidth: 28, data: ebitData, itemStyle: { color: "#526075", borderRadius: [4, 4, 0, 0] } },
+            { name: "CFO (mln)", type: "bar", barMaxWidth: 28, data: cfoData, itemStyle: { color: "#089981", borderRadius: [4, 4, 0, 0] } },
+            { name: "Zysk netto (mln)", type: "bar", barMaxWidth: 28, data: netData, itemStyle: { color: "#38bdf8", borderRadius: [4, 4, 0, 0] } },
+            { name: "Marża (%)", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 6, data: marginData, itemStyle: { color: "#d6a84a" }, lineStyle: { width: 2.2, color: "#d6a84a" } },
+          ],
+        }, true);
+      }
     }
 
     // 2. Fundamental Monte Carlo histogram (Page 3)
@@ -1203,49 +1252,106 @@ export function mountCompanyReportStudio() {
 
     // --- SHEET 2 ---
     const c = m.company;
-    const roic = toNum(c.roic_pct, null);
+    const isFinS2 = Boolean(m.detail?.payload?.is_financial) || /bank|ubezpiecz|finans/i.test(String(m.detail?.payload?.sector_16 || c.sector || m.companyName || ""));
+    const fpS2 = m.detail?.fundamentals_pit || {};
+    const ttmRow = Array.isArray(fpS2.ttm) && fpS2.ttm.length ? fpS2.ttm[fpS2.ttm.length - 1] : null;
+    const fyArr = Array.isArray(fpS2.fy) ? fpS2.fy : [];
+
+    // Fallback ROIC & NetDebt/EBITDA dla spolek niefinansowych gdy brak gotowych pol
+    let roic = toNum(c.roic_pct, null);
+    if (!isFinS2 && roic === null) {
+      const ref = [...fyArr].reverse().find((x) => toNum(x.ebit, null) !== null && toNum(x.equity, null) > 0);
+      if (ref) {
+        const invCap = toNum(ref.equity, 0) + Math.max(0, toNum(ref.total_debt, 0) - toNum(ref.cash, 0));
+        if (invCap > 0) roic = ((toNum(ref.ebit, 0) * 0.81) / invCap) * 100;
+      }
+    }
+    let ndEbitda = toNum(c.net_debt_ebitda, null);
+    if (!isFinS2 && ndEbitda === null) {
+      const refEb = [...fyArr].reverse().find((x) => toNum(x.ebitda, 0) > 0 && toNum(x.total_debt, null) !== null);
+      if (refEb) ndEbitda = (toNum(refEb.total_debt, 0) - toNum(refEb.cash, 0)) / toNum(refEb.ebitda, 1);
+    }
+
+    let roeBank = toNum(c.roe_pct, null);
+    if (roeBank === null && ttmRow && toNum(ttmRow.net_income, null) !== null && toNum(ttmRow.equity, null) > 0) {
+      roeBank = (toNum(ttmRow.net_income, 0) / toNum(ttmRow.equity, 1)) * 100;
+    }
+    let netMarginTtm = null;
+    if (ttmRow && toNum(ttmRow.revenue, null) > 1 && toNum(ttmRow.net_income, null) !== null) {
+      netMarginTtm = (toNum(ttmRow.net_income, 0) / toNum(ttmRow.revenue, 1)) * 100;
+    }
+
     const fcfConv = toNum(c.fcf_ttm_mln, null) !== null && toNum(c.net_income_mln, null) > 0
       ? `${((c.fcf_ttm_mln / c.net_income_mln) * 100).toFixed(0)}%`
       : "\u2014";
-    setTxt("rep-s2-top", `HETMAN TERMINAL / ${m.companyName} (${m.ticker}) \u2014 Jako\u015b\u0107 fundament\u00f3w i dynamika kwartalna`);
+
+    setTxt(
+      "rep-s2-top",
+      `HETMAN TERMINAL / ${m.companyName} (${m.ticker}) \u2014 ${isFinS2 ? "Jakość fundamentów (Tryb Bankowy / Finanse)" : "Jakość fundamentów i dynamika kwartalna"}`
+    );
+
+    const kpiCards = isFinS2
+      ? [
+          ["ROE (zwrot z kap.)", fmt(roeBank, 1, "%"), ""],
+          ["Marża netto TTM", fmt(netMarginTtm, 1, "%"), ""],
+          ["C/WK (P/B)", fmt(c.pb, 2, "x"), ""],
+          ["C/Z (P/E)", fmt(c.pe, 2, "x"), ""],
+          ["Piotroski F-Score", c.piotroski_f_score !== null && c.piotroski_f_score !== undefined ? `${c.piotroski_f_score}/9` : "\u2014", "piotroski"],
+          ["Stopa dywidendy", fmt(c.div_yield_pct, 1, "%"), ""],
+        ]
+      : [
+          ["ROIC", fmt(roic, 1, "%"), "roic"],
+          ["ROIC - WACC", roic !== null ? `${(roic - m.waccPct >= 0 ? "+" : "")}${(roic - m.waccPct).toFixed(1)} pp` : "\u2014", "roic"],
+          ["FCF / Zysk n.", fcfConv, "fcf_conv"],
+          ["Piotroski F-Score", c.piotroski_f_score !== null && c.piotroski_f_score !== undefined ? `${c.piotroski_f_score}/9` : "\u2014", "piotroski"],
+          ["Altman Z-Score", fmt(c.altman_z_score, 2), "altman"],
+          ["Dług netto / EBITDA", fmt(ndEbitda, 2, "x"), "nd_ebitda"],
+        ];
+
     setHtml(
       "rep-s2-kpis",
-      [
-        ["ROIC", fmt(roic, 1, "%"), "roic"],
-        ["ROIC - WACC", roic !== null ? `${(roic - m.waccPct >= 0 ? "+" : "")}${(roic - m.waccPct).toFixed(1)} pp` : "\u2014", "roic"],
-        ["FCF / Zysk n.", fcfConv, "fcf_conv"],
-        ["Piotroski F-Score", c.piotroski_f_score !== null && c.piotroski_f_score !== undefined ? `${c.piotroski_f_score}/9` : "\u2014", "piotroski"],
-        ["Altman Z-Score", fmt(c.altman_z_score, 2), "altman"],
-        ["D\u0142ug netto / EBITDA", fmt(c.net_debt_ebitda, 2, "x"), "nd_ebitda"],
-      ].map(([l, v, hk]) => `<div class="rep-kpi"><div class="lbl">${l}${hk ? helpBtnHtml(hk) : ""}</div><div class="val">${v}</div></div>`).join(""),
+      kpiCards.map(([l, v, hk]) => `<div class="rep-kpi"><div class="lbl">${l}${hk ? helpBtnHtml(hk) : ""}</div><div class="val">${v}</div></div>`).join(""),
     );
+
     setHtml(
       "rep-s2-quarters-body",
       m.quarterlyRows.length
         ? m.quarterlyRows.map((q) => {
           const marginCell = q.ebitMargin !== null
             ? fmt(q.ebitMargin, 1, "%")
-            : (q.netMargin !== null ? `<span title="Mar\u017ca netto (brak EBIT w raporcie kwartalnym)">${fmt(q.netMargin, 1, "%")} (n.)</span>` : "b.d.");
-          return `<tr><td><strong>${escHtml(q.period)}</strong></td><td>${fmt(q.revenue, 1)}</td><td>${q.ebit !== null ? fmt(q.ebit, 1) : "b.d."}</td><td>${marginCell}</td><td>${fmt(q.netIncome, 1)}</td><td>${fmt(q.cfo, 1)}</td><td>${fmt(q.fcf, 1)}</td><td>${q.cash !== null ? fmt(q.cash, 1) : "b.d."}</td></tr>`;
+            : (q.netMargin !== null ? `<span title="Marża netto (brak EBIT w raporcie kwartalnym)">${fmt(q.netMargin, 1, "%")} (n.)</span>` : "\u2014");
+          return `<tr><td><strong>${escHtml(q.period)}</strong></td><td>${fmt(q.revenue, 1)}</td><td>${q.ebit !== null ? fmt(q.ebit, 1) : (isFinS2 ? '<span style="color:#64748b">N/D (bank)</span>' : "\u2014")}</td><td>${marginCell}</td><td>${fmt(q.netIncome, 1)}</td><td>${fmt(q.cfo, 1)}</td><td>${fmt(q.fcf, 1)}</td><td>${fmt(q.cash, 1)}</td></tr>`;
         }).join("")
-        : '<tr><td colspan="8" style="text-align:center;color:#929c98;">Brak rozbicia kwartalnego w pliku detali dla tej sp\u00f3\u0142ki.</td></tr>',
+        : '<tr><td colspan="8" style="text-align:center;color:#929c98;">Brak rozbicia kwartalnego w pliku detali dla tej spółki.</td></tr>',
     );
     const qNoteEl = document.getElementById("rep-s2-quarters-note");
     if (qNoteEl) {
-      qNoteEl.textContent = m.missingQuarterlyFields
-        ? "Uwaga do danych kwartalnych: dla tej sp\u00f3\u0142ki lokalne \u017ar\u00f3d\u0142o kwartalne nie zawiera osobno EBIT lub stanu got\u00f3wki (oznaczone jako b.d.) \u2014 w kolumnie mar\u017cy podajemy wtedy mar\u017c\u0119 netto (n.) oraz twarde przep\u0142ywy CFO i FCF."
-        : "Dane kwartalne point-in-time w mln PLN (FCF = CFO \u2212 CAPEX).";
+      qNoteEl.textContent = isFinS2
+        ? "Tryb bankowy: instytucje finansowe nie raportują klasycznego EBIT, ROIC ani Altman Z-Score (model dla spółek niefinansowych). Kluczowe miary to ROE, P/B, marża netto i dynamika zysku."
+        : (m.missingQuarterlyFields
+          ? "Uwaga do danych kwartalnych: dla części okresów lokalne źródło nie rozbija osobno EBIT — w kolumnie Marża pokazano marżę netto (n.)."
+          : "Dane kwartalne point-in-time w mln PLN (FCF = CFO \u2212 CAPEX).");
     }
     setHtml(
       "rep-s2-multiples-body",
-      [
-        ["Altman Z-Score (bezpiecze\u0144stwo &gt; 2.99)", `<strong>${fmt(c.altman_z_score, 2)}</strong>`],
-        ["Free Float", fmt(c.free_float_pct, 1, "%")],
-        ["WACC przyj\u0119ty w modelu", `${m.waccPct.toFixed(1)}%`],
-        ["C/Z (P/E)", fmt(c.pe, 2, "x")],
-        ["EV / EBITDA", fmt(c.ev_ebitda, 2, "x")],
-        ["C/WK (P/B) &amp; Stopa dywidendy", `${fmt(c.pb, 2, "x")} / ${fmt(c.div_yield_pct, 1, "%")}`],
-      ].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join(""),
+      (isFinS2
+        ? [
+            ["Model bilansowy", "<strong>Instytucja finansowa (ROIC / Altman Z nie dotyczy)</strong>"],
+            ["ROE (zwrot z kapitału)", `<strong>${fmt(roeBank, 1, "%")}</strong>`],
+            ["Free Float", fmt(c.free_float_pct, 1, "%")],
+            ["Koszt kapitału własnego (Ke / WACC)", `${m.waccPct.toFixed(1)}%`],
+            ["C/Z (P/E)", fmt(c.pe, 2, "x")],
+            ["C/WK (P/B) &amp; Stopa dywidendy", `${fmt(c.pb, 2, "x")} / ${fmt(c.div_yield_pct, 1, "%")}`],
+          ]
+        : [
+            ["Altman Z-Score (bezpieczeństwo &gt; 2.99)", `<strong>${fmt(c.altman_z_score, 2)}</strong>`],
+            ["Free Float", fmt(c.free_float_pct, 1, "%")],
+            ["WACC przyjęty w modelu", `${m.waccPct.toFixed(1)}%`],
+            ["C/Z (P/E)", fmt(c.pe, 2, "x")],
+            ["EV / EBITDA", fmt(c.ev_ebitda, 2, "x")],
+            ["C/WK (P/B) &amp; Stopa dywidendy", `${fmt(c.pb, 2, "x")} / ${fmt(c.div_yield_pct, 1, "%")}`],
+          ]
+      ).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join(""),
     );
     setHtml(
       "rep-s2-audit-notes",
@@ -1315,23 +1421,42 @@ export function mountCompanyReportStudio() {
 
     const corrs = [];
     const tc = m.detail?.top_correlations;
+    const pickCorr = (obj) => {
+      if (obj === null || obj === undefined) return null;
+      if (typeof obj !== "object") return toNum(obj, null);
+      return toNum(obj.pearson_r ?? obj.corr ?? obj.correlation ?? obj.r ?? obj.spearman_rho ?? obj.value, null);
+    };
     if (tc?.wig20 !== undefined && tc?.wig20 !== null) {
-      corrs.push({ name: "WIG20 (benchmark)", corr: typeof tc.wig20 === "object" ? toNum(tc.wig20.corr ?? tc.wig20.value, null) : toNum(tc.wig20, null) });
+      corrs.push({ name: "WIG20 (benchmark)", sub: "Indeks g??wny", corr: pickCorr(tc.wig20), n: tc.wig20?.n_obs ?? null });
     }
     for (const item of (tc?.positive || []).slice(0, 4)) {
-      corrs.push({ name: `${item.ticker || item.symbol || "Peer"} (+)`, corr: toNum(item.corr ?? item.correlation ?? item.value, null) });
+      const tk = item.ticker || item.symbol || "Peer";
+      const nm = item.name ? ` ? ${item.name}` : "";
+      corrs.push({ name: `${tk} (+)`, sub: nm.replace(/^ ? /, ""), corr: pickCorr(item), n: item.n_obs ?? null });
     }
     for (const item of (tc?.negative || []).slice(0, 2)) {
-      corrs.push({ name: `${item.ticker || item.symbol || "Peer"} (-)`, corr: toNum(item.corr ?? item.correlation ?? item.value, null) });
+      const tk = item.ticker || item.symbol || "Peer";
+      const nm = item.name ? ` ? ${item.name}` : "";
+      corrs.push({ name: `${tk} (-)`, sub: nm.replace(/^ ? /, ""), corr: pickCorr(item), n: item.n_obs ?? null });
     }
     setHtml(
       "rep-s5-corr-body",
       corrs.length
-        ? corrs.map((r) => `<tr><td><strong>${escHtml(r.name)}</strong></td><td>${r.corr !== null ? r.corr.toFixed(3) : "\u2014"}</td></tr>`).join("")
-        : `<tr><td>Beta rynkowa (GPW)</td><td>${fmt(c.beta, 2)}</td></tr>`,
+        ? corrs.map((r) => {
+            const val = r.corr;
+            const col = val === null ? "#8a94a6" : (val >= 0.4 ? "#26a69a" : val <= -0.2 ? "#ef5350" : "#e2e8f0");
+            const pct = val !== null ? Math.min(100, Math.round(Math.abs(val) * 100)) : 0;
+            const sign = val !== null && val > 0 ? "+" : "";
+            const subHtml = r.sub ? ` <span style="color:#7c8698;font-size:11px;font-weight:400">${escHtml(r.sub)}</span>` : "";
+            const nHtml = r.n ? `<span style="color:#647084;font-size:10px;margin-left:6px">n=${r.n}</span>` : "";
+            const barHtml = val !== null
+              ? `<span style="display:inline-block;width:54px;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;vertical-align:middle;margin-right:8px;overflow:hidden"><span style="display:block;width:${pct}%;height:100%;background:${col}"></span></span>`
+              : "";
+            return `<tr><td><strong>${escHtml(r.name)}</strong>${subHtml}</td><td style="text-align:right;white-space:nowrap">${barHtml}<strong style="color:${col}">${val !== null ? sign + val.toFixed(3) : "—"}</strong>${nHtml}</td></tr>`;
+          }).join("")
+        : `<tr><td>Beta rynkowa (GPW)</td><td style="text-align:right">${fmt(c.beta, 2)}</td></tr>`,
     );
-
-    setHtml(
+setHtml(
       "rep-s5-stress-body",
       m.stressRows.map((s) => `<tr><td>${escHtml(s.scenario)}</td><td><strong>${escHtml(s.impact)}</strong></td></tr>`).join(""),
     );

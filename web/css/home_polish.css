@@ -1,7 +1,18 @@
 /* HETMAN Home Polish v3 — bez orla, czyste sekcje, bezszwowy ruch paska zakresu W PRAWO */
-.gpw-emblem-wrap,
+.gpw-emblem-wrap {
+  display: flex !important;
+  align-items: center;
+  margin-bottom: 22px;
+}
 img.gpw-emblem {
-  display: none !important;
+  display: block !important;
+  height: 54px;
+  max-width: 240px;
+  width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 /* Wygaszenie orla z intro bez zrywania ewentualnych animacji CSS/JS */
