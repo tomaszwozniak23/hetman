@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="css/mobile_obsidian.css?v=1" />
   <link rel="stylesheet" href="css/help_tooltips.css?v=2" />
   <link rel="stylesheet" href="css/stocks_pro_pack.css?v=1" />
+  <link rel="stylesheet" href="css/stocks_stage3.css?v=1" />
 </head>
 <body class="app-revealed terminal-body">
   <header class="cmd-bar">
@@ -34,6 +35,7 @@
       <button class="cmd-tab" data-tab="calculator" role="tab" aria-selected="false">Kalkulator &amp; DCF</button>
       <button class="cmd-tab" data-tab="cycle" role="tab" aria-selected="false">Cykl &amp; audyt</button>
       <button class="cmd-tab" data-tab="factcheck" role="tab" aria-selected="false">Fact-Checker</button>
+      <button class="cmd-tab" data-tab="signals" role="tab" aria-selected="false">Sygnały &amp; Insiderzy</button>
     </nav>
     <div class="cmd-right">
       <a href="portfolio.html" class="cmd-util">Portfel</a>
@@ -493,6 +495,8 @@
     </section>
   
     <section id="hetman-factcheck-panel" class="stocks-section" hidden aria-label="Hetman Fact-Checker"></section>
+  
+    <section id="hetman-signals-panel" class="stocks-section" hidden aria-label="Sygnały EOD, Insider Trading i ESPI/EBI"></section>
   </main>
 
   <dialog id="fv-help-dialog" class="fv-dialog" aria-labelledby="fv-help-title">
@@ -524,5 +528,6 @@
   <script src="js/mobile_ux.js?v=1"></script>
   <script type="module" src="js/help_tooltips.js?v=3"></script>
   <script src="js/stocks_pro_pack.js?v=1" defer></script>
+  <script src="js/stocks_stage3.js?v=1" defer></script>
 </body>
 </html>
