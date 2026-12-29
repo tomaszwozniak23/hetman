@@ -1037,7 +1037,7 @@ def build_stocks_bundle(
         legacy_valuation = {}
         if valuation:
             _snap_model = str(((valuation.get("payload_json") or {}).get("fv_pro") or {}).get("model") or "")
-            if "Markov" not in _snap_model:
+            if str((valuation.get("payload_json") or {}).get("model_version") or "") != "Hetman Quant v9.0.1":
                 legacy_valuation = valuation
                 valuation = {}
         valuation_source = "snapshot" if valuation else None

@@ -109,12 +109,26 @@
     const gateCls = /PASS|OK|POZYT/i.test(gate) ? "hpp-pill-pos" : /FAIL|NEGAT/i.test(gate) ? "hpp-pill-neg" : "hpp-pill-muted";
     const upCls = upPro === null ? "" : upPro >= 0 ? "hpp-pos" : "hpp-neg";
 
+    const ratingUp = String(rating || "").toUpperCase();
+    const isSpecialMode = ratingUp === "DISTRESS" || ratingUp === "PIPELINE" || ratingUp === "AUDYT" || fvPro === null;
+    const topAuditNote = (detail?.payload?.audit_flags || []).find((f) => /v9\.0|niewiarygod|koncesj|Gaming|Biotech|DISTRESS/i.test(f)) || "";
+    const headlineTxt = ratingUp === "PIPELINE"
+      ? "MODEL PROJEKTOWY (rNPV)"
+      : ratingUp === "DISTRESS"
+        ? "BRAK WYCENY (DISTRESS)"
+        : ratingUp === "AUDYT"
+          ? "WYMAGA AUDYTU"
+          : (fvPro !== null ? fmt(fvPro, 2, " zł") : "BRAK WYCENY");
+    const subUpsideHtml = isSpecialMode
+      ? (ratingUp === "AUDYT" && fvPro !== null ? `<span class="hpp-muted" style="font-size:11px;">(surowy odczyt: ${fmt(fvPro, 2, " zł")})</span>` : "")
+      : `<span class="hpp-fv-upside ${upCls}">${upPro !== null ? fmtSigned(upPro, 1, "%") : ""}</span>`;
+
     host.innerHTML = `
       <div class="hpp-fv-main">
-        <span class="hpp-fv-kicker">Wartość godziwa Hetman (12M)</span>
+        <span class="hpp-fv-kicker">Wartość godziwa Hetman (12M) · v9.0</span>
         <div class="hpp-fv-row">
-          <span class="hpp-fv-price">${fvPro !== null ? fmt(fvPro, 2, " zł") : "N/D"}</span>
-          <span class="hpp-fv-upside ${upCls}">${upPro !== null ? fmtSigned(upPro, 1, "%") : ""}</span>
+          <span class="hpp-fv-price" style="${isSpecialMode ? "font-size:16px;color:#e2c285;" : ""}">${headlineTxt}</span>
+          ${subUpsideHtml}
         </div>
         <div class="hpp-fv-badges">
           <span class="hpp-pill ${ratingClass(rating)}">Rating: ${esc(rating)}</span>
@@ -124,7 +138,7 @@
       <div class="hpp-fv-meta">
         <div>Strefa MoS: <strong>${mosL !== null && mosH !== null ? `${fmt(mosL, 2)} – ${fmt(mosH, 2)} zł` : "—"}</strong></div>
         <div>Horyzont 3Y: <strong class="${cagr3y !== null && cagr3y >= 10 ? "hpp-pos" : ""}">${cagr3y !== null ? `${fmtSigned(cagr3y, 1, "%")} CAGR` : "—"}</strong> · Omega/R:R <strong>${rr3y !== null ? fmt(rr3y, 2, "x") : "—"}</strong></div>
-        <div>Wycena bazowa (STD): <strong>${fmt(company.fv_std_12m, 2, " zł")}</strong> (${fmtSigned(company.upside_std_pct, 1, "%")})</div>
+        <div>${isSpecialMode && topAuditNote ? `<span class="hpp-gold">${esc(topAuditNote.slice(0, 125))}</span>` : `Wycena bazowa (STD): <strong>${fmt(company.fv_std_12m, 2, " zł")}</strong> (${fmtSigned(company.upside_std_pct, 1, "%")})`}</div>
         <div>Konsensus maklerski: <strong>${fmt(company.target_price, 2, " zł")}</strong>${company.analyst_count ? ` (${company.analyst_count} analit.)` : ""}</div>
       </div>
       <button type="button" class="hpp-fc-quickbtn" id="hpp-open-fc-company">Audyt / Fact-Check ${esc(company.ticker)} &rarr;</button>
