@@ -1033,6 +1033,13 @@ def build_stocks_bundle(
             ),
             {"fy": [], "quarters": [], "ttm": []},
         )
+        # HETMAN_SKIP_LEGACY_SNAPSHOTS_V87
+        legacy_valuation = {}
+        if valuation:
+            _snap_model = str(((valuation.get("payload_json") or {}).get("fv_pro") or {}).get("model") or "")
+            if "Markov" not in _snap_model:
+                legacy_valuation = valuation
+                valuation = {}
         valuation_source = "snapshot" if valuation else None
         valuation_error = None
         if not valuation and history and any(periods.values()):
@@ -1076,6 +1083,9 @@ def build_stocks_bundle(
                 valuation_source = "computed_local"
             except Exception as error:
                 valuation_error = f"{type(error).__name__}: {error}"
+                if legacy_valuation:
+                    valuation = legacy_valuation
+                    valuation_source = "snapshot_legacy_fallback"
                 print(f"[FV PRO] {ticker}: {valuation_error}", file=sys.stderr)
         price = quote["last_price"] if quote["last_price"] is not None else valuation.get("price")
         eod_source_symbol = next(
