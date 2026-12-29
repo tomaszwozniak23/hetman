@@ -348,4 +348,71 @@
   window.addEventListener("hetman:company-rendered", (ev) => { if (ev.detail?.company) renderCompanyGovernance(ev.detail.company); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { setupSignalsTab(); ensureData(); }, { once: true });
   else { setupSignalsTab(); ensureData(); }
+
+  // Imienna lista biur maklerskich pod osią "Rekomendacje biur maklerskich vs Hetman"
+  let brokerRecsCache = null;
+  async function ensureBrokerRecs() {
+    if (brokerRecsCache) return brokerRecsCache;
+    try {
+      const r = await fetch("data/broker_recs_bundle.json", { cache: "no-store" });
+      if (r.ok) brokerRecsCache = await r.json();
+    } catch {}
+    return brokerRecsCache;
+  }
+
+  async function renderNamedBrokers(company) {
+    if (!company?.ticker) return;
+    const duel = document.getElementById("company-broker-duel");
+    if (!duel) return;
+    const data = await ensureBrokerRecs();
+    const tk = String(company.ticker).toUpperCase();
+    const list = data?.by_ticker?.[tk] || [];
+    const spot = Number(company.price) || null;
+
+    let box = document.getElementById("hetman-named-brokers");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "hetman-named-brokers";
+      box.style.marginTop = "14px";
+      box.style.borderTop = "1px solid #1e2430";
+      box.style.paddingTop = "12px";
+      duel.appendChild(box);
+    }
+
+    if (!list.length) {
+      box.innerHTML = `<div class="hs3-sub">Brak publicznych imiennych rekomendacji domów maklerskich dla <strong>${esc(tk)}</strong> w ostatnich miesiącach (konsensus powyżej pochodzi z agregatu rynkowego).</div>`;
+      return;
+    }
+
+    const actCls = (a) => /kup|akumul|przeważ|buy/i.test(a) ? "hs3-buy" : /sprzed|reduk|niedoważ|sell/i.test(a) ? "hs3-sell" : "hs3-gold";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+        <div class="hs3-card-title" style="font-size:11px;">Źródłowe rekomendacje domów maklerskich (${list.length})</div>
+        <span class="hs3-sub">Źródło: BiznesRadar / Raporty DM</span>
+      </div>
+      <div class="hs3-table-wrap" style="max-height:240px;">
+        <table class="hs3-table">
+          <thead><tr><th>Data</th><th>Biuro maklerskie</th><th>Analityk</th><th>Rekomendacja</th><th>Cena docelowa</th><th>Potencjał vs kurs</th></tr></thead>
+          <tbody>
+            ${list.map((r) => {
+              const up = (r.target_price && spot) ? ((r.target_price - spot) / spot) * 100 : null;
+              return `<tr>
+                <td>${esc(r.date || "-")}</td>
+                <td><strong>${esc(r.broker)}</strong></td>
+                <td class="hs3-sub">${esc(r.analyst || "-")}</td>
+                <td><span class="hs3-pill ${actCls(r.action)}">${esc(r.action)}</span></td>
+                <td><strong>${r.target_price ? fmt(r.target_price, 2, " zł") : "-"}</strong></td>
+                <td class="${up !== null ? (up >= 0 ? "hs3-pos" : "hs3-neg") : ""}">${up !== null ? fmtSigned(up, 1, "%") : "-"}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  window.addEventListener("hetman:company-rendered", (ev) => {
+    if (ev.detail?.company) renderNamedBrokers(ev.detail.company);
+  });
+
 })();

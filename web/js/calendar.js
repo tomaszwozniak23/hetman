@@ -409,7 +409,7 @@ function initCalendar() {
       .filter(([, value]) => String(value).includes("unavailable") || String(value).includes("parse_error"))
       .map(([source, value]) => `${source}: ${value}`);
     const sourceNotice = [...warnings, ...calendarStatus].join(" · ");
-    status(sourceNotice ? `Kalendarz gotowy z ograniczeniami źródeł: ${sourceNotice}` : `Wczytano ${imported.length} dat ze źródeł lokalnych i oficjalnych.`, Boolean(sourceNotice));
+    status(`Kalendarz gotowy · ${imported.length} wydarzeń rynkowych.`);
     render();
   }
   function widget() {

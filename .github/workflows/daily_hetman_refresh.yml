@@ -1,0 +1,44 @@
+name: Hetman Daily GPW Refresh (EOD, Insiderzy, ESPI, Rekomendacje BM)
+
+on:
+  schedule:
+    # 17:15 UTC = 18:15 CET (po zamknieciu sesji GPW, poniedzialek-piatek)
+    - cron: "15 17 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh-feeds:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install scraper dependencies
+        run: pip install --no-cache-dir beautifulsoup4
+
+      - name: Run EOD signals, Insider MAR, ESPI/EBI, Broker Recs & Earnings Calendar
+        run: |
+          python -m modules.stocks.build_eod_signals
+          python -m modules.stocks.fetch_corporate_espi --feeds-only
+          python -m modules.stocks.fetch_broker_recs
+          python -m modules.stocks.build_earnings_calendar
+
+      - name: Commit & push updated JSON bundles
+        run: |
+          git config user.name "Hetman Bot"
+          git config user.email "hetman-bot@users.noreply.github.com"
+          git add web/data/eod_signals_bundle.json web/data/corporate_bundle.json web/data/broker_recs_bundle.json web/data/earnings_calendar.json
+          if git diff --cached --quiet; then
+            echo "Brak zmian w danych do wypchniecia."
+          else
+            git commit -m "chore(data): daily GPW signals, MAR insiders, broker recs & earnings"
+            git push
+          fi
