@@ -1,0 +1,352 @@
+/* HETMAN PRO PACK v1 — FV Pro Header, Market Heatmap, MA/Pivots, Dividends, Fact-Checker */
+.hpp-fv-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(201, 168, 106, 0.11), rgba(16, 20, 28, 0.96));
+  border: 1px solid rgba(201, 168, 106, 0.36);
+  min-width: 270px;
+}
+.hpp-fv-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hpp-fv-kicker {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c9a86a;
+  font-weight: 700;
+}
+.hpp-fv-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.hpp-fv-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+.hpp-fv-upside {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hpp-fv-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: #a8b3c4;
+}
+.hpp-fv-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hpp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+}
+.hpp-pill-pos { background: rgba(8, 153, 129, 0.18); border-color: rgba(8, 153, 129, 0.55); color: #34d399; }
+.hpp-pill-neg { background: rgba(239, 83, 80, 0.18); border-color: rgba(239, 83, 80, 0.55); color: #f87171; }
+.hpp-pill-gold { background: rgba(201, 168, 106, 0.2); border-color: rgba(201, 168, 106, 0.6); color: #f3d494; }
+.hpp-pill-muted { background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.35); color: #cbd5e1; }
+.hpp-pos { color: #26a69a !important; }
+.hpp-neg { color: #ef5350 !important; }
+.hpp-gold { color: #e2c285 !important; }
+.hpp-muted { color: #8b97aa; font-size: 12px; }
+.hpp-fc-quickbtn {
+  align-self: center;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(201, 168, 106, 0.45);
+  background: rgba(201, 168, 106, 0.12);
+  color: #f3d494;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hpp-fc-quickbtn:hover { background: rgba(201, 168, 106, 0.24); color: #fff; }
+
+/* Heatmap Panel */
+.hpp-heatmap-panel {
+  background: #0b0e14;
+  border: 1px solid #22262e;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 10px;
+}
+.hpp-hm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.hpp-hm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hpp-seg {
+  display: inline-flex;
+  border: 1px solid #2a303c;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #10141c;
+}
+.hpp-seg button {
+  padding: 6px 11px;
+  border: 0;
+  background: transparent;
+  color: #9aa4b2;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hpp-seg button:hover { color: #f8fafc; background: rgba(255, 255, 255, 0.04); }
+.hpp-seg button.is-active { background: rgba(201, 168, 106, 0.2); color: #f3d494; }
+.hpp-select {
+  background: #10141c;
+  color: #f1f5f9;
+  border: 1px solid #2a303c;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.hpp-hm-canvas {
+  width: 100%;
+  height: 600px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #07090d;
+}
+.hpp-hm-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: #8b97aa;
+}
+.hpp-hm-grad {
+  width: 170px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b91c1c, #7f1d1d, #1f2937, #0f766e, #059669);
+}
+
+/* Technical Pro Grid (MA Signals + Pivot Points) */
+.hpp-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.hpp-card {
+  background: #10141c;
+  border: 1px solid #232834;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hpp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-bottom: 10px;
+}
+.hpp-card-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f4f6f9;
+}
+.hpp-meter-bar {
+  display: flex;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #1e2430;
+}
+.hpp-meter-buy { background: #089981; }
+.hpp-meter-neu { background: #64748b; }
+.hpp-meter-sell { background: #ef5350; }
+.hpp-table-wrap { overflow-x: auto; }
+.hpp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.hpp-table th, .hpp-table td {
+  padding: 7px 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
+  white-space: nowrap;
+}
+.hpp-table th {
+  color: #8b97aa;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.hpp-table tr.is-spot td {
+  background: rgba(201, 168, 106, 0.14);
+  color: #f3d494;
+  font-weight: 700;
+}
+
+/* Dividends & Periodic Reports (Finances tab) */
+.hpp-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+}
+.hpp-kpi {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.hpp-kpi-lbl { font-size: 10px; color: #8b97aa; text-transform: uppercase; letter-spacing: 0.04em; }
+.hpp-kpi-val { font-size: 17px; font-weight: 700; color: #f8fafc; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.hpp-kpi-sub { font-size: 10.5px; color: #7c899e; margin-top: 2px; }
+
+/* Fact-Checker Workspace */
+.hpp-fc-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hpp-fc-hero {
+  background: linear-gradient(135deg, rgba(201, 168, 106, 0.13), rgba(13, 17, 25, 0.96));
+  border: 1px solid rgba(201, 168, 106, 0.35);
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.hpp-fc-hero h2 { margin: 0 0 4px; font-size: 18px; color: #f8fafc; }
+.hpp-fc-textarea {
+  width: 100%;
+  min-height: 120px;
+  background: #070a0f;
+  color: #f1f5f9;
+  border: 1px solid #2b3240;
+  border-radius: 9px;
+  padding: 11px 13px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.hpp-fc-textarea:focus { outline: none; border-color: #c9a86a; }
+.hpp-btn-gold {
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 0;
+  background: linear-gradient(135deg, #d7b87a, #b48d48);
+  color: #090c12;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hpp-btn-gold:hover { filter: brightness(1.07); }
+.hpp-btn-ghost {
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hpp-btn-ghost:hover { border-color: rgba(201, 168, 106, 0.55); color: #fff; }
+.hpp-verdict-banner {
+  border-radius: 11px;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.hpp-verdict-pass { background: rgba(8, 153, 129, 0.14); border: 1px solid rgba(8, 153, 129, 0.55); }
+.hpp-verdict-warn { background: rgba(201, 168, 106, 0.15); border: 1px solid rgba(201, 168, 106, 0.55); }
+.hpp-verdict-fail { background: rgba(239, 83, 80, 0.14); border: 1px solid rgba(239, 83, 80, 0.55); }
+.hpp-score-ring {
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.hpp-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hpp-check-item {
+  display: grid;
+  grid-template-columns: 115px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.hpp-link-btn {
+  color: #e2c285;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 11.5px;
+}
+.hpp-link-btn:hover { text-decoration: underline; }
+
+@media (max-width: 980px) {
+  .hpp-grid-2 { grid-template-columns: 1fr; }
+  .hpp-hm-canvas { height: 460px; }
+  .hpp-check-item { grid-template-columns: 1fr; }
+  .hpp-fv-strip { width: 100%; box-sizing: border-box; }
+  .hpp-fv-main { border-right: 0; padding-right: 0; }
+}

@@ -2267,6 +2267,8 @@ function renderMarketComparisons(detail) {
 }
 
 function renderCompany(company, detail) {
+  queueMicrotask(() => window.dispatchEvent(new CustomEvent("hetman:company-rendered", { detail: { company, detail } })));
+
   companySummary(company);
   renderProfile(company, detail.company_profile || {});
   renderCompanyOverviewChart(company, detail.history || []);
@@ -2694,6 +2696,8 @@ function renderBacktest() {
 }
 
 function init() {
+  window.__hetmanOpenCompany = openCompany;
+
   setupPopovers();
   setupTabs();
   setupCompanySubtabs();
