@@ -100,7 +100,7 @@ let currentPreset = "upside";
 let activeFilterPreset = "all";
 let activeFilterRules = [];
 let filterBuilder = null;
-let activeColumnSet = "overview";
+let activeColumnSet = "market";
 let customColumns = [];
 let priceChartMode = "line";
 let priceChartRange = "3Y";
@@ -118,8 +118,8 @@ let newsBundleError = null;
 const PRESETS_STORAGE_KEY = "hetmanStockScannerPresetsV1";
 const COLUMNS_STORAGE_KEY = "hetmanStockCustomColumnsV1";
 const COLUMN_SETS = [
-  { id: "overview", label: "Informacje", columns: ["sector_16", "price", "target_price", "target_upside_pct", "analyst_rating", "fv_pro_12m", "upside_pro_pct", "free_float_pct", "ipo_date", "rating"] },
   { id: "market", label: "Dane rynkowe", columns: ["price", "perf_1d_pct", "day_open", "day_high", "day_low", "gap_pct", "avg_vol_30d", "price_x_volume", "perf_1m_pct", "perf_ytd_pct", "perf_1y_pct", "beta", "volatility_ann_pct"] },
+  { id: "overview", label: "Informacje", columns: ["sector_16", "price", "target_price", "target_upside_pct", "analyst_rating", "fv_pro_12m", "upside_pro_pct", "free_float_pct", "ipo_date", "rating"] },
   { id: "technical", label: "Techniczne", columns: ["price", "rsi_14", "stoch_rsi_k", "mfi_14", "aroon_osc", "adr_14", "adr_pct_14", "bb_pct_b", "sma_20", "sma_50", "sma_200", "momentum_10_pct", "oscillator_rating", "ma_rating", "tech_gate_status"] },
   { id: "financials", label: "Finansowe", columns: ["total_revenue_mln", "cost_of_sales_est_mln", "gross_profit_mln", "rd_expense_mln", "operating_income_mln", "ebitda_mln", "net_income_mln", "eps_basic", "eps_diluted", "cfo_mln", "cfi_mln", "cff_mln", "fcf_mln", "fcf_est_mln", "dcf_value", "cash_short_term_mln", "goodwill_mln", "net_debt_mln", "total_debt_mln", "total_equity_mln", "total_liabilities_mln"] },
   { id: "valuation", label: "Wycena", columns: ["price", "fv_pro_12m", "upside_pro_pct", "target_price", "earnings_yield_pct", "ev_mcap_ratio_pct", "ev_ebitda", "ev_sales", "ev_fcf", "price_to_sales", "price_to_nwc", "pe", "pb", "mos"] },
@@ -1350,9 +1350,12 @@ function renderCompanyTechnicalGauge(company, detail) {
       CHARTS.delete("company-technical-gauge");
     }
     gauge.innerHTML = '<div class="company-news-empty">Brak wystarczających danych wskaźnikowych.</div>';
-    document.getElementById("company-technical-votes").textContent = "";
+    requestAnimationFrame(() => CHARTS.get("company-technical-gauge")?.resize());
+  document.getElementById("company-technical-votes").textContent = "";
     return;
   }
+  const prevGauge = CHARTS.get("company-technical-gauge");
+  if (prevGauge) { prevGauge.dispose(); CHARTS.delete("company-technical-gauge"); }
   gauge.innerHTML = "";
   const score = ((counts.buy + counts.neutral / 2) / votes.length) * 100;
   setOptions("company-technical-gauge", {
