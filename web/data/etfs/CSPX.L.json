@@ -1,0 +1,27 @@
+{
+  "ticker": "CSPX.L",
+  "name": "iShares Core S&P 500 UCITS ETF (LSE)",
+  "metadata": {
+    "issuer": "iShares",
+    "market_venue": "LSE",
+    "exposure_region": "USA",
+    "asset_class": "Akcje",
+    "currency": "USD",
+    "pln_hedged": 0,
+    "distribution": "Acc",
+    "replication": null,
+    "tracked_index": "S&P 500",
+    "ter_pct": null,
+    "ike_ikze_eligible": 1,
+    "short_description": "iShares Core S&P 500 UCITS ETF, notowanie londyńskie w USD.",
+    "factsheet_url": null
+  },
+  "history": [],
+  "technical": {
+    "series": [],
+    "setup": {}
+  },
+  "drawdown": [],
+  "annual_returns": [],
+  "history_source": null
+}

@@ -1,0 +1,27 @@
+{
+  "ticker": "EQQQ.DE",
+  "name": "Invesco EQQQ Nasdaq-100 UCITS ETF (Xetra)",
+  "metadata": {
+    "issuer": "Invesco",
+    "market_venue": "Xetra",
+    "exposure_region": "USA",
+    "asset_class": "Akcje",
+    "currency": "EUR",
+    "pln_hedged": 0,
+    "distribution": null,
+    "replication": null,
+    "tracked_index": "Nasdaq-100",
+    "ter_pct": null,
+    "ike_ikze_eligible": 1,
+    "short_description": "Invesco EQQQ Nasdaq-100 UCITS ETF, notowanie Xetra.",
+    "factsheet_url": null
+  },
+  "history": [],
+  "technical": {
+    "series": [],
+    "setup": {}
+  },
+  "drawdown": [],
+  "annual_returns": [],
+  "history_source": null
+}

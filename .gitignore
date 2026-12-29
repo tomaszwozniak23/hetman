@@ -271,3 +271,8 @@ modules/hetman_macro_export.xlsx
 _orig_assets/
 *.bak
 _*.py
+
+# Paczki JSON dla Cloudflare
+!web/data/
+!web/data/**
+!web/data/**/*.json

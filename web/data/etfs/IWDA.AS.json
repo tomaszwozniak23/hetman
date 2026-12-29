@@ -1,0 +1,27 @@
+{
+  "ticker": "IWDA.AS",
+  "name": "iShares Core MSCI World UCITS ETF (Amsterdam)",
+  "metadata": {
+    "issuer": "iShares",
+    "market_venue": "Euronext Amsterdam",
+    "exposure_region": "Global",
+    "asset_class": "Akcje",
+    "currency": "EUR",
+    "pln_hedged": 0,
+    "distribution": "Acc",
+    "replication": null,
+    "tracked_index": "MSCI World",
+    "ter_pct": null,
+    "ike_ikze_eligible": 1,
+    "short_description": "iShares Core MSCI World UCITS ETF, notowanie w Amsterdamie.",
+    "factsheet_url": null
+  },
+  "history": [],
+  "technical": {
+    "series": [],
+    "setup": {}
+  },
+  "drawdown": [],
+  "annual_returns": [],
+  "history_source": null
+}

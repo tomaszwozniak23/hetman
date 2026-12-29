@@ -1,0 +1,30 @@
+{
+  "ticker": "ETFBWIGTECH",
+  "name": "Beta ETF WIGtechTR (GPW)",
+  "metadata": {
+    "issuer": "Beta ETF",
+    "market_venue": "GPW",
+    "exposure_region": "Polska GPW",
+    "asset_class": "Akcje",
+    "currency": "PLN",
+    "pln_hedged": null,
+    "distribution": null,
+    "replication": null,
+    "tracked_index": null,
+    "ter_pct": null,
+    "ter_source_url": null,
+    "mgmt_fee_pct": null,
+    "metadata_as_of": null,
+    "ike_ikze_eligible": null,
+    "short_description": "Historyczny rekord lokalnej bazy; aktualna identyfikacja tickera nie jest potwierdzona. GPW wskazuje przekształcenie ETFBWTECH w ETFBCASH.",
+    "factsheet_url": null
+  },
+  "history": [],
+  "technical": {
+    "series": [],
+    "setup": {}
+  },
+  "drawdown": [],
+  "annual_returns": [],
+  "history_source": null
+}
