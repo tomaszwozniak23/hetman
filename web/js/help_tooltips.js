@@ -9,7 +9,7 @@ export const HELP_DICTIONARY = {
     title: "Wartość oczekiwana 12M (EV 12M)",
     plain: "Średnia ważona cena docelowa z trzech scenariuszy: pesymistycznego (25%), bazowego (50%) i optymistycznego (25%). Zamiast wróżyć jedną magiczną liczbę, ważymy dobre i złe scenariusze.",
     formula: "EV 12M = 0,25 × Bear + 0,50 × Base + 0,25 × Bull",
-    read: "Jeśli EV 12M jest co najmniej 15% powyżej kursu i audyt Maker-Checker jest czysty, masz sensowny margines bezpieczeństwa.",
+    read: "Jeśli EV 12M jest co najmniej 15% powyżej kursu i audyt 8 bramek jest czysty, masz sensowny margines bezpieczeństwa.",
   },
   reverse_dcf: {
     title: "Reverse DCF (10Y — implikowany wzrost FCF)",
@@ -168,7 +168,7 @@ export const HELP_DICTIONARY = {
     read: "Jeśli spółka nie wytrzymuje zwykłego podniesienia WACC o 2 pp bez załamania tezy, nie ma wystarczającego marginesu bezpieczeństwa.",
   },
   maker_checker: {
-    title: "System audytu Maker-Checker (8 bramek)",
+    title: "System audytu 8 bramek (8 bramek)",
     plain: "Niezależny kontroler jakości, który sprawdza raport po jego wygenerowaniu: weryfikuje zgodność cen z dwóch źródeł, świeżość daty, głębokość historii, płynność, spójność scenariuszy i jakość zysków.",
     formula: "8 niezależnych testów PASS / WARN / FAIL → werdykt końcowy",
     read: "Jeśli widzisz flagę FAIL, nie ignoruj jej — kliknij szczegóły na Stronie 2, bo zwykle wskazuje niski obrót, ujemny FCF lub brak przewagi statystycznej.",

@@ -4,7 +4,7 @@ const analysisRoutes = [
   { href: "index.html", title: "Strona główna", description: "Powrót na ekran startowy terminala HETMAN" },
   { href: "stocks.html", title: "Akcje", description: "Skaner GPW, karty spółek, DCF" },
   { href: "compare.html", title: "Porównywarka (Peer Compare)", description: "Porównanie 2–4 spółek GPW obok siebie, wykres % i eksport PNG" },
-  { href: "report.html", title: "Raport Spółki", description: "5-stronicowy raport A4, qtmath, Monte Carlo, Maker-Checker" },
+  { href: "report.html", title: "Raport Spółki", description: "5-stronicowy raport A4, qtmath, Monte Carlo, Audyt 8 bramek" },
   { href: "watchlist.html", title: "Watchlista Okazji", description: "Ranking Day / Swing / Long Term · Long & Short · FV Pro" },
   { href: "etf.html", title: "ETF", description: "Skaner GPW, Beta ETF, USA & Global" },
   { href: "portfolio.html", title: "Backtesting", description: "Portfel, Max Sharpe, WIG20/mWIG40/sWIG80" },

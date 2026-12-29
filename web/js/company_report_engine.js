@@ -1,6 +1,6 @@
 /**
  * HETMAN Terminal — Stage 3B:
- * Institutional 5-Page Equity Research Report Engine + Maker-Checker Audit Gate
+ * Institutional 5-Page Equity Research Report Engine + Audyt 8 bramek Audit Gate
  * Ported architecture from HetmanLite (qtmath, Fundamental MC, Block Bootstrap MC, CRR 1Y Tree, Seasonality, POC)
  */
 
@@ -584,7 +584,7 @@ export function computeVolumeProfilePoc(rawHistory, bins = 24) {
 }
 
 /**
- * Institutional Maker-Checker Audit Gate (8 independent verification checks).
+ * Institutional Audyt 8 bramek Audit Gate (8 independent verification checks).
  */
 export function runMakerCheckerAudit(company, detail, qt, rdcf, mcFund) {
   const checks = [];
@@ -858,7 +858,7 @@ export function buildCompanyReportModel(company, detail, options = {}) {
     `Czy sp\u00f3\u0142ka utrzyma ROIC (${roic !== null ? `${roic.toFixed(1)}%` : "N/D"}) powy\u017cej WACC (${waccPct.toFixed(1)}%) w fazie spowolnienia gospodarczego?`,
     `Co dok\u0142adnie musi si\u0119 wydarzy\u0107 w 4 kolejnych kwarta\u0142ach, aby rynek zamkn\u0105\u0142 luk\u0119 do celu Base (${sMid.toFixed(2)} z\u0142)?`,
     `Je\u015bli kurs spadnie jutro o -20% bez komunikatu ESPI, czy teza nadal broni si\u0119 na twardych przep\u0142ywach CFO?`,
-    `Kt\u00f3ry z ostrzegawczych punkt\u00f3w Maker-Checker (${audit.failCount} FAIL, ${audit.warnCount} WARN) stanowi realne ryzyko b\u0142\u0119du wyceny?`,
+    `Kt\u00f3ry z ostrzegawczych punkt\u00f3w Audyt 8 bramek (${audit.failCount} FAIL, ${audit.warnCount} WARN) stanowi realne ryzyko b\u0142\u0119du wyceny?`,
   ];
 
   // Stress tests (real formula-driven impacts)
@@ -905,8 +905,8 @@ export function buildCompanyReportModel(company, detail, options = {}) {
   const volWord = qt.annVolPct > 42 ? "mocno nerwowy papier" : qt.annVolPct > 28 ? "typowo zmienny walor GPW" : "relatywnie spokojny papier";
   const riskSentence = `Pod k\u0105tem ryzyka to ${volWord} (zmienno\u015b\u0107 ${qt.annVolPct}%/rok, najwi\u0119kszy historyczny zjazd -${qt.maxDdPct}%). `
     + (audit.failCount === 0
-      ? `Nasz 8-bramkowy audyt danych Maker-Checker nie wykry\u0142 b\u0142\u0119d\u00f3w krytycznych (${audit.passCount}/8 PASS).`
-      : `Audyt Maker-Checker zapali\u0142 ${audit.failCount} czerwone lampki (szczeg\u00f3\u0142y na Stronie 2) \u2014 zanim podejmiesz decyzj\u0119, sprawd\u017a konkretnie, kt\u00f3re bramki nie przesz\u0142y.`);
+      ? `Nasz 8-bramkowy audyt danych Audyt 8 bramek nie wykry\u0142 b\u0142\u0119d\u00f3w krytycznych (${audit.passCount}/8 PASS).`
+      : `Audyt Audyt 8 bramek zapali\u0142 ${audit.failCount} czerwone lampki (szczeg\u00f3\u0142y na Stronie 2) \u2014 zanim podejmiesz decyzj\u0119, sprawd\u017a konkretnie, kt\u00f3re bramki nie przesz\u0142y.`);
 
   const execSummary = `Wycena: ${valSentence}\nOczekiwania rynku: ${rdcfSentence}\nRyzyko i audyt: ${riskSentence}`;
 
@@ -1187,7 +1187,7 @@ export function mountCompanyReportStudio() {
     const chLink = el("rep-open-chart-link");
     if (chLink) chLink.href = `charts.html?ticker=${encodeURIComponent(m.ticker)}`;
 
-    // Maker-Checker top banner
+    // Audyt 8 bramek top banner
     const banner = el("rep-mc-banner");
     if (banner) {
       banner.className = `rep-mc-banner ${m.audit.overallClass}`;
@@ -1208,7 +1208,7 @@ export function mountCompanyReportStudio() {
       stamp.textContent = m.verdictLabel;
     }
     setHtml("rep-s1-meta-left", `Sektor: <strong>${escHtml(m.sector)}</strong> | Indeks: <strong>${escHtml(m.indexGroup)}</strong> | Stan na: <strong>${escHtml(m.dateStr)}</strong> | Okno: <strong>${escHtml(m.qt.windowLabel)}</strong>`);
-    setTxt("rep-s1-meta-right", `Maker-Checker: ${m.audit.overall} (${m.audit.passCount}/8 PASS)`);
+    setTxt("rep-s1-meta-right", `Audyt 8 bramek: ${m.audit.overall} (${m.audit.passCount}/8 PASS)`);
 
     setHtml(
       "rep-s1-kpis",
@@ -1403,7 +1403,7 @@ export function mountCompanyReportStudio() {
     );
 
     // --- SHEET 5 ---
-    setTxt("rep-s5-top", `HETMAN TERMINAL / ${m.companyName} (${m.ticker}) \u2014 Pakiet ilo\u015bciowy qtmath, stress-testy i Maker-Checker`);
+    setTxt("rep-s5-top", `HETMAN TERMINAL / ${m.companyName} (${m.ticker}) \u2014 Pakiet ilo\u015bciowy qtmath, stress-testy i Audyt 8 bramek`);
     setHtml(
       "rep-s5-qt-ext-body",
       [

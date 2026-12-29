@@ -53,16 +53,6 @@
     <main class="page-content">
       <section class="hero container">
         <div class="hero-content">
-          <!-- Oryginalne logo GPW S.A. bez tla -->
-          <div class="gpw-emblem-wrap reveal-step" style="--step: 1">
-            <img
-              src="assets/gpw.png"
-              data-hide-on-error="self"
-              alt="GPW S.A."
-              class="gpw-emblem"
-            />
-          </div>
-
           <div class="hero-wordmark-wrap reveal-step" style="--step: 2">
             <img src="assets/hetman-logo.svg" alt="HETMAN" class="hero-wordmark" />
           </div>
@@ -78,7 +68,8 @@
         
           <div class="hero-quick-cta reveal-step" style="--step: 4.5">
             <a href="charts.html?ticker=PKN" class="hero-cta-ivory">Otwórz Wykresy</a>
-            <a href="stocks.html" class="hero-cta-ghost">Skaner 139 spółek</a>
+            <a href="stocks.html?tab=factcheck" class="hero-cta-ghost" style="border-color:#c9a86a;color:#e2c285;">Sprawdź tezę (Fact-Checker)</a>
+          <a href="stocks.html" class="hero-cta-ghost">Skaner 140 spółek</a>
             <a href="portfolio.html" class="hero-cta-ghost">Budowa portfela</a>
           </div>
         </div>
@@ -91,10 +82,10 @@
               data-sc-desc="Ponad 100 wskaźników technicznych, trening bez lookahead bias i backtest z prowizją GPW."
               data-sc-links="Wykresy::charts.html|Watchlista Okazji::watchlist.html|Opcje BSM::options.html">Wykresy</button>
             <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
-              data-sc-key="stocks" data-sc-url="hetman / stocks.html · 139 spółek GPW + 12 ETF" data-sc-href="stocks.html"
+              data-sc-key="stocks" data-sc-url="hetman / stocks.html · 140 spółek GPW + 14 ETF" data-sc-href="stocks.html"
               data-sc-title="Skaner spółek GPW i funduszy ETF"
               data-sc-desc="Filtry fundamentalne i techniczne, wycena FV Pro, Reverse DCF, obligacje MF oraz eksport CSV/XLSX."
-              data-sc-links="Skaner 139 spółek::stocks.html|Skaner 12 ETF::etf.html|Obligacje MF::bonds.html">Akcje &amp; ETF</button>
+              data-sc-links="Skaner 140 spółek::stocks.html|Skaner 14 ETF::etf.html|Obligacje MF::bonds.html">Akcje &amp; ETF</button>
             <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
               data-sc-key="portfolio" data-sc-url="hetman / portfolio.html · Max Sharpe &amp; Backtest" data-sc-href="portfolio.html"
               data-sc-title="Budowa portfela i backtesting"
@@ -103,7 +94,7 @@
             <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
               data-sc-key="report" data-sc-url="hetman / report.html · 5 stron A4" data-sc-href="report.html?ticker=PKN"
               data-sc-title="5-stronicowy Raport Spółki A4"
-              data-sc-desc="Pakiet qtmath (PSR/DSR, VaR/ES), Monte Carlo, drzewo CRR i 8-bramkowy audyt Maker-Checker."
+              data-sc-desc="Pakiet qtmath (PSR/DSR, VaR/ES), Monte Carlo, drzewo CRR i 8-bramkowy audyt 8 bramek."
               data-sc-links="Raport PKN::report.html?ticker=PKN|Raport KGHM::report.html?ticker=KGH|Raport XTB::report.html?ticker=XTB">Raport A4</button>
             <button type="button" class="hetman-sc-tab" role="tab" aria-selected="false"
               data-sc-key="macro" data-sc-url="hetman / macro_lab.html · 394 szeregi" data-sc-href="macro_lab.html"
@@ -134,7 +125,7 @@
                 <img src="assets/showcase_portfolio.webp" alt="Budowa portfela i optymalizacja alokacji HETMAN" width="1440" height="810" loading="lazy" decoding="async" />
               </div>
               <div class="hetman-sc-slide" data-sc-slide="report">
-                <img src="assets/showcase_report.webp" alt="5-stronicowy Raport Spółki A4 z Reverse DCF i audytem Maker-Checker" width="1440" height="810" loading="lazy" decoding="async" />
+                <img src="assets/showcase_report.webp" alt="5-stronicowy Raport Spółki A4 z Reverse DCF i audytem 8 bramek" width="1440" height="810" loading="lazy" decoding="async" />
               </div>
               <div class="hetman-sc-slide" data-sc-slide="macro">
                 <img src="assets/showcase_macro.webp" alt="Laboratorium Makro i Statystyka HETMAN — WIG20 vs EUR/PLN i korelogram" width="1440" height="810" loading="lazy" decoding="async" />
@@ -381,7 +372,7 @@
               </div>
               <div>
                 <h2>Tomasz Woźniak</h2>
-                <p class="author-role-sub">Analityk Citibank • Globalny Inżynier AI • UWM Olsztyn</p>
+                <p class="author-role-sub">Ekonomia UWM Olsztyn • Projekt badawczy &amp; Open-Source</p>
               </div>
             </div>
 
@@ -396,7 +387,7 @@
             <div class="author-bio">
               <p>
                 Student trzeciego roku ekonomii na Uniwersytecie Warmińsko-Mazurskim w Olsztynie,
-                analityk w Citibank oraz globalny inżynier sztucznej inteligencji w procesach globalnych.
+                twórca niezależnych narzędzi analitycznych i ilościowych (Python / R / JS) dla rynku kapitałowego.
               </p>
               <p>
                 Na rynku kapitałowym obecny aktywnie od 2021 roku. Od trzech lat systematycznie
@@ -410,7 +401,7 @@
 
             <dl class="author-meta">
               <div class="meta-row"><dt>Edukacja</dt><dd>Ekonomia (III rok), UWM w Olsztynie</dd></div>
-              <div class="meta-row"><dt>Rola zawodowa</dt><dd>Analityk w Citibank • Globalny Inżynier AI w procesach globalnych</dd></div>
+              <div class="meta-row"><dt>Rola zawodowa</dt><dd>Niezależny projekt badawczo-edukacyjny (Open-Source)</dd></div>
               <div class="meta-row"><dt>Doświadczenie</dt><dd>20 projektów i optymalizacji w bankowości • Inwestowanie od 2021 r.</dd></div>
               <div class="meta-row"><dt>Organizacje</dt><dd>Członek Stowarzyszenia Inwestorów Indywidualnych (SII)</dd></div>
             </dl>

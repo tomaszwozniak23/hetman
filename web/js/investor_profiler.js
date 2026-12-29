@@ -640,7 +640,7 @@ export const INVESTOR_ARCHETYPES = {
     watchList: [
       "Czy mar\u017ca EBIT i ROIC utrzymuj\u0105 si\u0119 w raportach kwartalnych.",
       "Rozbie\u017cno\u015b\u0107 mi\u0119dzy zyskiem ksi\u0119gowym a got\u00f3wk\u0105 operacyjn\u0105 (wykres EBIT vs CFO w Raporcie A4).",
-      "Bramka Maker-Checker i Kill Criteria przed ka\u017cdym dokupieniem.",
+      "Audyt 8 bramek i Kill Criteria przed ka\u017cdym dokupieniem.",
     ],
     avoidList: [
       "Tzw. story stocks z ujemnym FCF i marketingiem zamiast bilansu.",
@@ -855,7 +855,7 @@ export const INVESTOR_ARCHETYPES = {
     positionRules: "Wagi z optymalizacji Max Sharpe / Inverse Volatility; sztywny kalendarz rebalansingu (miesi\u0119czny/kwartalny); zakaz r\u0119cznego \u201epoprawiania\u201d modelu pod wp\u0142ywem emocji.",
     goodFa: [
       "<strong>Kompozyt czynnikowy:</strong> Upside FV Pro + Reverse DCF spread (Value) + Piotroski F-Score / ROIC (Quality).",
-      "<strong>Dane point-in-time (bez lookahead bias)</strong> i bramka Maker-Checker weryfikuj\u0105ca sp\u00f3jno\u015b\u0107 \u017ar\u00f3de\u0142.",
+      "<strong>Dane point-in-time (bez lookahead bias)</strong> i audyt 8 bramek weryfikuj\u0105ca sp\u00f3jno\u015b\u0107 \u017ar\u00f3de\u0142.",
       "<strong>P\u0142ynno\u015b\u0107 20D i model kosztu wej\u015bcia (sqrt_impact)</strong> uwzgl\u0119dniany w ka\u017cdym backte\u015bcie.",
     ],
     badFa: [

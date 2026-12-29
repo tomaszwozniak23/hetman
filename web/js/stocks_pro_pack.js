@@ -50,9 +50,9 @@
   }
   function ratingClass(r) {
     const s = String(r || "").toUpperCase();
-    if (/KUP|BUY|AKUMUL|SILN/.test(s)) return "hpp-pill-pos";
-    if (/SPRZED|SELL|REDUK|UNIK|AUDYT/.test(s)) return "hpp-pill-neg";
-    if (/TRZYM|HOLD|NEUTR|OBSERW/.test(s)) return "hpp-pill-gold";
+    if (/DYSKONTO|KUP|BUY|AKUMUL|SILN/.test(s)) return "hpp-pill-pos";
+    if (/PREMIA|SPRZED|SELL|REDUK|UNIK|AUDYT|DISTRESS/.test(s)) return "hpp-pill-neg";
+    if (/PASM|TRZYM|HOLD|NEUTR|OBSERW/.test(s)) return "hpp-pill-gold";
     return "hpp-pill-muted";
   }
   function isBankOrFin(company, detail) {
@@ -110,7 +110,7 @@
     const upCls = upPro === null ? "" : upPro >= 0 ? "hpp-pos" : "hpp-neg";
 
     const ratingUp = String(rating || "").toUpperCase();
-    const isSpecialMode = ratingUp === "DISTRESS" || ratingUp === "PIPELINE" || ratingUp === "AUDYT" || fvPro === null;
+    const isSpecialMode = ratingUp === "DISTRESS" || ratingUp === "PIPELINE" || ratingUp === "AUDYT" || ratingUp === "BRAK DANYCH" || fvPro === null;
     const topAuditNote = (detail?.payload?.audit_flags || []).find((f) => /v9\.0|niewiarygod|koncesj|Gaming|Biotech|DISTRESS/i.test(f)) || "";
     const headlineTxt = ratingUp === "PIPELINE"
       ? "MODEL PROJEKTOWY (rNPV)"
@@ -972,6 +972,9 @@
     setupFactCheckerTab();
     setupGaugeResizeGuard();
     ensureBundles();
+    if (new URLSearchParams(location.search).get("tab") === "factcheck") {
+      setTimeout(() => openFactCheckerTab(), 120);
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });

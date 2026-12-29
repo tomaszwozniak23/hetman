@@ -126,7 +126,7 @@
     const rating = String(company.rating || "BRAK").toUpperCase();
     const fvPro = toNum(company.fv_pro_12m);
     const upPro = toNum(company.upside_pro_pct);
-    const isSpecial = ["DISTRESS", "PIPELINE", "AUDYT"].includes(rating) || fvPro === null;
+    const isSpecial = ["DISTRESS", "PIPELINE", "AUDYT", "BRAK DANYCH"].includes(rating) || fvPro === null;
 
     // Karta Lewa (Wycena Hetman)
     ctx.fillStyle = "#0e131b";
@@ -188,12 +188,12 @@
     }
 
     // Pill ratingu
-    const ratCol = /KUP|AKUMUL/.test(rating) ? "#089981" : /UNIK|DISTRESS|AUDYT/.test(rating) ? "#ef5350" : "#c9a86a";
+    const ratCol = /DYSKONTO|KUP|AKUMUL/.test(rating) ? "#089981" : /PREMIA|UNIK|DISTRESS|AUDYT/.test(rating) ? "#ef5350" : "#c9a86a";
     ctx.fillStyle = ratCol;
     ctx.fillRect(636, 320, 170, 30);
     ctx.fillStyle = "#080b10";
     ctx.font = "700 13px 'JetBrains Mono', Consolas, monospace";
-    ctx.fillText(`RATING: ${rating}`, 648, 340);
+    ctx.fillText(`STATUS: ${rating}`, 648, 340);
 
     ctx.fillStyle = "#94a3b8";
     ctx.font = "600 13px 'JetBrains Mono', Consolas, monospace";
