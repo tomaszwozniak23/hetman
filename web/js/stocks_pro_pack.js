@@ -141,10 +141,14 @@
         <div>${isSpecialMode && topAuditNote ? `<span class="hpp-gold">${esc(topAuditNote.slice(0, 125))}</span>` : `Wycena bazowa (STD): <strong>${fmt(company.fv_std_12m, 2, " zł")}</strong> (${fmtSigned(company.upside_std_pct, 1, "%")})`}</div>
         <div>Konsensus maklerski: <strong>${fmt(company.target_price, 2, " zł")}</strong>${company.analyst_count ? ` (${company.analyst_count} analit.)` : ""}</div>
       </div>
-      <button type="button" class="hpp-fc-quickbtn" id="hpp-open-fc-company">Audyt / Fact-Check ${esc(company.ticker)} &rarr;</button>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button type="button" class="hpp-fc-quickbtn" id="hpp-open-fc-company">Audyt / Fact-Check ${esc(company.ticker)} &rarr;</button>
+        <button type="button" class="hpp-fc-quickbtn" id="hpp-export-x-company" style="border-color:#c9a86a;">Karta PNG na X &nearr;</button>
+      </div>
     `;
 
     document.getElementById("hpp-open-fc-company")?.addEventListener("click", () => openFactCheckerTab(company.ticker));
+    document.getElementById("hpp-export-x-company")?.addEventListener("click", () => window.HetmanXCard?.exportCompany(company, detail));
   }
 
   // Pilnuj poprawnego rozmiaru zegara technicznego po zmianie zakładki
@@ -827,6 +831,7 @@
                 <div class="hpp-score-ring ${rep.pct >= 72 ? "hpp-pos" : rep.pct >= 48 ? "hpp-gold" : "hpp-neg"}">${rep.pct}%</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:6px;">
+                <button type="button" id="hpp-fc-xcard" class="hpp-btn-gold" style="padding:6px 11px;">Karta PNG na X</button>
                 <button type="button" id="hpp-fc-copy" class="hpp-btn-ghost">Kopiuj raport tekstowy</button>
                 <button type="button" id="hpp-fc-goto-card" class="hpp-btn-ghost">Karta ${esc(rep.company.ticker)} &rarr;</button>
               </div>
@@ -872,6 +877,7 @@
     document.getElementById("hpp-fc-target")?.addEventListener("input", (e) => { state.fcTarget = e.target.value; });
     document.getElementById("hpp-fc-input")?.addEventListener("input", (e) => { state.fcText = e.target.value; });
     document.getElementById("hpp-fc-run")?.addEventListener("click", runFactCheckNow);
+    document.getElementById("hpp-fc-xcard")?.addEventListener("click", () => { if (rep) window.HetmanXCard?.exportFactCheck(rep); });
     document.getElementById("hpp-fc-goto-card")?.addEventListener("click", () => {
       if (rep?.company?.ticker && typeof window.__hetmanOpenCompany === "function") { hideFactCheckerTab(); window.__hetmanOpenCompany(rep.company.ticker); }
     });

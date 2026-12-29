@@ -22,10 +22,11 @@ jobs:
           python-version: "3.11"
 
       - name: Install scraper dependencies
-        run: pip install --no-cache-dir beautifulsoup4
+        run: pip install --no-cache-dir beautifulsoup4 yfinance
 
       - name: Run EOD signals, Insider MAR, ESPI/EBI, Broker Recs & Earnings Calendar
         run: |
+          python -m modules.stocks.update_eod_prices
           python -m modules.stocks.build_eod_signals
           python -m modules.stocks.fetch_corporate_espi --feeds-only
           python -m modules.stocks.fetch_broker_recs
@@ -35,7 +36,7 @@ jobs:
         run: |
           git config user.name "Hetman Bot"
           git config user.email "hetman-bot@users.noreply.github.com"
-          git add web/data/eod_signals_bundle.json web/data/corporate_bundle.json web/data/broker_recs_bundle.json web/data/earnings_calendar.json
+          git add web/data/stocks_bundle.json web/data/stocks/ web/data/eod_signals_bundle.json web/data/corporate_bundle.json web/data/broker_recs_bundle.json web/data/earnings_calendar.json
           if git diff --cached --quiet; then
             echo "Brak zmian w danych do wypchniecia."
           else

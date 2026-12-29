@@ -415,4 +415,56 @@
     if (ev.detail?.company) renderNamedBrokers(ev.detail.company);
   });
 
+
+  // Dedykowany panel wskaznikow bankowych (NIM, C/I, CoR, L/D, ROE, ROA) w zakladce Finanse
+  let bankMetricsCache = null;
+  async function ensureBankMetrics() {
+    if (bankMetricsCache) return bankMetricsCache;
+    try {
+      const r = await fetch("data/bank_metrics_bundle.json", { cache: "no-store" });
+      if (r.ok) bankMetricsCache = await r.json();
+    } catch {}
+    return bankMetricsCache;
+  }
+
+  async function renderBankKpisPanel(company, detail) {
+    const finSec = document.getElementById("company-panel-finances");
+    if (!finSec || !company) return;
+    const oldBox = document.getElementById("hetman-bank-kpis-card");
+    if (oldBox) oldBox.remove();
+    if (company.sector_16 !== "banks") return;
+
+    const bmData = await ensureBankMetrics();
+    const k = detail?.bank_metrics || bmData?.banks?.[String(company.ticker).toUpperCase()];
+    if (!k) return;
+
+    const box = document.createElement("section");
+    box.id = "hetman-bank-kpis-card";
+    box.className = "hs3-card";
+    box.style.marginBottom = "14px";
+    box.style.borderLeft = "3px solid #c9a86a";
+    box.innerHTML = `
+      <div class="hs3-card-head">
+        <div>
+          <h4 class="hs3-card-title">Wskaźniki bankowe (TTM do ${esc(k.latest_quarter || "—")}) — ${esc(company.ticker)}</h4>
+          <div class="hs3-sub">Banki nie raportują EBIT/EBITDA — kluczowe miary rentowności, efektywności kosztowej i ryzyka kredytowego</div>
+        </div>
+        <span class="hs3-pill hs3-gold">SEKTOR BANKOWY</span>
+      </div>
+      <div class="hs3-kpi-grid">
+        <div class="hs3-kpi"><div class="hs3-kpi-lbl">Marża odsetkowa (NIM)</div><div class="hs3-kpi-val hs3-pos">${fmt(k.nim_pct, 2, "%")}</div><div class="hs3-kpi-sub">NII TTM: ${fmt(k.nii_ttm_mln, 0, " mln")}</div></div>
+        <div class="hs3-kpi"><div class="hs3-kpi-lbl">Koszty / Dochody (C/I)</div><div class="hs3-kpi-val">${fmt(k.ci_pct, 1, "%")}</div><div class="hs3-kpi-sub">Niżej = wyższa efektywność</div></div>
+        <div class="hs3-kpi"><div class="hs3-kpi-lbl">Koszt ryzyka (CoR)</div><div class="hs3-kpi-val">${fmt(k.cor_pct, 2, "%")}</div><div class="hs3-kpi-sub">Odpisy / portfel kredytowy</div></div>
+        <div class="hs3-kpi"><div class="hs3-kpi-lbl">Kredyty / Depozyty (L/D)</div><div class="hs3-kpi-val">${fmt(k.ltd_pct, 1, "%")}</div><div class="hs3-kpi-sub">Płynność bilansowa</div></div>
+        <div class="hs3-kpi"><div class="hs3-kpi-lbl">ROE / ROA (TTM)</div><div class="hs3-kpi-val hs3-pos">${fmt(k.roe_pct, 1, "%")} / ${fmt(k.roa_pct, 2, "%")}</div><div class="hs3-kpi-sub">Kapitał/Aktywa: ${fmt(k.equity_to_assets_pct, 1, "%")}</div></div>
+        <div class="hs3-kpi"><div class="hs3-kpi-lbl">Udział prowizji (NFCI)</div><div class="hs3-kpi-val">${fmt(k.fee_share_pct, 1, "%")}</div><div class="hs3-kpi-sub">NFCI TTM: ${fmt(k.nfci_ttm_mln, 0, " mln")}</div></div>
+      </div>
+    `;
+    finSec.prepend(box);
+  }
+
+  window.addEventListener("hetman:company-rendered", (ev) => {
+    if (ev.detail?.company) renderBankKpisPanel(ev.detail.company, ev.detail.detail);
+  });
+
 })();

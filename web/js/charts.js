@@ -2078,6 +2078,10 @@ function attachHetmanProChartLayer(chart, mainSeries, bars, closeOnly) {
     });
   } catch (_err) {}
 
+  try {
+    window.dispatchEvent(new CustomEvent("hetman:chart-ready", { detail: { chart, mainSeries, bars, closeOnly, record: state.selected } }));
+  } catch (_err) {}
+
   // 2. Wbudowany polprzezroczysty wolumen na dolnych 18% glownego wykresu
   const hasVol = !closeOnly && bars.some((b) => Number(b.volume) > 0);
   if (hasVol && LC.HistogramSeries) {

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HETMAN // Porównywarka spółek GPW (Peer Compare)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css?v=49" />
+  <link rel="stylesheet" href="css/hetman_obsidian.css?v=9" />
+  <link rel="stylesheet" href="css/mobile_obsidian.css?v=1" />
+  <style>
+    body { background: #07090d; color: #e2e8f0; margin: 0; font-family: Inter, system-ui, sans-serif; }
+    .pc-wrap { max-width: 1380px; margin: 0 auto; padding: 24px 18px 60px; display: flex; flex-direction: column; gap: 18px; }
+    .pc-masthead { border-bottom: 2px solid #222835; padding-bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+    .pc-eyebrow { font: 700 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.16em; color: #c9a86a; text-transform: uppercase; margin-bottom: 6px; }
+    .pc-title { margin: 0 0 6px; font-family: Georgia, "Times New Roman", serif; font-size: 28px; font-weight: 400; color: #f8fafc; }
+    .pc-sub { color: #8391a6; font-size: 12.5px; }
+    .pc-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pc-btn { padding: 7px 12px; border: 1px solid #28303e; background: #0e1219; color: #cbd5e1; font: 600 11.5px Inter, sans-serif; cursor: pointer; border-radius: 2px; }
+    .pc-btn:hover { border-color: #c9a86a; color: #fff; }
+    .pc-btn-gold { background: #c9a86a; border-color: #c9a86a; color: #080b10; font: 700 11.5px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pc-btn-gold:hover { background: #dfc185; color: #080b10; }
+    .pc-selectors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .pc-slot { background: #0c0f15; border: 1px solid #202633; padding: 10px 12px; border-top: 3px solid #334155; display: flex; flex-direction: column; gap: 6px; }
+    .pc-slot label { font: 700 10px 'JetBrains Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #8b97aa; }
+    .pc-select { background: #07090d; color: #f8fafc; border: 1px solid #2a3242; padding: 8px 10px; font-size: 12.5px; border-radius: 2px; width: 100%; }
+    .pc-select:focus { outline: none; border-color: #c9a86a; }
+    .pc-card { background: #0c0f15; border: 1px solid #202633; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .pc-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #1b212d; padding-bottom: 10px; }
+    .pc-card-title { margin: 0; font: 700 12.5px Inter, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #e2e8f0; }
+    .pc-seg { display: inline-flex; border: 1px solid #28303e; background: #080b10; }
+    .pc-seg button { padding: 5px 11px; border: 0; border-right: 1px solid #202633; background: transparent; color: #8b97aa; font: 700 11px 'JetBrains Mono', monospace; cursor: pointer; }
+    .pc-seg button:last-child { border-right: 0; }
+    .pc-seg button.is-active { background: #1a202d; color: #e2c285; }
+    #pc-rel-chart { width: 100%; height: 360px; }
+    .pc-table-wrap { overflow-x: auto; }
+    .pc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .pc-table th, .pc-table td { padding: 9px 12px; border-bottom: 1px solid #181d27; text-align: right; }
+    .pc-table th:first-child, .pc-table td:first-child { text-align: left; color: #94a3b8; font-weight: 600; min-width: 220px; }
+    .pc-table thead th { background: #0a0d13; color: #f8fafc; font-size: 12px; border-bottom: 2px solid #262e3d; }
+    .pc-sec-row td { background: #111621 !important; color: #c9a86a !important; font: 700 10.5px 'JetBrains Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; text-align: left !important; padding: 7px 12px; }
+    .pc-best { color: #26a69a !important; font-weight: 700; background: rgba(8, 153, 129, 0.08); }
+    .pc-pos { color: #26a69a; }
+    .pc-neg { color: #ef5350; }
+    .pc-gold { color: #e2c285; }
+    .pc-pill { display: inline-block; padding: 2px 7px; font: 700 10.5px 'JetBrains Mono', monospace; border: 1px solid #2b3343; background: #141923; }
+    @media (max-width: 900px) { .pc-selectors { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="site-brand" href="index.html"><strong>HETMAN</strong><span>/ Porównywarka</span></a>
+    <div id="site-nav-mount"></div>
+  </header>
+
+  <main class="pc-wrap">
+    <header class="pc-masthead">
+      <div>
+        <div class="pc-eyebrow">HETMAN PEER COMPARE // ANALIZA PORÓWNAWCZA GPW</div>
+        <h1 class="pc-title">Porównywarka 2–4 spółek obok siebie</h1>
+        <div class="pc-sub">Zestawienie wyceny Hetman Quant v9.0.1, konsensusu BM, mnożników, marż, dywidend, wskaźników bankowych i stóp zwrotu.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="pc-export-x" class="pc-btn pc-btn-gold">Karta porównania PNG na X &nearr;</button>
+      </div>
+    </header>
+
+    <div class="pc-presets" id="pc-presets"></div>
+    <section class="pc-selectors" id="pc-selectors"></section>
+
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <div>
+          <h2 class="pc-card-title">Znormalizowana stopa zwrotu (%)</h2>
+          <div class="pc-sub">Start = 0,0% na początku wybranego okna (ceny zamknięcia EOD)</div>
+        </div>
+        <div class="pc-seg" id="pc-range-seg">
+          <button type="button" data-range="22">1M</button>
+          <button type="button" data-range="64">3M</button>
+          <button type="button" data-range="126">6M</button>
+          <button type="button" data-range="252" class="is-active">1R</button>
+          <button type="button" data-range="756">3L</button>
+        </div>
+      </div>
+      <div id="pc-rel-chart"></div>
+    </section>
+
+    <section class="pc-card">
+      <div class="pc-card-head">
+        <div>
+          <h2 class="pc-card-title">Macierz wskaźników (najlepszy wynik w wierszu podświetlony na zielono)</h2>
+          <div class="pc-sub">Kliknij ticker w nagłówku, aby przejść bezpośrednio do Karty spółki</div>
+        </div>
+      </div>
+      <div class="pc-table-wrap" id="pc-table-host"></div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script type="module" src="js/site_nav.js?v=17"></script>
+  <script src="js/compare.js?v=1"></script>
+</body>
+</html>
